@@ -1,5 +1,14 @@
 # HUD Turn — changes
 
+## 0.13.1 (2026-12-30)
+
+Needs **HUD Turn service 0.8.0**: the Store does not update it by itself, update it separately.
+
+- **Android Auto's turns reach the app again.** A photo of the diagnostics showed why they did not: the port of the unit's log (DLT, 3490) was closed ("connect: refused"), and that log is the only place the app gets them from. The firmware keeps the port closed after a start and after standby, and the service only waited for somebody else to open it. Now, once the unit runs Android Auto, hud-turn-d 0.8.0 turns the log on itself through dlt-daemon's control socket, checks the port every few seconds, opens it again after standby and puts the earlier mode back when it stops. A port somebody else has opened is only read, never closed.
+- **aapd's detailed log is asked for more than once.** It used to be only on connecting: with the phone connected later, aapd's navigation could stay at the normal level, without manoeuvres. Now at once for a new aapd process, then four times a minute.
+- Log lines reach the app in the order they were written (they could change places), and aapd's chatty audio no longer takes the navigation's share.
+- **The page says what is wrong.** A new "Повороти" (turns) row: whether the log is being read, whether there is a route, whether the service needs an update. The diagnostics no longer open by themselves saying "data, but not understood" (empty values from BMW's navigation caused it), and start with the versions of the app and the service, Android Auto's state, the map and the GPS. The main page's "МАПА OSM" row lay below the edge of the screen and was never seen; every row fits now.
+
 ## 0.13.0 (2026-12-30)
 
 - **The arrow goes through the turn with the car.** It used to freeze at its full angle at the junction and to vanish half way round, as soon as the navigation went on to the next manoeuvre. Now, from 14 m before the junction, the picture is drawn from where the car is: the arrow turns back as the car turns, ends up pointing straight along the street taken, and fades. On a roundabout it goes round to the exit the same way. The motion comes from the speed and the GPS corrects it: when the car does not turn (it waits, or went straight on), neither does the arrow. A next turn less than 120 m away comes right after.

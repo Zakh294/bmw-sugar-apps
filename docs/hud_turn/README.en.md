@@ -104,11 +104,13 @@ Tested on a PC: `node test/hud_turn/unit.js`, `node test/hud_turn/e2e.js` (incl.
 
 ## The hud-turn-d service
 
-An optional root service (`native/hud_turn`, installed by the Store with the app) only reads the unit's network traffic and sends nothing. It looks for the cluster's guidance SOME/IP messages (RICServiceGuidance). Since 0.2.0 it also reads the phone's Google Maps / Waze navigation notification over ADB: that is where Android Auto's turns come from. The phone needs USB debugging (and, for Wi-Fi, `adb tcpip 5555` after each phone restart); tap "Always allow" on the first connection. What it sees is the first block of the diagnostics page. Build: `sh tools/hud_turn/build_native.sh`.
+A root service (`native/hud_turn`); without it there are no Android Auto turns. The Store does not update it with the app: update "HUD Turn service" separately. It only reads the unit's network traffic and sends nothing there. It looks for the cluster's guidance SOME/IP messages (RICServiceGuidance). Since 0.2.0 it also reads the phone's Google Maps / Waze navigation notification over ADB: a fallback for Android Auto's turns. The phone needs USB debugging (and, for Wi-Fi, `adb tcpip 5555` after each phone restart); tap "Always allow" on the first connection. What it sees is the first block of the diagnostics page. Build: `sh tools/hud_turn/build_native.sh`.
 
 ## Android Auto's turns from the unit, and the rules (0.10.0)
 
 The unit's Android Auto receiver (the process aapd, Cinemo's library) logs its navigation to the unit's DLT log. hud-turn-d passes those lines to the app as they come and `aa.js` reads the manoeuvre, side, distance and road from them. What to read is set by `data/hud_turn/rules.json`: whose verbose log to ask for, which lines to pass on, the app's own parse patterns and, if needed, uprobes on aapd's functions. The app fetches the file from GitHub every 30 minutes, so a change to the rules reaches the car without a release; raise `version` with each change.
+
+The firmware keeps the log's port (127.0.0.1:3490) closed after a start and after standby. Since 0.8.0 the service turns the log mode on itself while aapd runs (request 0xf13 on `/run/dlt-files/dlt-ctrl.sock`) and puts the earlier mode back when it stops. Nothing is sent while no program is registered with dlt-daemon, which would crash it. A port somebody else opened is left alone. How this mode works is known from Robert Nisipeanu's [waze-on-cluster](https://github.com/robertnisipeanu/idrive-apps); none of its code is used.
 
 aapd writes the manoeuvre's kind in a line of its own (`convertToGuidanceEvent … Maneuver: NORMAL_RIGHT`); the `add/updateEventsOnRoute()` line gives the side (`direction`) and the road (`description`), and aapd's position line the metres to it (`stepDistance … meters=`).
 

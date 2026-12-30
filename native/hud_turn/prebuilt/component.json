@@ -1,10 +1,10 @@
 {
   "id": "hud-turn-d",
   "kind": "tool",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "license": "MIT",
   "title": "HUD Turn service",
-  "description": "The car side of HUD Turn's live turns from Android Auto, read-only: forwards the navigation lines of the unit's Android Auto receiver (aapd) from the DLT log on 127.0.0.1:3490, asking for its verbose log while it runs; takes what to read from the app's rules (data/hud_turn/rules.json: DLT levels and lines, optional kernel uprobes on aapd's functions, removed when dropped or on stop); looks into aapd's libraries and sockets; also the phone's Google Maps / Waze notification from HUD Turn Link or ADB, and the unit's network for the cluster's guidance SOME/IP messages. Talks to the HUD Turn app over /run/hud-turn-d/ctl.sock",
+  "description": "The car side of HUD Turn's live turns from Android Auto: forwards the navigation lines of the unit's Android Auto receiver (aapd) from the DLT log on 127.0.0.1:3490, opening that log when the unit keeps it closed (dlt-daemon's log mode, put back when the service stops) and asking for aapd's verbose lines while it runs; takes what to read from the app's rules (data/hud_turn/rules.json: DLT levels and lines, optional kernel uprobes on aapd's functions, removed when dropped or on stop); looks into aapd's libraries and sockets; also the phone's Google Maps / Waze notification from HUD Turn Link or ADB, and the unit's network for the cluster's guidance SOME/IP messages. Talks to the HUD Turn app over /run/hud-turn-d/ctl.sock",
   "requires": {
     "mgu-deploy": "0.7.0"
   },

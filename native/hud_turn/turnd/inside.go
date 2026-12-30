@@ -21,6 +21,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -53,15 +54,24 @@ type inside struct {
 	match    *regexp.Regexp
 	levels   map[string]int // the levels asked of the DLT daemon now
 	dltConn  net.Conn
+	ctl      *dltCtl
+	dltOK    bool         // the unit's log is being read
+	dltOurs  bool         // ... and this service opened it
+	replies  map[byte]int // the daemon's answers to the levels asked: status -> how many
+	aapdPid  string       // Android Auto's receiver the levels were asked for
+	aapdAt   time.Time    // its last line
+	askedAt  time.Time
+	stopping bool
 	fwd      func(src, text string)
+	fwdQ     chan [2]string // forwarded in the order they were logged
 	up       *uprobes
-	fwdN     int
+	fwdN     map[string]int
 	fwdT     int64
 }
 
 func newInside() *inside {
 	r := defaultRules()
-	return &inside{found: map[string]*Finding{}, dltState: "…", jrnState: "…", rules: r, rulesSrc: "built-in",
+	return &inside{found: map[string]*Finding{}, ctl: newDltCtl(), replies: map[byte]int{}, fwdN: map[string]int{}, fwdQ: make(chan [2]string, 1000), dltState: "…", jrnState: "…", rules: r, rulesSrc: "built-in",
 		match: regexp.MustCompile(r.DLT.Match), levels: map[string]int{}}
 }
 
@@ -69,15 +79,22 @@ func (in *inside) add(src, text string) {
 	in.mu.Lock()
 	defer in.mu.Unlock()
 	in.lines++
+	if strings.HasPrefix(src, "dlt AAPD/") {
+		in.aapdAt = time.Now()
+	}
 	if fwdMatch(in.rules.DLT.Forward, src) && in.match.MatchString(text) {
-		// at once to the app (at most 50 lines a second)
+		// at once to the app, at most 40 lines a second of each context: a chatty one (aapd's audio) does not take the
+		// place of the navigation's
 		now := time.Now().Unix()
 		if now != in.fwdT {
-			in.fwdT, in.fwdN = now, 0
+			in.fwdT, in.fwdN = now, map[string]int{}
 		}
-		if in.fwd != nil && in.fwdN < 50 {
-			in.fwdN++
-			go in.fwd(src, text)
+		if in.fwd != nil && in.fwdN[src] < 40 {
+			in.fwdN[src]++
+			select {
+			case in.fwdQ <- [2]string{src, text}:
+			default:
+			}
 		}
 	}
 	if strings.HasPrefix(src, "dlt AAPD/") && in.match.MatchString(text) {
@@ -120,7 +137,16 @@ func (in *inside) event() map[string]interface{} {
 	}
 	sort.Slice(list, func(i, j int) bool { return list[i].T > list[j].T })
 	return map[string]interface{}{"ev": "inside", "procs": in.procs, "dlt": in.dltState, "journal": in.jrnState, "lines": in.lines, "found": list, "probe": in.probe, "aapd": append([]string(nil), in.aapd...), "level": in.level,
+		"dltOk": in.dltOK, "dltOurs": in.dltOurs, "aapdAge": age(in.aapdAt), "levelOk": in.replies[0], "levelBad": in.replies[1] + in.replies[2],
 		"rules": fmt.Sprintf("v%d %s", in.rules.Version, in.rulesSrc), "uprobes": in.up.status()}
+}
+
+// age: seconds since then, -1 for never.
+func age(t time.Time) int {
+	if t.IsZero() {
+		return -1
+	}
+	return int(time.Since(t).Seconds())
 }
 
 // scanProcs: the names (and pids) of the processes that look like projection, navigation or the cluster.
@@ -291,9 +317,10 @@ func dltArgs(b []byte, n int, bo binary.ByteOrder) (string, bool) {
 func (in *inside) applyLevels() {
 	want := in.rules.DLT.Levels
 	c := in.dltConn
-	if c == nil {
+	if c == nil || !in.ctl.registered() {
 		return
 	}
+	c.SetWriteDeadline(time.Now().Add(2 * time.Second))
 	var said []string
 	for a := range in.levels {
 		if _, ok := want[a]; !ok {
@@ -316,19 +343,24 @@ func (in *inside) applyLevels() {
 	} else {
 		in.level = "default levels"
 	}
-	asked := map[string]int{}
-	for a, l := range in.levels {
-		asked[a] = l
-	}
-	atExit("dlt", func() {
-		if c2, err := net.DialTimeout("tcp", "127.0.0.1:3490", time.Second); err == nil {
-			for a := range asked {
-				c2.Write(dltSetLevel(a, -1))
-			}
-			time.Sleep(200 * time.Millisecond)
-			c2.Close()
+	in.askedAt = time.Now()
+}
+
+// stop: the default levels back, then the log mode that was.
+func (in *inside) stop() {
+	in.mu.Lock()
+	in.stopping = true
+	if c := in.dltConn; c != nil && len(in.levels) > 0 && in.ctl.registered() {
+		c.SetWriteDeadline(time.Now().Add(500 * time.Millisecond))
+		for a := range in.levels {
+			c.Write(dltSetLevel(a, -1))
 		}
-	})
+		time.Sleep(200 * time.Millisecond)
+	}
+	in.mu.Unlock()
+	if err := in.ctl.close(); err != nil {
+		fmt.Fprintln(os.Stderr, "dlt: the log mode was not put back:", err)
+	}
 }
 
 // setRules: new rules, from the app or the state folder.
@@ -381,57 +413,124 @@ func splitDLT(b []byte) (msgs [][]byte, rest []byte) {
 	return msgs, b
 }
 
-func (in *inside) dltLoop() {
-	for {
-		c, err := net.DialTimeout("tcp", "127.0.0.1:3490", 2*time.Second)
-		if err != nil {
-			in.mu.Lock()
-			in.dltState = "no DLT daemon on 3490: " + dialError(err)
-			in.mu.Unlock()
-			time.Sleep(30 * time.Second)
-			continue
-		}
-		in.mu.Lock()
-		in.dltState = "connected"
-		in.mu.Unlock()
-		// aapd logs its navigation at its default level only as "stepsSize = …"; ask for what the rules say (verbose,
-		// 6, for AAPD) while this service runs, and give the default back when it stops
-		in.mu.Lock()
-		in.dltConn = c
+// tend: every few seconds while the log is read. The daemon gives the default level to every context that registers
+// later (aapd's navigation may do so only when the phone connects or a route starts), forgets it when the program goes,
+// and another tool may set it back: so it is asked again for a new aapd at once, and four times a minute anyway.
+func (in *inside) tend() {
+	pid := strings.Join(in.ctl.pidsOf("aapd"), " ")
+	in.mu.Lock()
+	defer in.mu.Unlock()
+	if len(in.levels) < len(in.rules.DLT.Levels) || pid != in.aapdPid || pid != "" && time.Since(in.askedAt) > 3*tendEvery {
+		in.aapdPid = pid
 		in.levels = map[string]int{}
 		in.applyLevels()
+	}
+}
+
+var tendEvery = 5 * time.Second
+
+// setDlt: what the page says of the log.
+func (in *inside) setDlt(s string, ok, ours bool) {
+	in.mu.Lock()
+	in.dltState, in.dltOK, in.dltOurs = s, ok, ours
+	in.mu.Unlock()
+}
+
+// dltLoop: reads the unit's log for as long as the service runs; opens it when it is closed (dltctl.go).
+func (in *inside) dltLoop() {
+	wait := 2 * time.Second
+	for {
+		in.mu.Lock()
+		stop := in.stopping
 		in.mu.Unlock()
-		buf := make([]byte, 0, 1<<20)
-		tmp := make([]byte, 65536)
-		n := 0
-		for {
-			c.SetReadDeadline(time.Now().Add(5 * time.Minute))
-			k, err := c.Read(tmp)
-			if err != nil {
-				break
-			}
-			buf = append(buf, tmp[:k]...)
-			msgs, rest := splitDLT(buf)
-			for _, m := range msgs {
-				if src, text, ok := dltText(m); ok {
-					in.add(src, text)
-				}
-				n++
-			}
-			buf = append(buf[:0], rest...)
-			if len(buf) > 1<<20 {
-				buf = buf[:0]
-			}
-			in.mu.Lock()
-			in.dltState = fmt.Sprintf("connected · %d messages", n)
-			in.mu.Unlock()
+		if stop {
+			return
 		}
-		c.Close()
+		why, read := in.dltRead()
+		in.setDlt(why, false, false)
+		if read {
+			wait = 2 * time.Second
+		}
+		time.Sleep(wait)
+		if wait *= 2; wait > 15*time.Second {
+			wait = 15 * time.Second
+		}
+	}
+}
+
+// dltRead: one connection to the daemon, from opening its port to losing it; why it ended, and whether it was made.
+func (in *inside) dltRead() (string, bool) {
+	if !in.ctl.listening() && len(in.ctl.pidsOf("aapd")) == 0 {
+		return "waiting for Android Auto (aapd is not running)", false
+	}
+	ours, err := in.ctl.open()
+	if err != nil {
+		return "closed: " + err.Error(), false
+	}
+	c, err := net.DialTimeout("tcp", in.ctl.addr(), 2*time.Second)
+	if err != nil {
+		return "port " + strconv.Itoa(in.ctl.port) + " " + dialError(err), false
+	}
+	defer c.Close()
+	how := "open already"
+	if ours {
+		how = "opened by hud-turn-d"
+	}
+	in.setDlt("connected · "+how, true, ours)
+	in.mu.Lock()
+	// aapd logs its navigation at its default level only as "stepsSize = …"; ask for what the rules say (verbose,
+	// 6, for AAPD) while this service runs, and give the default back when it stops
+	in.dltConn = c
+	in.levels, in.replies = map[string]int{}, map[byte]int{}
+	in.mu.Unlock()
+	defer func() {
 		in.mu.Lock()
 		in.dltConn = nil
-		in.dltState = "lost, again in 10 s"
 		in.mu.Unlock()
-		time.Sleep(10 * time.Second)
+	}()
+	buf := make([]byte, 0, 1<<20)
+	tmp := make([]byte, 65536)
+	n := 0
+	tended, got := time.Time{}, time.Now()
+	for {
+		if time.Since(tended) >= tendEvery {
+			tended = time.Now()
+			// after standby the unit switches its log off without ending the connection
+			if time.Since(got) > tendEvery/2 && !in.ctl.listening() {
+				return "closed by the unit", true
+			}
+			in.tend()
+		}
+		c.SetReadDeadline(time.Now().Add(tendEvery))
+		k, err := c.Read(tmp)
+		if ne, ok := err.(net.Error); ok && ne.Timeout() && k == 0 {
+			continue
+		}
+		if err != nil {
+			return "lost", true
+		}
+		got = time.Now()
+		buf = append(buf, tmp[:k]...)
+		msgs, rest := splitDLT(buf)
+		for _, m := range msgs {
+			n++
+			if svc, st, ok := dltReply(m); ok {
+				if svc == 1 {
+					in.mu.Lock()
+					in.replies[st]++
+					in.mu.Unlock()
+				}
+				continue
+			}
+			if src, text, ok := dltText(m); ok {
+				in.add(src, text)
+			}
+		}
+		buf = append(buf[:0], rest...)
+		if len(buf) > 1<<20 {
+			buf = buf[:0]
+		}
+		in.setDlt(fmt.Sprintf("connected · %s · %d messages", how, n), true, ours)
 	}
 }
 
@@ -483,9 +582,18 @@ func (in *inside) journalLoop() {
 	}
 }
 
+// forward: the lines for the app, one after another.
+func (in *inside) forward() {
+	for l := range in.fwdQ {
+		in.fwd(l[0], l[1])
+	}
+}
+
 func (d *daemon) insideLoop() {
 	in := d.in
 	in.procs = scanProcs()
+	atExit("dlt", in.stop)
+	go in.forward()
 	go in.dltLoop()
 	go in.journalLoop()
 	go func() {
@@ -493,6 +601,7 @@ func (d *daemon) insideLoop() {
 			p := probeUnit()
 			in.mu.Lock()
 			in.probe = p
+			in.procs = scanProcs()
 			in.mu.Unlock()
 			time.Sleep(2 * time.Minute)
 		}

@@ -55,6 +55,7 @@ func TestRules(t *testing.T) {
 		}
 	}()
 	in := newInside()
+	in.ctl = newFake(t).ctl // a daemon with a program registered: without one nothing is asked
 	in.dltConn = a
 	in.applyLevels()
 	m := <-got
