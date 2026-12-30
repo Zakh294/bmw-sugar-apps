@@ -1,5 +1,18 @@
 # HUD Turn — changes
 
+## 0.14.0 (2026-12-31)
+
+From feedback on the road. The service is the same (0.8.0).
+
+- **No route, no arrow.** The map's bends of the road ahead were drawn without a route too, so the navigation seemed to come on by itself, blinking around the 20° limit. Now only on a route. A line of aapd with nothing but a manoeuvre's type also kept an arrow without a distance for up to 90 s: a manoeuvre now needs its step and its metres, and when aapd says no navigation is active (`mSessionActive = false`) the arrow goes at once.
+- **No blinking, nothing extra** (`route.js`). A new manoeuvre is drawn once it has stood for 0.7 s, the one before it stays until then. When the car has driven 150 m with the metres standing still, or Android Auto's lines have stopped for 10 s on the move, there is no arrow. BMW's navigation counts only while it guides.
+- **The right side.** When aapd describes several steps in one line, the first could get the last one's type. Each step now has its own, and the side is checked against the step's direction.
+- **The map only when it surely matches.** The street's angle and the road's shape are used when the junction is at the right distance and the street goes the right way and has no other name. Otherwise the plain arrow from the navigation.
+- **Colour by distance.** The arrow's own colour far away, amber from 9 s before the turn (at least 120 m), red from 3.5 s (at least 40 m) to the turn's end: about 125 and 49 m at 50 km/h. A new setting, on by default. The colour by speed stays.
+- Fixed: after a route's end the arrow could stay for up to a minute.
+- The QR report has a section "shown": what was drawn and why, the last 60 changes.
+- A correction to 0.13.0: the simulation's random numbers repeated the same few drives, so the figures given there (6.3 % and 2.3 %) are wrong. Measured again on 100 different drives in Lviv: the wrong junction at the turn in 3 % of drives with 0.12.1 and in none with 0.13. In hard conditions (no street names, GPS and metres far off): 15 %, 8 % and now 6 %.
+
 ## 0.13.1 (2026-12-30)
 
 Needs **HUD Turn service 0.8.0**: the Store does not update it by itself, update it separately.

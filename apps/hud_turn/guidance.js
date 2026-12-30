@@ -238,7 +238,9 @@ class Guidance extends EventEmitter {
         const now = mono();
         if (!m) {
             // an empty box for a moment while guiding: keep the turn
-            if (this.m && now - this.seenT < HOLD_MS) return;
+            // (Android Auto says so once and means it; the others are let go when the moment is over, see now())
+            if (this.m && src !== 'aa' && now - this.seenT < HOLD_MS) { this.empty = true; return; }
+            this.empty = false;
             if (this.m) this.log.info('guidance: no manoeuvre');
             this.m = null;
             this.anchor = null;
@@ -246,6 +248,7 @@ class Guidance extends EventEmitter {
             return;
         }
         this.seenT = now;
+        this.empty = false;
         const key = [m.type, m.angle, m.exit, m.road, m.next ? m.next.type + m.next.angle : ''].join('|');
         const was = this.m ? [this.m.type, this.m.angle, this.m.exit, this.m.road, this.m.next ? this.m.next.type + this.m.next.angle : ''].join('|') : null;
         if (key !== was) this.log.info('guidance: ' + m.type + ' ' + (m.angle || 0) + '° in ' + (m.distText || '?') + ' (' + src + ')');
@@ -258,7 +261,7 @@ class Guidance extends EventEmitter {
     now(speed) {
         if (!this.m) return null;
         const t = mono();
-        if (t - this.seenT > 60000) { this.m = null; this.anchor = null; return null; }
+        if (t - this.seenT > (this.empty ? HOLD_MS : 60000)) { this.m = null; this.anchor = null; return null; }
         let d = this.m.dist;
         if (this.anchor && typeof this.anchor.d === 'number') d = Math.max(0, this.anchor.d - (speed > 0 ? speed / 3.6 : 0) * (t - this.anchor.t) / 1000);
         return Object.assign({}, this.m, { dist: d });

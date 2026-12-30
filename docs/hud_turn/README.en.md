@@ -44,7 +44,7 @@ The route box only says "right" or "2nd exit". Now the app takes the car's GPS, 
 
 - **To the turn**: the arrow runs along the real road from the map, from the car to the junction, with every bend between. The scale is the straight arrow's (the junction at the same depth), so the bends shrink with the distance but keep their real direction. The turn, the roundabout and the next manoeuvre sit at the junction turned to the road's direction there.
 - **The turn itself**: after the junction the arrow follows the street you turn into as it lies on the map (16 m), still coming round bit by bit as the junction nears.
-- **Between turns**: with no manoeuvre near (or one further than "Show from"), the road ahead is shown when it bends by 20° or more within the next 120–300 m (about 10 s of driving). The arrow is a little dimmer: it shows the road, it does not say "turn". It goes 2 s after the bend. From 15 km/h, also with no route.
+- **Between turns**: with no manoeuvre near (or one further than "Show from"), the road ahead is shown when it bends by 20° or more within the next 120–300 m (about 10 s of driving). The arrow is a little dimmer: it shows the road, it does not say "turn". It goes 2 s after the bend. From 15 km/h, only on a route (since 0.14.0).
 - Between GPS fixes (one a second) the car is moved along the road by its speed, so the arrow moves smoothly.
 - A far sharp bend that would leave the picture is squeezed sideways a little.
 - Needs the car's GPS and the map (Western Ukraine built in, or downloaded cells). Without them the arrow is straight to the junction, as before.
@@ -58,6 +58,7 @@ The route box only says "right" or "2nd exit". Now the app takes the car's GPS, 
 
 - From 14 m before the junction the picture is drawn from the car's place: the arrow turns back with the car, goes round a roundabout, points straight ahead after the turn and fades. It stays until the turn is done, even if the navigation has gone on to the next manoeuvre.
 - The motion comes from the speed. It works without the map and GPS too, but then nothing shows that the car went straight on.
+- **Colour by distance** (0.14.0, setting, on by default): amber from 9 s before the turn (at least 120 m), red from 3.5 s (at least 40 m).
 - **Colour by speed** (setting, on by default): amber when the bend or turn ahead needs harder braking than usual, red when it needs hard braking. Without a route amber at most. It is a hint from the map, not a safe speed: it knows nothing of rain, ice or traffic.
 - The junction is also picked by the navigation's street name. A check on the map: `node tools/hud_turn/drive_sim.js`.
 

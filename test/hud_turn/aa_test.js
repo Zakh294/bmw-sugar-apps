@@ -104,7 +104,7 @@ ok(x.m && x.m.type === 'turn' && x.m.angle === 90 && x.m.road === 'вул. Ше�
 x = aa.fromIntersection(R.add, 'NORMAL_RIGHT');
 ok(x.m && x.m.angle === 90 && x.m.dist === null, 'the add line, no distance yet: ' + JSON.stringify(x.m));
 ok(aa.fromIntersection(R.upd).m === null && aa.fromIntersection(R.upd, 'UNKNOWN').m === null, 'a road and no type: nothing');
-ok(aa.fromIntersection(R.upd, 'NORMAL_LEFT').m.angle === -90 && aa.fromIntersection(R.upd, 'SLIGHT_RIGHT').m.angle === 40 && aa.fromIntersection(R.upd, 'SHARP_LEFT').m.angle === -135
+ok(aa.fromIntersection(R.upd.replace('RIGHT }', 'LEFT }'), 'NORMAL_LEFT').m.angle === -90 && aa.fromIntersection(R.upd, 'SLIGHT_RIGHT').m.angle === 40 && aa.fromIntersection(R.upd.replace('RIGHT }', 'LEFT }'), 'SHARP_LEFT').m.angle === -135
     && aa.fromIntersection(R.upd, 'U_TURN_LEFT').m.type === 'uturn' && aa.fromIntersection(R.upd, 'KEEP_RIGHT').m.type === 'fork' && aa.fromIntersection(R.upd, 'STRAIGHT').m.type === 'straight'
     && aa.fromIntersection(R.upd, 'NAME_CHANGE').m.type === 'straight' && aa.fromIntersection(R.upd, 'DESTINATION_RIGHT').m.type === 'arrive'
     && aa.fromIntersection(R.upd, 'ROUNDABOUT_ENTER_AND_EXIT_CCW').m.type === 'roundabout', 'aapd\'s types');
@@ -129,6 +129,7 @@ tap._line('dlt AAPD/CNAV', I('Щось невідоме', 50));
 ok(am && am.type === 'straight' && am.aaType === 'DEPART', 'aapd\'s own type over the words: ' + JSON.stringify(am));
 ok(/^aa type DEPART/m.test(tap.report().join('\n')), 'the type in the report');
 tap.aaType = null;
+tap.inter = null;
 tap._line('dlt AAPD/CNAV', I('Щось невідоме', 50));
 ok(am === null, 'no type and unknown words clear the arrow');
 let rep = tap.report().join('\n');
@@ -154,6 +155,37 @@ ok(/^step \{.*"m":380/m.test(rep) && Object.keys(tap.kinds).length === 5 && (tap
     ['AAPD/CNAV|' + R.type, 'AAPD/CNAV|' + R.add, 'AAPD/CIEV|CinemoAndroidAutoEvents::OnNavigationCurrentPosition:360: [T16780] destinationDistancesSize = 1 , hasStepDistance = 1 currentroad = <unknown>',
         'AAPD/CNAV|' + R.pos, 'AAPD/CNAV|' + R.upd].forEach((l) => tp._line('dlt ' + l.split('|')[0], l.split('|')[1]));
     ok(got && got.type === 'turn' && got.angle === 90 && got.dist === 64 && got.road === 'вул. Шевченка', 'the car\'s order: ' + JSON.stringify(got));
+    tp.close();
+}
+{
+    const tp = new Tap({ info() {}, warn() {} }, null, path.join(os.tmpdir(), 'none.sock'));
+    tp.rules = BUILT_IN;
+    let got = 'none';
+    tp.on('aa', (mm) => { got = mm; });
+    const L = (s) => tp._line('dlt AAPD/CNAV', s);
+    // a type alone is no manoeuvre (it kept an arrow without a distance for 90 s)
+    L(R.type);
+    ok(got === 'none' && tp.aaM === null, 'a type without its step: nothing');
+    // two steps in one line, each with its type: the first one's is the first
+    const el = (uid, road, dir) => 'Intersection { uid = ' + uid + ' , description = ' + road + ' , formattedDistance = { rawDistance = 1 , distance = 60 , distanceUnit = METER } , travelTime = 7 , direction = ' + dir + ' }';
+    const upd = (a) => 'GuidingDataHandler::onProjectedCurrentPosition:265: Now calling updateEventsOnRoute() with event = [ ' + a.join(' , ') + ' ]';
+    L('Impl::convertToGuidanceEvent:390: Maneuver: SHARP_LEFT');
+    L(upd([el(1, 'вул. А', 'RIGHT'), el(2, 'вул. Б', 'LEFT')]));
+    ok(got && got.angle === 90 && got.road === 'вул. А', 'the first step is not given the second one\'s type: ' + JSON.stringify(got));
+    // the same step again without a type line keeps its type; a type of the other side gives way to the step's direction
+    L(upd([el(1, 'вул. А', 'RIGHT')]));
+    ok(got.angle === 90, 'the step keeps its type');
+    L('Impl::convertToGuidanceEvent:390: Maneuver: NORMAL_LEFT');
+    L(upd([el(3, 'вул. В', 'RIGHT')]));
+    ok(got.angle === 90 && got.road === 'вул. В', 'the direction of the step wins');
+    // Android Auto connected, no route: whatever comes, no arrow
+    L('GuidingDataHandler::onProjectedCurrentPosition:243: mSessionActive = false , position= {}');
+    ok(got === null, 'the session over: gone at once');
+    L(upd([el(3, 'вул. В', 'RIGHT')]));
+    ok(tp.aaM === null, 'and nothing comes back while it is off');
+    L('GuidingDataHandler::onProjectedCurrentPosition:243: mSessionActive = true , position= {}');
+    L(R.type); L(R.upd);
+    ok(got && got.angle === 90 && got.dist === 60, 'on again with a route');
     tp.close();
 }
 tap.close();

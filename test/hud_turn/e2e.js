@@ -66,8 +66,9 @@ function box(dist, dir, text) {
     return Buffer.concat([u32(0), str('IC.RB.Main'), u32(1), u32(0), u32(0), Buffer.from([1]), u32(ev.length), ev]);
 }
 
+let tapSay = () => {};
 async function main() {
-    fs.mkdirSync(OUT, { recursive: true });
+    cp.execFileSync('mkdir', ['-p', OUT]); // Node 8 has no recursive mkdir
     cp.execSync('tar -C "' + ROOT + '" --exclude=.git --exclude=dist --exclude=preview --exclude="apps/*/kit" --exclude="apps/speedcam_ua/packs" -cf - . | tar -C "' + TMP + '" -xf -');
     fs.writeFileSync(path.join(TMP, 'catalog.json'), JSON.stringify(catalog));
     const build = cp.execSync('python3 tools/store_build.py --preview-only hud_turn', {
@@ -97,12 +98,22 @@ async function main() {
     fs.writeFileSync(specPath, JSON.stringify(rt));
     const srv = await require('../lib/fake_cluster_render').start(sockPath);
     const js = path.join(stage, 'source', 'javascript');
+    const scene = require(path.join(js, 'scene'));
+    // hud-turn-d's socket: what it says is up to the test
+    process.env.HUD_TURN_TAP = path.join(TMP, 'tap.sock');
+    require('net').createServer((c) => {
+        c.on('error', () => {});
+        c.on('data', () => {});
+        tapSay = (o) => c.write(JSON.stringify(o) + '\n');
+        tapSay({ ev: 'hello', version: '0.8.0', services: [], info: {} });
+        tapSay({ ev: 'inside', dlt: 'connected', dltOk: true, journal: 'following', lines: 1, found: [], aapdAge: 1 });
+    }).listen(process.env.HUD_TURN_TAP);
     const { Canvas } = require(path.join(js, 'kit', 'canvas'));
     const { headUnit } = require(path.join(TMP, 'kit', 'tools', 'hu-stub'));
     let page = null;
     const logLines = [];
     const log = { info: (m) => logLines.push(m), warn: (m) => console.log('  warn: ' + m), error: (m, e) => console.log('  error: ' + m + ' ' + (e && e.stack || e || '')), debug: () => {} };
-    fs.mkdirSync(path.join(TMP, 'data'), { recursive: true });
+    cp.execFileSync('mkdir', ['-p', path.join(TMP, 'data')]);
     // the drive below starts from the neon band and steps through the styles from it (green wave chevrons are the default since 0.10.4)
     const hu = headUnit(stage, { dataDir: path.join(TMP, 'data'), fresh: true, sets: { style: 'ribbon', color: 'cyan' }, image: (name, cv) => { page = cv; }, log });
     const defs = {};
@@ -132,7 +143,7 @@ async function main() {
     for (let d = 600; d >= 0; d -= 50) {
         feed(LIST_IFACE, 'guidanceEventList', box(String(d), 5, 'Horodotska St'));
         feed('de.bmw.infotainment.vehicle.Vehicle2', 'statusCarSpeed2', { speedVehicleCentreOfGravity: Math.round(50 / 0.015625) });
-        await sleep(700);
+        await sleep(d === 600 ? 1300 : 700); // a new turn stands a moment before it is drawn
         const l = hudLayer();
         bends.push([d, !!(l && l.visible)]);
         if ([400, 250, 150, 100, 50, 0].indexOf(d) >= 0) snap('drive_' + d + 'm');
@@ -152,7 +163,7 @@ async function main() {
 
     // the box empties: gone after a moment
     feed(LIST_IFACE, 'guidanceEventList', Buffer.concat([u32(0), str('IC.RB.Main'), u32(1), u32(0), u32(0), Buffer.from([0]), u32(0)]));
-    await sleep(3600);
+    await sleep(3050); // gone 3 s after the box said so
     feed(LIST_IFACE, 'guidanceEventList', Buffer.concat([u32(0), str('IC.RB.Main'), u32(1), u32(0), u32(0), Buffer.from([0]), u32(0)]));
     // the car is still in the turn: the arrow stays with it for the 16 m through it (1.2 s at 50 km/h), then goes
     feed('de.bmw.infotainment.vehicle.Vehicle2', 'statusCarSpeed2', { speedVehicleCentreOfGravity: Math.round(50 / 0.015625) });
@@ -163,6 +174,48 @@ async function main() {
     snap('through_turn');
     await sleep(1500);
     check(!hudLayer().visible && !meshLayer().visible, 'gone when the box is empty and the turn done (picture and GPU arrow)');
+
+    // Android Auto through the service, the car's own lines: connected with no route, then a right turn, then the route over
+    {
+        const speed = (k) => feed('de.bmw.infotainment.vehicle.Vehicle2', 'statusCarSpeed2', { speedVehicleCentreOfGravity: Math.round(k / 0.015625) });
+        const cnav = (t) => tapSay({ ev: 'dlt', src: 'dlt AAPD/CNAV', text: t });
+        const pos = (on, m) => cnav('GuidingDataHandler::onProjectedCurrentPosition:243: [T1] mSessionActive = ' + on + ' , position= AndroidAutoNavigationCurrentPosition { currentRoad= , stepDistance= AndroidAutoNavigationStepDistance { distance= AndroidAutoNavigationDistance { meters= ' + m + ' , displayUnits= CINEMO_ANDROIDAUTO_NAVIGATION_DISTANCEUNIT_METERS , displayValue= ' + m + ' } , timeToStepSeconds= 7 } }');
+        const step = (uid, m, dir, type) => {
+            cnav('Impl::convertToGuidanceEvent:390: [T1] Maneuver: ' + type);
+            cnav('GuidingDataHandler::onProjectedCurrentPosition:265: [T1] Now calling updateEventsOnRoute() with event = [ Intersection { uid = ' + uid + ' , description = вул. Шевченка , formattedDistance = { rawDistance = 1 , distance = ' + m + ' , distanceUnit = METER } , travelTime = 7 , direction = ' + dir + ' } 10 ]');
+        };
+        let seenOn = 0;
+        const watch = setInterval(() => { if (hudLayer().visible || meshLayer().visible) seenOn++; }, 50);
+        for (let i = 0; i < 5; i++) {
+            speed(50);
+            cnav('Impl::convertToGuidanceEvent:390: [T1] Maneuver: NORMAL_LEFT');
+            pos('false', 40);
+            if (i === 3) step(1, 40, 'LEFT', 'NORMAL_LEFT');
+            await sleep(700);
+        }
+        clearInterval(watch);
+        check(seenOn === 0, 'Android Auto connected, no route: nothing on the HUD, not for a moment (' + seenOn + ')');
+        const colours = [], sides = new Set();
+        let gaps = 0, was = false;
+        const t0 = Date.now(), at = () => 190 - (Date.now() - t0) / 1000 * 50 / 3.6;
+        const w2 = setInterval(() => {
+            const g = meshLayer(), p = g && g.visible && Object.keys(g.parts).map((k) => g.parts[k]).find((x) => x.uniforms.u_color);
+            if (!p) { if (was) gaps++; was = false; return; }
+            was = true;
+            const c = p.uniforms.u_color.slice(0, 3).join();
+            if (colours[colours.length - 1] !== c) colours.push(c);
+            const h = g.parts[3] && g.parts[3].uniforms.u_head;
+            if (h && at() < 60 && at() > 5) sides.add(h[2] > 0 ? 'right' : 'left');
+        }, 50);
+        while (at() > 4) { const m = Math.round(at()); speed(50); pos('true', m); step(2, Math.round(m / 10) * 10, 'RIGHT', 'NORMAL_RIGHT'); await sleep(1000); }
+        clearInterval(w2);
+        const want = ['cyan', 'amber', 'red'].map((k) => scene.COLORS[k].slice(0, 3).map((x) => +(x / 255).toFixed(3)).join());
+        check(colours.join(' ') === want.join(' '), 'the turn: its own colour, amber, red, in that order: ' + colours.join(' '));
+        check(gaps === 0 && sides.size === 1 && sides.has('right'), 'no blinking, always to the right (' + gaps + ' gaps, ' + Array.from(sides) + ')');
+        pos('false', 0);
+        await sleep(5000);
+        check(!hudLayer().visible && !meshLayer().visible, 'the route over: gone');
+    }
 
     // the test button and every style
     hu.handlers.BTN_TEST();

@@ -56,7 +56,7 @@ class Precise {
             this.stat.matched = match ? match.way.name || '(без назви)' : null;
             if (match) {
                 const j = this.map.junctionAhead(match, m.dist, this.heading, m, this.last && this.last.key === key && this.last.out ? this.last.out.jk : null);
-                if (j) {
+                if (j && this._sure(j, m, this.last && this.last.key === key && this.last.out ? this.last.out.jk : null)) {
                     // the same junction as before: keep what was found when the car was further off (no jumping)
                     const jk = j.lat.toFixed(6) + ',' + j.lon.toFixed(6);
                     if (this.last && this.last.key === key && this.last.out && this.last.out.jk === jk) out = this.last.out;
@@ -93,6 +93,21 @@ class Precise {
         this.stat.ms = Date.now() - t0;
         this.last = { key, t: now, out, path };
         return this._apply(m, out, path);
+    }
+
+    /**
+     * Whether the map's junction is surely the navigation's: at its distance, with a street going the way it says, and not
+     * one of another name. Unsure: the plain arrow, with the navigation's own angle, rather than a wrong street.
+     */
+    _sure(j, m, kept) {
+        if (kept && kept === j.lat.toFixed(6) + ',' + j.lon.toFixed(6)) return true;
+        const off = Math.abs(j.along - m.dist), near = off <= Math.max(25, m.dist * 0.12);
+        if (m.type === 'roundabout') return !!j.ring && off <= 45;
+        if (m.type !== 'turn' && m.type !== 'fork') return near;
+        const take = roads.pickBranch(j, m);
+        if (!take || Math.abs(take.angle - m.angle) > 50) return false;
+        if (roads.sameStreet(take.name, m.road)) return true;
+        return near && !(take.name && m.road);
     }
 
     /** The road ahead for look metres when no manoeuvre is near, and the most it bends: for the arrow between turns. */

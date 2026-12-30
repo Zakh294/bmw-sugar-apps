@@ -458,7 +458,57 @@ ok(cellsAround(49.98, 24.5, 25)[0] === '49_24' && cellsAround(49.98, 24.5, 25).i
         tp._line('AAPD/CNAV', pos(4));
         tp._line('AAPD/CNAV', ev(2, 'вул. Б'));
         tp._line('AAPD/CNAV', pos(640));
-        ok(JSON.stringify(seen) === '[null,null,4,null,640]', 'the next turn starts without metres, not at 4 m: ' + JSON.stringify(seen));
+        ok(JSON.stringify(seen) === '[null,4,null,640]', 'the next turn starts without metres, not at 4 m: ' + JSON.stringify(seen));
+    }
+    /* ---- 0.14.0: only a followed route is drawn; the colour by how near the turn is ---- */
+    {
+        const { Route, STUCK_M } = require('../../apps/hud_turn/route');
+        const { approach } = require('../../apps/hud_turn/tempo');
+        const M = (dist, o) => Object.assign({ type: 'turn', angle: 90, exit: 0, exitNumber: 0, road: 'А', src: 'aa.dlt', dist }, o);
+        let r = new Route(), t = 1000, out = null;
+        const run = (ms, f, kmh, age, state) => { let on = 0, off = 0; for (let i = 0; i < ms; i += 50) { t += 50; const x = f(i); out = r.step(x && x.m || x, x && x.raw || (x && x.dist + ''), age === undefined ? 500 : age, kmh === undefined ? 50 : kmh, t, state || {}); if (out) on++; else off++; } return { on, off }; };
+        ok(run(3000, () => null).on === 0, 'no manoeuvre, no arrow');
+        ok(run(3000, () => M(null)).on === 0, 'a step without a distance: no arrow');
+        r = new Route();
+        ok(run(500, () => M(300)).on === 0 && run(1000, () => M(290)).on > 10, 'drawn once it has stood a moment');
+        // a flash of another manoeuvre does not show; a real change does
+        run(300, () => M(200, { angle: -90 }));
+        ok(out && out.angle === 90, 'a flash of the other side: the one before it stays');
+        run(1000, () => M(200, { angle: -90 }));
+        ok(out && out.angle === -90, 'the new one when it stays');
+        // Android Auto repeats a step while the car drives about: no route is followed
+        r = new Route();
+        run(1000, () => M(250));
+        ok(out, 'there at first');
+        run(STUCK_M / (50 / 3.6) * 1000 + 500, () => M(250));
+        ok(out === null && r.why === 'the distance stands still', 'the same metres for ' + STUCK_M + ' m of driving: gone');
+        // the route over: Android Auto says it once; the box's empty moment ends by itself
+        const { Guidance } = require('../../apps/hud_turn/guidance');
+        const g = new Guidance(null, log, [], null);
+        g.set(M(50), 'aa.dlt'); g.set(null, 'aa');
+        ok(g.now(0) === null, 'Android Auto\'s end is the end');
+        g.set(M(50), 'box'); g.set(null, 'box');
+        const still = g.now(0) !== null;
+        g.seenT -= 3100;
+        ok(still && g.now(0) === null, 'an empty box said once: gone after 3 s (it stayed for a minute)');
+        r = new Route();
+        ok(run(60000, () => M(80), 0).off <= 15 && out, 'standing at a light it stays');
+        run(100, () => M(80), 50, 12000);
+        ok(out === null && r.why === 'silent', 'its lines stopped on the move: gone');
+        r = new Route();
+        ok(run(3000, () => M(100, { src: 'GuidanceEventList.x' }), 50, null, { guidanceState: 'INACTIVE' }).on === 0, 'BMW\'s own box while it does not guide: nothing');
+        ok(run(3000, () => M(100, { src: 'GuidanceEventList.x' }), 50, null, {}).on > 0, 'and its turn when it does not say');
+        ok(run(3000, () => M(100), 50, 500, { guidanceState: 'INACTIVE' }).on > 0, 'Android Auto\'s turn whatever BMW\'s state');
+        // the colour on the way in, 50 km/h: own, amber, red, each once
+        let lv = 0; const seq = [];
+        for (let d = 400; d >= 0; d--) { lv = approach(M(d), 50, lv); if (seq[seq.length - 1] !== lv) seq.push(lv); }
+        ok(seq.join() === '0,1,2' && approach(M(126), 50, 0) === 0 && approach(M(120), 50, 0) === 1 && approach(M(45), 50, 0) === 2, 'far, amber from about 125 m, red from about 49 m: ' + seq);
+        ok(approach(M(300), 130, 0) === 1 && approach(M(120), 130, 0) === 2 && approach(M(100), 0, 0) === 1, 'earlier when faster');
+        ok(approach(M(20, { type: 'straight' }), 50, 0) === 0 && approach(null, 50, 2) === 0 && approach(M(130), 50, 1) === 1, 'straight on keeps its colour; no flicker at the edge');
+        // the map only where it is surely the navigation's junction
+        const { Precise } = require('../../apps/hud_turn/osm');
+        const P = new Precise(null), J = (along, angle, name) => ({ lat: 1, lon: 2, along, branches: [{ angle, name }] });
+        ok(P._sure(J(100, 85, 'вулиця А'), M(100, { road: 'вул. А' })) && !P._sure(J(100, 85, 'вулиця Б'), M(100, { road: 'вул. А' })) && !P._sure(J(170, 85, ''), M(100)) && !P._sure(J(100, 35, ''), M(100)), 'the name, the distance and the angle all count');
     }
     console.log('hud_turn unit: ' + n + ' checks passed');
 })().catch((e) => { console.error(e); process.exit(1); });
