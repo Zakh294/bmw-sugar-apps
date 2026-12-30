@@ -283,7 +283,7 @@ func dltWhere() string {
 			out = append(out, n+"/"+pid+" "+strings.Join(ls, ","))
 		}
 	}
-	for _, p := range []string{"/tmp/dlt", "/tmp/dlt-ctrl.sock", "/run/dlt", "/var/run/dlt"} {
+	for _, p := range []string{"/tmp/dlt", "/tmp/dlt-ctrl.sock", "/run/dlt", "/var/run/dlt", "/run/dlt-files/dlt-ctrl.sock"} {
 		if st, err := os.Stat(p); err == nil {
 			out = append(out, p+" "+st.Mode().String())
 		}

@@ -179,7 +179,7 @@ function background(bg) {
     };
     setInterval(tick, 50);
     process.on('exit', () => hud.stop());
-    return { st, guide, hud, precise, updater, map, tap, rules };
+    return { st, guide, hud, precise, updater, map, tap, rules, pos };
 }
 
 /** The chart: the bend in degrees over the distance to the junction, this manoeuvre's curve and where the car is. */
@@ -202,15 +202,36 @@ function chart(cv, x, y, w, h, view, mode, L) {
     }
 }
 
+/** The map and the GPS in one line: { text, level: 0 nothing, 1 GPS and a map, 2 the exact turn }. */
+function mapLine(core) {
+    const st = core.st, ps = core.precise.stat, us = core.updater.state, bi = core.map && core.map.builtin;
+    const fixOk = st.fix && mono() - st.fixT < 5000;
+    return { level: ps.angle !== null ? 2 : fixOk && (us.have.length || bi) ? 1 : 0,
+        text: (fixOk ? 'GPS є' : st.fix ? 'GPS мовчить ' + Math.round((mono() - st.fixT) / 1000) + ' с' : 'немає GPS') + ' · тайлів ' + us.have.length + (bi ? ' + вбудовано ' + bi.count + ' (' + (bi.info.region || '') + ')' : '') + (us.getting ? ' · завантажую ' + us.getting : '') + (us.error ? ' · ' + us.error.slice(0, 30) : '')
+            + (ps.matched ? ' · дорога: ' + ps.matched : '') + (ps.angle !== null ? ' · точний кут ' + ps.angle + '°' : '')
+            + (ps.path ? ' · форма до повороту ' + ps.path.m + ' м, вигин ' + ps.path.bend + '°' : '') + (ps.ahead ? ' · попереду ' + ps.ahead.m + ' м, вигин ' + ps.ahead.bend + '° за ' + ps.ahead.at + ' м' : '')
+            + (ps.ms ? ' · ' + ps.ms + ' мс' : '') };
+}
+
 /**
  * The sources on one page, for a photo when the arrow does not come on a drive: every member watched, how many
  * values came and how many were read as a route box, the shape of the last value (its keys and types, never the
  * values), and what the route box's services offer on this unit (store_build.py lists them at install).
  */
-function diagnostics(cv, L, core, auto) {
+function diagnostics(cv, L0, core, version) {
+    // the kit's font has no arrows
+    const L = (s, x, y, size, c) => L0(String(s).replace(/→/g, '>').replace(/←/g, '<'), x, y, size, c);
     const dim = '#8a93a0', ok = '#2fd27a', warn = '#ffb31a', bad = '#ff4040';
-    L('ДІАГНОСТИКА ДЖЕРЕЛ · ' + (CANDS.built || '') + ' · ' + (CANDS.note || '') + (auto ? ' · дані є, але не розібрані: сфотографуй цей екран' : ''), 40, 34, 20, auto ? warn : dim);
-    let y = 60;
+    L('ДІАГНОСТИКА ДЖЕРЕЛ · ' + (CANDS.built || '') + ' · ' + (CANDS.note || ''), 40, 30, 18, dim);
+    // what the whole thing hangs on, first: the versions, whether Android Auto's turns can come, the map and the GPS
+    const h = core.tap ? core.tap.health() : { ok: false, text: '' };
+    L('HUD Turn ' + (version || '?') + ' · служба ' + ((core.tap && core.tap.hello || {}).version || 'немає') + ' · ANDROID AUTO: ' + h.text, 40, 56, 22, h.ok ? ok : h.ok === null ? warn : bad);
+    const ml = mapLine(core);
+    L('МАПА OSM: ' + ml.text, 40, 80, 17, ml.level === 2 ? ok : ml.level ? warn : '#ffffff');
+    let y = 102;
+    const ps = core.pos ? core.pos.status() : [];
+    L('GPS: ' + (ps.length ? ps.slice(0, 4).map((c) => c.name.split('.').slice(-2).join('.') + ' ' + c.count + '/' + (c.count + c.misses) + (c.inUse ? ' (беру)' : '') + (c.error ? ' ' + c.error.slice(0, 30) : c.count ? '' : c.shape ? ' ' + c.shape.slice(0, 40) : '')).join(' · ') : 'джерел не знайдено при встановленні'), 40, y, 14, dim);
+    y += 18;
     // the network service first: whether the cluster's guidance calls are seen at all
     (core.tap ? core.tap.lines() : []).forEach((l, i) => {
         if (y > 400) return;
@@ -248,6 +269,7 @@ function report(core, ctx) {
     const out = ['== app', 'hud_turn ' + (ctx.spec && ctx.spec.version) + ' ' + new Date().toISOString(),
         'guide ' + JSON.stringify(g.m || null).slice(0, 280),
         'tempo ' + st.tempo + ' held ' + st.held + ' speed ' + st.speed + ' gpu ' + st.gpu + ' frames ' + st.frames + ' fix ' + (st.fix ? 'yes' : 'no'),
+        'gps ' + (core.pos ? core.pos.status().map((c) => c.name + ' ' + c.count + '/' + (c.count + c.misses) + (c.scale ? ' ' + c.scale : '') + (c.error ? ' ' + c.error : '')).join(' ; ').slice(0, 280) : '-'),
         'rules ' + (core.rules ? core.rules.from + ' v' + core.rules.rules.version + ' host=' + core.rules.host + ' err=' + core.rules.error : '-'),
         'roads ' + JSON.stringify(core.updater && core.updater.state ? { error: core.updater.state.error, have: (core.updater.state.have || []).length, last: core.updater.state.last } : null),
         'roads built-in ' + JSON.stringify(core.map && core.map.builtin ? { region: core.map.builtin.info.region, cells: core.map.builtin.count, built: core.map.builtin.info.built, used: core.map.from } : null)
@@ -301,50 +323,44 @@ mgu.run({
         const render = async () => {
             const t = ctx.theme(), cv = ctx.canvas(W, H).clear(t.bg);
             const L = (s, x, y, size, c) => cv.text(String(s), x, y, size, c || '#ffffff', { literal: true });
-            // values come from the route box but none reads as one: the diagnostics by themselves (for a photo)
-            const stuck = !st.test.active && !(core.guide.m && /^(phone|tap|aa)/.test(core.guide.m.src || '')) && core.guide.status().some((c) => c.role === 'list' && c.count > 0) && !core.guide.status().some((c) => c.hits > 0 && c.role === 'list');
             if (st.diag === 2 && st.codes) { qrPage(cv, L, st); await ui.image('MAIN_GFX', cv); return; }
-            if (st.diag || stuck) { diagnostics(cv, L, core, stuck && !st.diag); await ui.image('MAIN_GFX', cv); return; }
+            if (st.diag) { diagnostics(cv, L, core, ctx.spec && ctx.spec.version); await ui.image('MAIN_GFX', cv); return; }
             const dim = '#8a93a0', ok = '#2fd27a', warn = '#ffb31a', bad = '#ff4040';
             const style = settings.get('style') || 'chevrons', mode = settings.get('bendMode') || 'steps';
             L('HUD Turn', 40, 56, 44);
             L('Стиль: ' + STYLE_NAMES[style] + ' · вигин: ' + (mode === 'smooth' ? 'плавно' : 'кроками 15/25/35/45°'), 300, 54, 22, dim);
             // the preview: what the HUD shows now (or an example), on black like the glass
             const view = st.view || { m: { type: 'turn', angle: 90, road: 'приклад' }, dist: 120, bend: scene.targetBend(120, { type: 'turn', angle: 90 }, mode) };
-            const pw = 720, k = pw / scene.SIZE[0], ph = Math.round(scene.SIZE[1] * k);
+            const pw = 540, k = pw / scene.SIZE[0], ph = Math.round(scene.SIZE[1] * k);
             cv.roundRect(36, 80, pw + 8, ph + 8, 12, [0, 0, 0, 255]);
             if (cv.clip) cv.clip(40, 84, pw, ph);
             drawPicture(placed(cv, 40, 84, k), view, look(settings));
             if (cv.noclip) cv.noclip();
             if (!st.view) L('приклад (немає маршруту)', 56, 84 + ph - 12, 18, dim);
-            chart(cv, 790, 80, 770, 330, st.view, mode, L);
-            let y = 84 + ph + 46;
+            chart(cv, 610, 80, 950, ph + 8, st.view, mode, L);
+            // five rows under the preview: all of them on the page (H), the map's too
+            let y = 84 + ph + 40;
             const v = st.view;
             L('ЗАРАЗ', 40, y, 20, dim);
             L(v ? (v.test ? 'Тест: ' + v.test : v.m.type === 'ahead' ? 'дорога попереду, вигин ' + v.m.bendAhead + '°' : v.m.type + ' ' + (v.m.angle || 0) + '°') + (v.dist !== null && v.dist !== undefined ? ' · ' + fmtDist(v.dist) + ' · вигин ' + Math.round(v.bend) + '°' : '') + (v.m.road ? ' · ' + v.m.road : '') + (v.m.path ? ' · за формою дороги' : '') + (v.passed ? ' · у повороті' : '') + (st.tempo ? ' · зашвидко' : '')
                 : 'маневру немає' + (st.speed !== null ? ' · ' + Math.round(st.speed) + ' км/год' : ''), 180, y, 26, v ? (v.test ? warn : ok) : '#ffffff');
-            y += 36;
+            y += 32;
             const hs = core.hud.status();
             L('HUD', 40, y, 20, dim);
-            L((hs.connected ? 'cluster-render є · ' + hs.size + ' · ' + hs.layer : 'немає cluster-render') + ' · ' + (st.gpu ? 'GPU ' + hs.gpu : 'CPU') + ' · кадрів ' + st.frames + ' · ' + st.drawMs + ' мс/кадр', 180, y, 22, hs.connected ? ok : bad);
-            y += 32;
-            L('ДЖЕРЕЛА', 40, y, 20, dim);
-            const gs = core.guide.status();
-            if (!gs.length) L('немає (' + (CANDS.note || '') + ')', 180, y, 22, bad);
-            gs.slice(0, 3).forEach((c, i) => {
-                L((c.name + ' · ' + c.role + ' · ' + (c.error ? 'помилка: ' + c.error.slice(0, 40) : c.count ? c.hits + '/' + c.count + ' розібрано' : 'ще нічого')).slice(0, 80),
-                    180 + (i % 2) * 700, y + Math.floor(i / 2) * 28, 20, c.error ? bad : c.hits ? ok : c.count ? warn : '#ffffff');
-            });
-            y += 28 + Math.ceil(Math.min(3, gs.length) / 2) * 28;
-            const ps = core.precise.stat, us = core.updater.state, fixOk = st.fix && mono() - st.fixT < 5000;
+            L((hs.connected ? 'cluster-render є · ' + hs.size + ' · ' + hs.layer : 'немає cluster-render') + ' · ' + (st.gpu ? 'GPU ' + hs.gpu : 'CPU') + ' · кадрів ' + st.frames + ' · ' + st.drawMs + ' мс/кадр', 180, y, 20, hs.connected ? ok : bad);
+            y += 30;
+            // where the turns come from, and what is wrong when they can't: in words, so nobody has to read the diagnostics
+            const he = core.tap ? core.tap.health() : { ok: false, text: 'немає' };
+            L('ПОВОРОТИ', 40, y, 20, dim);
+            L(('Android Auto: ' + he.text).slice(0, 118), 180, y, 22, he.ok ? ok : he.ok === null ? warn : bad);
+            y += 30;
+            const gs = core.guide.status().filter((c) => c.role === 'list' && c.hits);
+            L('BMW / CarPlay: ' + (gs.length ? gs.map((c) => c.name + ' · ' + c.hits + '/' + c.count).join(', ').slice(0, 90) : 'нічого не надсилали'), 180, y, 18, gs.length ? ok : dim);
+            y += 28;
             L('МАПА OSM', 40, y, 20, dim);
-            const bi = core.map && core.map.builtin;
-            L((fixOk ? 'GPS є' : 'немає GPS') + ' · тайлів ' + us.have.length + (bi ? ' + вбудовано ' + bi.count + ' (' + (bi.info.region || '') + ')' : '') + (us.getting ? ' · завантажую ' + us.getting : '') + (us.error ? ' · ' + us.error.slice(0, 30) : '')
-                + (ps.matched ? ' · дорога: ' + ps.matched : '') + (ps.angle !== null ? ' · точний кут ' + ps.angle + '°' : '')
-                + (ps.path ? ' · форма до повороту ' + ps.path.m + ' м, вигин ' + ps.path.bend + '°' : '') + (ps.ahead ? ' · попереду ' + ps.ahead.m + ' м, вигин ' + ps.ahead.bend + '° за ' + ps.ahead.at + ' м' : '')
-                + (ps.ms ? ' · ' + ps.ms + ' мс' : ''),
-                180, y, 22, settings.get('osm') === false ? dim : ps.angle !== null ? ok : fixOk && (us.have.length || bi) ? warn : '#ffffff');
-            if (st.saved) L('Збережено: ' + st.saved, 790, 446, 20, warn);
+            const ml = mapLine(core);
+            L(ml.text.slice(0, 150), 180, y, 18, settings.get('osm') === false ? dim : ml.level === 2 ? ok : ml.level ? warn : '#ffffff');
+            if (st.saved) L('Збережено: ' + st.saved, 1100, 446, 20, warn);
             await ui.image('MAIN_GFX', cv);
         };
         ctx.loop('MAIN', 4, render);

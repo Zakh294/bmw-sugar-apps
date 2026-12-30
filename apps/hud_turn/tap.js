@@ -236,13 +236,35 @@ class Tap extends EventEmitter {
     /** The manoeuvre with another distance. */
     static withDist(m, d) { return Object.assign({}, m, { dist: d, distText: aa.fmtDist(d) }); }
 
+    /**
+     * Whether Android Auto's turns can reach the arrow, in one sentence, and what to do when they can't:
+     * { ok: true (a turn, or ready for one) | null (nothing to do but wait) | false (broken), text }.
+     */
+    health() {
+        const hv = (this.hello || {}).version, ins = this.inside;
+        const old = this.need && hv && verLess(hv, this.need) ? 'Онови «HUD Turn service» у Store: стоїть ' + hv + ', потрібна ' + this.need : null;
+        if (!this.up) {
+            return this.lastErr === 'ENOENT' ? { ok: false, text: 'Встанови «HUD Turn service» у Store: без неї поворотів немає' }
+                : { ok: false, text: 'Служба HUD Turn service не відповідає (' + (this.lastErr || '…') + ')' };
+        }
+        if (this.aaM) return { ok: true, text: old || 'маневр є' };
+        if (!ins) return { ok: old ? false : null, text: old || 'служба запускається' };
+        const dlt = String(ins.dlt || '');
+        if (!(ins.dltOk === undefined ? /^connected/.test(dlt) : ins.dltOk)) {
+            if (/^waiting/.test(dlt)) return { ok: null, text: 'чекаю, поки блок запустить Android Auto' };
+            return { ok: false, text: (old ? old + '. ' : '') + 'Журнал блоку закритий, поворотів не видно (' + dlt.replace(/^closed: /, '') + ')' };
+        }
+        if (old) return { ok: false, text: old };
+        const nav = this.lines_.some((l) => /AAPD\/CNAV/.test(l.src) && Date.now() - l.t < 30000);
+        if (nav) return { ok: true, text: 'навігація Android Auto йде, повороту поки немає' };
+        return { ok: true, text: 'журнал блоку читаю, маршруту в Android Auto немає' + (ins.aapdAge === -1 ? ' (Android Auto ще нічого не писав)' : '') };
+    }
+
     /** Lines for the diagnostics page. */
     lines() {
         if (!this.up) return ['hud-turn-d: ' + (this.lastErr === 'ENOENT' ? 'служба не встановлена (Store → компонент hud-turn-d)' : 'немає звʼязку (' + (this.lastErr || '…') + ')')];
         const out = [];
         const p = this.phoneSt || {}, lk = this.linkSt || {};
-        const hv = (this.hello || {}).version;
-        if (this.need && hv && verLess(hv, this.need)) out.push('ОНОВИ «HUD Turn service» у Store: стоїть ' + hv + ', потрібна ' + this.need);
         const r = this.rules || {}, ack = this.rulesAck;
         const a = this.aaM, la = this.aa.last;
         out.push('AA З ЛОГУ БЛОКУ: ' + (a ? a.type + ' ' + a.angle + '°' + (a.dist !== null ? ' ' + a.dist + ' м' : '') + (a.road ? ' ' + a.road : '') + ' · РОЗІБРАНО' : 'маневру немає')
@@ -263,7 +285,8 @@ class Tap extends EventEmitter {
             const f = ins.found || [];
             out.push('ВСЕРЕДИНІ БЛОКУ: DLT ' + (ins.dlt || '…') + ' · journal ' + (ins.journal || '…') + ' · рядків ' + (ins.lines || 0) + ' · знайдено ' + f.length);
             const al = ins.aapd || [];
-            out.push('НАВІГАЦІЯ AA В aapd (DLT): ' + (ins.level || 'рівень логу не змінено') + ' · рядків ' + al.length + ' · правила служби ' + (ins.rules || '?')
+            out.push('НАВІГАЦІЯ AA В aapd (DLT): ' + (ins.level || 'рівень логу не змінено') + (ins.levelOk || ins.levelBad ? ' (прийнято ' + ins.levelOk + ', відмов ' + ins.levelBad + ')' : '')
+                + (ins.aapdAge >= 0 ? ' · aapd писав ' + ins.aapdAge + ' с тому' : '') + ' · рядків ' + al.length + ' · правила служби ' + (ins.rules || '?')
                 + ((ins.uprobes || []).length ? ' · uprobe: ' + ins.uprobes.join(', ') : ''));
             al.slice(-8).forEach((x) => out.push('D ' + x.slice(0, 220)));
             if ((ins.procs || []).length) out.push('   процеси: ' + ins.procs.join(' ').slice(0, 200));
@@ -335,7 +358,7 @@ class Tap extends EventEmitter {
         out.push(one('phone ' + JSON.stringify(this.phoneSt || {})));
         (this.nav || []).forEach((n) => out.push(one('nav ' + n.pkg + ' ' + JSON.stringify(n.texts || {}))));
         out.push('== inside');
-        out.push(one('dlt=' + ins.dlt + ' journal=' + ins.journal + ' lines=' + ins.lines + ' level=' + ins.level + ' rules=' + ins.rules + ' uprobes=' + (ins.uprobes || []).join(',')));
+        out.push(one('dlt=' + ins.dlt + ' journal=' + ins.journal + ' lines=' + ins.lines + ' level=' + ins.level + ' ok/bad=' + ins.levelOk + '/' + ins.levelBad + ' ours=' + ins.dltOurs + ' aapdAge=' + ins.aapdAge + ' rules=' + ins.rules + ' uprobes=' + (ins.uprobes || []).join(',')));
         out.push(one('procs ' + (ins.procs || []).join(' ')));
         (ins.found || []).forEach((f) => out.push(one('found ' + f.src + ' x' + f.n + ': ' + f.text)));
         (ins.aapd || []).forEach((l) => out.push(one('aapd ' + l)));
@@ -349,6 +372,7 @@ class Tap extends EventEmitter {
         const r = this.rules || {};
         out.push(one('rules v' + r.version + ' ' + (this.rulesFrom || '') + ' ack=' + JSON.stringify(this.rulesAck) + ' github=' + (this.rulesError || 'ok')));
         out.push('== aa');
+        out.push(one('health ' + JSON.stringify(this.health())));
         if (this.inter) out.push('intersection n=' + this.inter.n + ' ' + JSON.stringify(this.inter.list.slice(0, 8)).slice(0, 1200));
         if (this.step) out.push(one('step ' + JSON.stringify(this.step)));
         if (this.aaType) out.push(one('aa type ' + this.aaType.type + ' ' + hhmmss(this.aaType.t)));
