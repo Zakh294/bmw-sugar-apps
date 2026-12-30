@@ -24,6 +24,9 @@ const { PositionSource } = require('./position');
 const { RoadMap } = require('./roads');
 const { RoadsUpdater } = require('./roads_update');
 const { Precise } = require('./osm');
+const { Glide, Passage, stretch, keyOf } = require('./passage');
+const { Tempo, need } = require('./tempo');
+const RP = require('./roadpath');
 const { RulesSource } = require('./rules');
 const { reportCodes, drawCodes } = require('./report');
 const path = require('path');
@@ -97,6 +100,8 @@ function background(bg) {
         onCell: (key) => map.reload(key) }).start();
 
     let lastKey = '', lastPaint = 0, lastM = null;
+    // the distance and the car's place on the map's road, even between the values that come once a second
+    const distGlide = new Glide(), roadGlide = new Glide(), passage = new Passage(), tempo = new Tempo();
     const tick = () => {
         try {
             const now = Date.now();
@@ -109,6 +114,16 @@ function background(bg) {
             if (m && m.type === 'other' && !t) m = null;
             const fixOk = settings.get('osm') !== false && st.fix && mono() - st.fixT < 5000;
             if (m && !t && fixOk) m = precise.resolve(m);
+            // the distance evenly, the turn itself with the car (kept until it is round)
+            let s = t ? t.s : undefined, held = false;
+            if (!t) {
+                if (m) m = Object.assign({}, m, { dist: distGlide.step(keyOf(m), m.dist, speed, now) });
+                const inB = passage.cur && passage.cur.m.inBearing;
+                const turned = fixOk && typeof inB === 'number' && precise.heading !== null ? RP.wrap(precise.heading - inB) : null;
+                const p = passage.step(m, speed, now, turned);
+                m = p.m; s = p.s; held = p.held;
+            }
+            st.held = held;
             // between manoeuvres: the road ahead from the map, when it bends (or always, the setting), on the move
             const aheadMode = settings.get('roadAhead') || 'bends';
             if (!m && !t && fixOk && aheadMode !== 'off' && settings.get('roadShape') !== false && speed >= 15) {
@@ -128,19 +143,30 @@ function background(bg) {
             const flow = style === 'chevrons' && settings.get('flow') !== false;
             const phase = flow ? (now % 1000) / 1000 : 0;
             // how far the car has gone along the map's road since it was worked out (its GPS fix): by the speed
-            const advance = m && m.path ? (typeof m.path.t === 'number' ? Math.min(60, speed / 3.6 * Math.max(0, mono() - m.path.t) / 1000) : m.advance || 0) : 0;
-            st.view = m ? { m, dist: m.dist, bend, phase, time: now / 1000 % 1000, test: testName, target, advance } : null;
+            let advance = 0;
+            if (m && m.path) {
+                const P = m.path, real = typeof P.t === 'number', total = typeof P.sJ === 'number' ? P.sJ : P.len;
+                advance = held ? total : real ? Math.min(60, speed / 3.6 * Math.max(0, mono() - P.t) / 1000) : m.advance || 0;
+                // each fix works the road out from the car's new place: lean to it, no jerk
+                if (real && !held && m.jk) advance = Math.max(0, total - roadGlide.step(m.jk, Math.max(0, total - advance), speed, now));
+            }
+            // on the way out of the turn it fades
+            const out = m && s > 0 ? Math.max(0, Math.min(1, (stretch(m).end - s) / 5)) : 1;
+            st.tempo = m && !held && settings.get('tempo') !== false ? tempo.step(need(m, advance, t ? 0 : speed), now) : tempo.step(0, now);
+            st.view = m ? { m, s, dist: held ? 0 : m.dist, passed: s > 0, bend, phase, time: now / 1000 % 1000, test: testName, target, advance } : null;
             // the road ahead with no manoeuvre a little dimmer: it shows the road, it does not say "turn"
-            const lk = Object.assign(look(settings), { bright: (settings.get('hudBright') || 100) / 100 * (m && m.type === 'ahead' ? 0.75 : 1) });
+            const lk = Object.assign(look(settings), { bright: (settings.get('hudBright') || 100) / 100 * (m && m.type === 'ahead' ? 0.75 : 1) * out });
+            // too fast for the bend or turn coming: amber, then red
+            if (st.tempo) lk.color = st.tempo > 1 ? 'red' : 'amber';
             const gpu = hud.useGpu(settings.get('render') !== 'cpu');
             st.gpu = gpu;
             // on the GPU the arrow follows every tick (only changed uniforms go); the image under it far less often
             if (gpu && m && settings.get('showHud') !== false) hud.arrow(st.view, lk);
-            const key = m ? [m.type, m.angle, m.precise, m.exit, m.exitNumber, m.road, m.next ? [m.next.type, m.next.angle, m.next.gap].join(',') : '', settings.get('complex'), settings.get('maxGap'), fmtDist(m.dist),
+            const key = m ? [m.type, m.angle, m.precise, m.exit, m.exitNumber, m.road, s > scene.THROUGH ? Math.round(s) : '', m.next ? [m.next.type, m.next.angle, m.next.gap].join(',') : '', settings.get('complex'), settings.get('maxGap'), fmtDist(m.dist),
                 gpu ? 'g' + Math.round(bend / 5) : Math.round(bend * 2), flow && !gpu ? Math.round(phase * 8) : 0, style === 'chevrons' && !gpu && settings.get('pulse') && settings.get('pulse') !== 'off' ? Math.round(now / 100) : 0, settings.get('pulse'),
-                settings.get('color'), settings.get('text'), settings.get('hudBright'), settings.get('tilt'), settings.get('chevronSize'), settings.get('textSide'), m.geo ? 'geo' : '',
+                lk.color, settings.get('text'), Math.round(lk.bright * 20), settings.get('tilt'), settings.get('chevronSize'), settings.get('textSide'), m.geo ? 'geo' : '',
                 m.path && settings.get('roadShape') !== false ? Math.round(advance) + ':' + Math.round(m.path.len) : ''].join('|') : 'off';
-            if (key === lastKey || now - lastPaint < (gpu ? FRAME_MS * 3 : FRAME_MS)) return;
+            if (key === lastKey || now - lastPaint < (gpu && !(s > scene.THROUGH) ? FRAME_MS * 3 : FRAME_MS)) return;
             lastKey = key;
             lastPaint = now;
             if (!m || settings.get('showHud') === false) { hud.show(null); return; }
@@ -221,7 +247,7 @@ function report(core, ctx) {
     const st = core.st, g = core.guide;
     const out = ['== app', 'hud_turn ' + (ctx.spec && ctx.spec.version) + ' ' + new Date().toISOString(),
         'guide ' + JSON.stringify(g.m || null).slice(0, 280),
-        'speed ' + st.speed + ' gpu ' + st.gpu + ' frames ' + st.frames + ' fix ' + (st.fix ? 'yes' : 'no'),
+        'tempo ' + st.tempo + ' held ' + st.held + ' speed ' + st.speed + ' gpu ' + st.gpu + ' frames ' + st.frames + ' fix ' + (st.fix ? 'yes' : 'no'),
         'rules ' + (core.rules ? core.rules.from + ' v' + core.rules.rules.version + ' host=' + core.rules.host + ' err=' + core.rules.error : '-'),
         'roads ' + JSON.stringify(core.updater && core.updater.state ? { error: core.updater.state.error, have: (core.updater.state.have || []).length, last: core.updater.state.last } : null),
         'roads built-in ' + JSON.stringify(core.map && core.map.builtin ? { region: core.map.builtin.info.region, cells: core.map.builtin.count, built: core.map.builtin.info.built, used: core.map.from } : null)
@@ -295,7 +321,7 @@ mgu.run({
             let y = 84 + ph + 46;
             const v = st.view;
             L('ЗАРАЗ', 40, y, 20, dim);
-            L(v ? (v.test ? 'Тест: ' + v.test : v.m.type === 'ahead' ? 'дорога попереду, вигин ' + v.m.bendAhead + '°' : v.m.type + ' ' + (v.m.angle || 0) + '°') + (v.dist !== null && v.dist !== undefined ? ' · ' + fmtDist(v.dist) + ' · вигин ' + Math.round(v.bend) + '°' : '') + (v.m.road ? ' · ' + v.m.road : '') + (v.m.path ? ' · за формою дороги' : '')
+            L(v ? (v.test ? 'Тест: ' + v.test : v.m.type === 'ahead' ? 'дорога попереду, вигин ' + v.m.bendAhead + '°' : v.m.type + ' ' + (v.m.angle || 0) + '°') + (v.dist !== null && v.dist !== undefined ? ' · ' + fmtDist(v.dist) + ' · вигин ' + Math.round(v.bend) + '°' : '') + (v.m.road ? ' · ' + v.m.road : '') + (v.m.path ? ' · за формою дороги' : '') + (v.passed ? ' · у повороті' : '') + (st.tempo ? ' · зашвидко' : '')
                 : 'маневру немає' + (st.speed !== null ? ' · ' + Math.round(st.speed) + ' км/год' : ''), 180, y, 26, v ? (v.test ? warn : ok) : '#ffffff');
             y += 36;
             const hs = core.hud.status();

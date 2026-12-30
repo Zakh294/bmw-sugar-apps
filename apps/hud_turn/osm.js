@@ -16,7 +16,7 @@
 const roads = require('./roads');
 const RP = require('./roadpath');
 
-const EVERY_MS = 1000, HEADING_M = 8;
+const EVERY_MS = 1000, HEADING_M = 8, KEEP_MS = 3000;
 
 class Precise {
     constructor(map, log) {
@@ -55,7 +55,7 @@ class Precise {
             const match = this.map.match(this.fix, this.heading);
             this.stat.matched = match ? match.way.name || '(без назви)' : null;
             if (match) {
-                const j = this.map.junctionAhead(match, m.dist, this.heading);
+                const j = this.map.junctionAhead(match, m.dist, this.heading, m, this.last && this.last.key === key && this.last.out ? this.last.out.jk : null);
                 if (j) {
                     // the same junction as before: keep what was found when the car was further off (no jumping)
                     const jk = j.lat.toFixed(6) + ',' + j.lon.toFixed(6);
@@ -64,7 +64,7 @@ class Precise {
                         const take = roads.pickBranch(j, m);
                         // the street after the junction: the one taken; going straight on, the straightest
                         const legB = take || (m.type === 'straight' ? j.branches.filter((b) => !b.roundabout).sort((a, b) => Math.abs(a.angle) - Math.abs(b.angle))[0] : null);
-                        out = { jk, precise: take ? Math.round(take.angle) : null, street: take ? take.name : null, geo: roads.localGeometry(j, 90, take, m),
+                        out = { jk, inBearing: j.inBearing, precise: take ? Math.round(take.angle) : null, street: take ? take.name : null, geo: roads.localGeometry(j, 90, take, m),
                             leg: legB ? roads.branchLocal(j, legB, 16) : null };
                         if (j.ring) out.ringExits = out.geo.ring.exits;
                         this.log.info('osm: junction ' + Math.round(j.along) + ' m ahead, ' + j.branches.length + ' ways out'
@@ -79,6 +79,9 @@ class Precise {
                     }
                 }
             }
+            // nothing for a moment (a fix off the road): what was found for this turn stays, the car runs on along it
+            const l = this.last;
+            if (!path && l && l.key === key && l.out && l.path && this.fixT - l.path.t < KEEP_MS) { out = l.out; path = l.path; }
             this.stat.junction = out ? out.jk : null;
             this.stat.angle = out ? out.precise : null;
             this.stat.path = path ? { m: Math.round(path.len), bend: Math.round(RP.bendAhead(path, 0, path.len).deg) } : null;
@@ -124,7 +127,7 @@ class Precise {
 
     _apply(m, out, path) {
         if (!out) return m;
-        const r = Object.assign({}, m, { geo: out.geo });
+        const r = Object.assign({}, m, { geo: out.geo, jk: out.jk, inBearing: out.inBearing });
         if (path) r.path = path;
         if (out.precise !== null && out.precise !== undefined && (m.type === 'turn' || m.type === 'fork')) r.precise = out.precise;
         if (out.ringExits && m.type === 'roundabout') r.ringExits = out.ringExits;

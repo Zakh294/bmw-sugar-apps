@@ -40,7 +40,7 @@ function drawPicture(cv, view, opts) {
     scene.draw(cv, view, { style: opts.style, color: opts.color, complex: opts.complex, maxGap: opts.maxGap, arrow: opts.arrow, chevronSize: opts.chevronSize, pulse: opts.pulse, shape: opts.shape });
     if (opts.text !== false && view.m) {
         // the distance big at the bottom, the road under it; a dark plate so the arrow does not run through them
-        const d = fmtDist(view.dist), col = scene.COLORS[opts.color] || scene.COLORS.cyan;
+        const d = view.passed ? '' : fmtDist(view.dist), col = scene.COLORS[opts.color] || scene.COLORS.cyan;
         const road = view.m.type === 'roundabout' && view.m.exitNumber ? view.m.exitNumber + '-й виїзд · ' + (view.m.road || '') : view.m.road;
         const ch = opts.complex !== 'off' ? scene.chainOf(view.m, opts.maxGap, view.bend) : null;
         const W = scene.SIZE[0];

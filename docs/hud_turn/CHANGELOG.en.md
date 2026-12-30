@@ -1,5 +1,14 @@
 # HUD Turn — changes
 
+## 0.13.0 (2026-12-30)
+
+- **The arrow goes through the turn with the car.** It used to freeze at its full angle at the junction and to vanish half way round, as soon as the navigation went on to the next manoeuvre. Now, from 14 m before the junction, the picture is drawn from where the car is: the arrow turns back as the car turns, ends up pointing straight along the street taken, and fades. On a roundabout it goes round to the exit the same way. The motion comes from the speed and the GPS corrects it: when the car does not turn (it waits, or went straight on), neither does the arrow. A next turn less than 120 m away comes right after.
+- **Colour by speed.** Before a bend or a turn the arrow goes amber when taking it calmly needs harder braking than usual (2.5 m/s²), and red when it needs hard braking (4 m/s²). Without a route it is amber at most. It is a hint from the map, not a safe speed: it knows nothing of rain, ice or traffic. Setting "Колір за швидкістю", on by default.
+- **The right junction.** Where junctions are close together the app could pick the one next to it. It now compares the navigation's street name with the map's, checks that a street goes to the right side there, and holds on to its choice. In simulation (300 drives on the map of Lviv, `tools/hud_turn/drive_sim.js`) the choice at the turn itself is wrong in 2.3 % of drives instead of 6.3 %, and changes 0.15 times a drive instead of 1.0.
+- **Even motion.** New metres from the navigation and new GPS fixes no longer jerk the arrow: it leans to them. When the GPS leaves the road for a moment, the road's shape stays for 3 s.
+- Fixed: Android Auto's next manoeuvre got the last one's metres for a moment (4 m, say) and could flash as "turn now".
+- The page's test drives through the turn too.
+
 ## 0.12.1 (2026-12-15)
 
 - The updates to 0.11.0 and 0.12.0 were refused in the car: "UPDATE_FAILED: AppManager::install failed due update exceeds 'maxDiskUsage'". With the built-in map the app is 25 MB, and the build declares 20 MiB of disk by default. `app.json` now declares 100 MiB (`maxDiskUsage`): the app, the kit and room for downloaded map cells and logs. A test checks the limit is over the app's size with 40 MiB to spare.

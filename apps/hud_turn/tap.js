@@ -98,6 +98,8 @@ class Tap extends EventEmitter {
             const ty = this.aaType && t - this.aaType.t < 15000 ? this.aaType.type : null;
             const x = aa.fromIntersection(text, ty);
             if (x) {
+                // the next manoeuvre: the metres of a moment ago were the last one's (they made it flash as "turn now")
+                if (this.inter && this.inter.uid !== x.uid) this.step = null;
                 this.inter = x;
                 this.interAt = t;
                 this.aa.n++;

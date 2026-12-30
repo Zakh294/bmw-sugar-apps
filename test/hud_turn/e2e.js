@@ -154,8 +154,15 @@ async function main() {
     feed(LIST_IFACE, 'guidanceEventList', Buffer.concat([u32(0), str('IC.RB.Main'), u32(1), u32(0), u32(0), Buffer.from([0]), u32(0)]));
     await sleep(3600);
     feed(LIST_IFACE, 'guidanceEventList', Buffer.concat([u32(0), str('IC.RB.Main'), u32(1), u32(0), u32(0), Buffer.from([0]), u32(0)]));
-    await sleep(400);
-    check(!hudLayer().visible && !meshLayer().visible, 'gone when the box empties (picture and GPU arrow)');
+    // the car is still in the turn: the arrow stays with it for the 16 m through it (1.2 s at 50 km/h), then goes
+    feed('de.bmw.infotainment.vehicle.Vehicle2', 'statusCarSpeed2', { speedVehicleCentreOfGravity: Math.round(50 / 0.015625) });
+    await sleep(500);
+    const inTurn = meshLayer().parts[2].uniforms.u_path;
+    check(meshLayer().visible && hudLayer().visible, 'the box empties at the junction: the arrow stays through the turn');
+    check(Math.abs(inTurn[95 * 4]) < 2.5, 'and turns back with the car: its end ' + inTurn[95 * 4] + ' to the side');
+    snap('through_turn');
+    await sleep(1500);
+    check(!hudLayer().visible && !meshLayer().visible, 'gone when the box is empty and the turn done (picture and GPU arrow)');
 
     // the test button and every style
     hu.handlers.BTN_TEST();
