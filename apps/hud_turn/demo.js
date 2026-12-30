@@ -9,8 +9,9 @@
  * Plain Node 8.
  */
 const RP = require('./roadpath');
+const { stretch, PASSES } = require('./passage');
 
-const RUN_S = 14, AFTER_S = 2, FROM = 500;
+const RUN_S = 14, AFTER_S = 3, FROM = 500, LAST = 35, LAST_S = 3;
 
 /**
  * A made-up road as the map gives it (osm.js: m.path): pieces from the car, ['s', metres] straight on, ['a',
@@ -73,7 +74,9 @@ class Demo {
         const t = ((now === undefined ? Date.now() : now) - this.run.t0) / 1000, per = RUN_S + AFTER_S, i = Math.floor(t / per);
         if (i >= this.run.list.length) { this.run = null; return null; }
         const c = CASES[this.run.list[i]], s = t - i * per;
-        const dist = Math.max(0, FROM * (1 - s / RUN_S));
+        // the last metres slower, as a car comes to a turn; then through it
+        const T1 = RUN_S - LAST_S;
+        const dist = s < T1 ? FROM - (FROM - LAST) * s / T1 : Math.max(0, LAST * (RUN_S - s) / LAST_S);
         const shown = dist >= 1000 ? (Math.round(dist / 100) / 10).toFixed(1).replace('.', ',') : String(Math.round(dist / 10) * 10);
         const m = Object.assign({ dist, distText: shown, src: 'test' }, c.m);
         if (m.next) m.next = Object.assign({ dist: dist + m.next.gap }, m.next);
@@ -84,7 +87,12 @@ class Demo {
             m.advance = c.look ? (P.len - c.look - 30) * s / RUN_S : Math.max(0, P.len - dist);
             if (c.look) { m.dist = null; m.distText = ''; }
         }
-        return { name: c.name, m, dist: m.dist, index: this.run.list[i] };
+        let past;
+        if (PASSES[m.type]) {
+            past = s < RUN_S ? -dist : stretch(m).end * (s - RUN_S) / (AFTER_S - 0.3);
+            if (past >= stretch(m).end) past = stretch(m).end - 0.01;
+        }
+        return { name: c.name, m, dist: m.dist, s: past, index: this.run.list[i] };
     }
 }
 

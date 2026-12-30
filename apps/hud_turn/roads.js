@@ -223,8 +223,10 @@ class RoadMap {
      * way's end the way of the same name, else the one that goes on most straight), and the junction is the node
      * with three or more ways out nearest to dist (within 30 % or 60 m). Its branches: { angle (right +, at 20 m
      * out), bearing, way, xy, roundabout }; walk: the road there (carPath draws it).
+     * Which of them: scored by how far it is from dist, whether a street there fits the manoeuvre m, whether that
+     * street has the name the navigation gives (m.road), and whether it was the choice before (keep: 'lat,lon').
      */
-    junctionAhead(match, dist, heading) {
+    junctionAhead(match, dist, heading, m, keep) {
         if (!match || !(dist >= 0)) return null;
         const start = match.way.pts[match.i];
         const ways = this.near(start[0], start[1], dist + 300);
@@ -236,13 +238,25 @@ class RoadMap {
         const junctions = nodes.filter((n) => isJ(n) && Math.abs(n.along - dist) <= tol);
         if (!junctions.length) return null;
         // the nearest to the distance; a roundabout's entry before its exits
-        junctions.sort((a, b) => (a.inRound - b.inRound) || Math.abs(a.along - dist) - Math.abs(b.along - dist));
-        const j = junctions[0], JF = frame(j.lat, j.lon);
-        const branches = this._branches(j.lat, j.lon, ways, JF).map((b) => {
+        const branchesOf = (n, JF) => this._branches(n.lat, n.lon, ways, JF).map((b) => {
             const p = pointAt(b.xy, 20);
             const bearing = bearingXY([0, 0], p);
-            return { angle: wrap(bearing - j.inBearing), bearing, way: b.way, name: b.way.name, roundabout: !!(b.way.flags & ROUND), xy: b.xy, dir: b.dir, from: b.from };
+            return { angle: wrap(bearing - n.inBearing), bearing, way: b.way, name: b.way.name, roundabout: !!(b.way.flags & ROUND), xy: b.xy, dir: b.dir, from: b.from };
         }).filter((b) => Math.abs(b.angle) < 170);
+        const cost = (n) => {
+            let c = Math.abs(n.along - dist);
+            if (keep && keep === n.lat.toFixed(6) + ',' + n.lon.toFixed(6)) c -= 12;
+            if (m && (m.type === 'turn' || m.type === 'fork')) {
+                const take = pickBranch({ branches: branchesOf(n, frame(n.lat, n.lon)) }, m);
+                if (!take) c += 60;
+                else if (sameStreet(take.name, m.road)) c -= Math.max(40, dist * 0.15);
+            } else if (m && m.type === 'roundabout' && !n.outs.some((b) => b.way.flags & ROUND)) c += 60;
+            return c;
+        };
+        junctions.forEach((n) => { n.cost = cost(n); });
+        junctions.sort((a, b) => (a.inRound - b.inRound) || a.cost - b.cost);
+        const j = junctions[0], JF = frame(j.lat, j.lon);
+        const branches = branchesOf(j, JF);
         const out = { lat: j.lat, lon: j.lon, along: j.along, inBearing: j.inBearing, branches, ways, frame: JF, walk };
         if (branches.some((b) => b.roundabout)) out.ring = this._ring(j, branches.filter((b) => b.roundabout)[0], ways, JF);
         return out;
@@ -330,6 +344,23 @@ class RoadMap {
     }
 }
 
+/** A street's name down to what tells it apart: no "вул.", "street", quotes, points; '' for none. */
+const KINDS = /^(вул|вулиця|просп|проспект|пр|пров|провулок|пл|площа|бульв|бульвар|бул|шосе|дорога|узвіз|набережна|наб|алея|street|st|avenue|ave|road|rd|ul|ulica|al|aleja)$/;
+function streetKey(name) {
+    const t = String(name || '').toLowerCase().replace(/[’'ʼ`"«»]/g, '').replace(/[^0-9a-zа-яіїєґёąćęłńóśźż]+/g, ' ').trim().split(' ');
+    return t.filter((w) => w && !KINDS.test(w)).sort().join(' ');
+}
+/** Whether the map's street is the one the navigation names (which may add a road number or a town: "Стрийська/М06"). */
+function sameStreet(osm, nav) {
+    const a = streetKey(osm);
+    if (!a || !nav) return false;
+    return String(nav).split(/[\/,;(]/).some((p) => {
+        const b = streetKey(p);
+        // one may have the first name too: "Івана Франка" / "Франка"
+        return !!b && (a === b || (a.length > 3 && b.length > 3 && ((' ' + a + ' ').indexOf(' ' + b + ' ') >= 0 || (' ' + b + ' ').indexOf(' ' + a + ' ') >= 0)));
+    });
+}
+
 /** The point dist metres along a polyline (or its end). */
 function pointAt(xy, dist) {
     let acc = 0;
@@ -383,7 +414,8 @@ function pickBranch(j, m) {
     const want = m.angle, side = want < 0 ? -1 : 1;
     const cands = bs.filter((b) => b.angle * side > 8 && Math.abs(b.angle - want) < 70);
     cands.sort((a, b) => Math.abs(a.angle - want) - Math.abs(b.angle - want));
-    return cands[0] || null;
+    // two streets on that side: the one the navigation names
+    return cands.filter((b) => sameStreet(b.name, m.road))[0] || cands[0] || null;
 }
 
 /**
@@ -410,4 +442,4 @@ function localGeometry(j, radius, take, m) {
     return { streets, ring };
 }
 
-module.exports = { RoadMap, Cell, openBuiltin, pickBranch, localGeometry, carPath, branchLocal, nodeIndex, pointAt, frame, cellKey, wrap, ROUND, ONEWAY, LINK };
+module.exports = { sameStreet, streetKey, RoadMap, Cell, openBuiltin, pickBranch, localGeometry, carPath, branchLocal, nodeIndex, pointAt, frame, cellKey, wrap, ROUND, ONEWAY, LINK };

@@ -108,10 +108,11 @@ ok(fmtDist(1234) === '1,2 км' && fmtDist(87) === '85 м' && fmtDist(342) === '
 
 /* ---- the test mode ---- */
 const demo = new Demo().start(0, 0);
-ok(demo.at(0).dist === 500 && Math.round(demo.at(7000).dist) === 250 && demo.at(15000).dist === 0, 'test run: 500 m in 14 s');
-ok(demo.at(16100) === null && !demo.active, 'test run ends');
+ok(demo.at(0).dist === 500 && Math.round(demo.at(11000).dist) === 35 && demo.at(14000).dist === 0, "test run: 500 m in 14 s, the last 35 m slower");
+ok(demo.at(12000).s < 0 && demo.at(15000).s > 0 && demo.at(16900).s < 17, "then through the turn");
+ok(demo.at(17100) === null && !demo.active, 'test run ends');
 const all = new Demo().start('all', 0);
-ok(all.at(16 * 1000 * 3 + 1000).index === 3, 'all: one case after another');
+ok(all.at(17 * 1000 * 3 + 1000).index === 3, 'all: one case after another');
 
 /* ---- the source: the box's distance runs down with the speed ---- */
 const log = { info() {}, warn() {} };
@@ -371,6 +372,93 @@ ok(cellsAround(49.98, 24.5, 25)[0] === '49_24' && cellsAround(49.98, 24.5, 25).i
         const app = size(path.join(__dirname, '../../apps/hud_turn')), kit = size(path.join(__dirname, '../../kit/runtime'));
         // the app, the kit, and room for the downloaded road cells, logs and samples
         ok(spec.maxDiskUsage >= app + kit + 40 * 1048576, 'maxDiskUsage ' + (spec.maxDiskUsage / 1048576) + ' MiB holds the app (' + (app / 1048576).toFixed(1) + ' MiB), the kit and 40 MiB of data');
+    }
+    /* ---- 0.13.0: through the turn, even distances, the colour by the speed, the street's name ---- */
+    {
+        const { Glide, Passage, stretch } = require('../../apps/hud_turn/passage');
+        const { need, turnSpeed, Tempo, AMBER, RED } = require('../../apps/hud_turn/tempo');
+        const roads = require('../../apps/hud_turn/roads');
+        const { road } = require('../../apps/hud_turn/demo');
+        const gl = new Glide();
+        gl.step('a', 100, 36, 0);
+        const g1 = gl.step('a', 97, 36, 100);
+        ok(g1 < 99 && g1 > 98, 'the distance leans to a new value, no jump: ' + g1);
+        ok(gl.step('a', 300, 36, 200) === 300 && gl.step('b', 290, 36, 300) === 290 && gl.step('b', null, 36, 400) === null, 'a real jump, a new turn: at once');
+        for (let i = 0; i < 60; i++) gl.step('c', 50, 0, 500 + i * 50);
+        ok(gl.step('c', 50, 0, 3600) === 50, 'standing: it stays');
+
+        const A = { type: 'turn', angle: 90, road: 'A' }, B = { type: 'turn', angle: -90, road: 'B' };
+        const drive = (o) => {          // 10 m/s to the turn, the navigation goes on at o.switchAt metres; one row a tick
+            const p = new Passage(), rows = [];
+            for (let i = 0; i < 200; i++) {
+                const d = 40 - i * 0.5, m = d > o.switchAt ? Object.assign({ dist: Math.max(0, d) }, A) : o.next ? Object.assign({}, B, { dist: o.next + d }) : null;
+                const r = p.step(m, 36, 1000 + i * 50, o.turned ? o.turned(d) : null);
+                rows.push({ d, road: r.m && r.m.road, s: r.s, held: r.held });
+            }
+            return rows;
+        };
+        const at = (rows, d) => rows.filter((r) => r.d === d)[0];
+        const far = drive({ switchAt: 8, next: 700 });
+        ok(at(far, 20).s === -20 && !at(far, 20).held, 's runs to the junction');
+        ok(at(far, 0).road === 'A' && at(far, 0).held && Math.abs(at(far, 0).s) < 1, 'the turn stays while the car is in it, though the navigation has gone on');
+        ok(at(far, -10).road === 'A' && at(far, -20).road === 'B', 'then the next manoeuvre');
+        ok(at(drive({ switchAt: 8, next: 60 }), -9).road === 'B', 'a close next turn comes as soon as the car is round');
+        ok(at(drive({ switchAt: 8, next: 0 }), -30).road === null, 'the end of the route: gone after the turn');
+        ok(at(drive({ switchAt: 30, next: 500 }), 28).road === 'B', 'a new route 30 m before the junction: at once');
+        const early = drive({ switchAt: -200 });
+        ok(at(early, -30).s === 0 && at(early, -30).road === 'A', '0 m but nothing says the car turned: it waits at the junction');
+        const gps = drive({ switchAt: -200, turned: (d) => (d < -6 ? 85 : 0) });
+        ok(at(gps, -5).s === 0 && at(gps, -8).s >= 7, 'the GPS shows the turn: on through it');
+        const straightOn = drive({ switchAt: 5, next: 900, turned: () => 0 });
+        ok(at(straightOn, -10).s <= 5 && at(straightOn, -45).road === 'B', 'driven straight on: the arrow does not turn, and goes');
+        ok(stretch({ type: 'roundabout', exit: 270 }).to > 60 && stretch({ type: 'roundabout', exit: 90 }).to < 30, 'a ring takes as long as it is');
+
+        scene.setTilt(28);
+        [A, { type: 'roundabout', exit: 270, exitNumber: 3 }, { type: 'uturn', angle: -180 }].forEach((m) => {
+            const st = stretch(m), full = scene.finalAngle(m), way = (s) => scene.wayOf({ m, dist: Math.max(0, -s), s, bend: full }, {});
+            let jump = 0, prev = null;
+            for (let s = -14; s < st.end; s += 0.25) {
+                const w = way(s), e = w[Math.min(3, w.length - 1)];
+                ok(w.length > 1 && w.every((q) => isFinite(q[0]) && isFinite(q[1])), 'a way at every metre');
+                if (prev) jump = Math.max(jump, Math.hypot(e[0] - prev[0], e[1] - prev[1]));
+                prev = e;
+            }
+            const w = way(st.end - 1), a = w[0], b = w[w.length - 1];
+            ok(Math.abs(a[0]) < 1e-9 && Math.abs(b[0]) < 0.2 && b[1] > a[1], m.type + ': round, the arrow points straight up: ' + b.map((v) => v.toFixed(2)));
+            ok(jump < 0.6, m.type + ': no jerk near the car, at most ' + jump.toFixed(2));
+            scene.STYLES.forEach((style) => picture({ m, dist: 0, s: 3, passed: true, bend: full, phase: 0 }, { style }));
+        });
+        scene.setTilt(42);
+
+        ok(turnSpeed({ type: 'turn', angle: 90 }) === 26 && turnSpeed({ type: 'turn', angle: 20 }) === null && turnSpeed({ type: 'fork', angle: 20 }) === null, 'calm speeds of a turn');
+        const T = (d, v) => new Tempo().step(need({ type: 'turn', angle: 90, dist: d }, 0, v), 0);
+        ok(T(150, 50) === 0 && T(60, 50) === 0 && T(30, 50) === 1 && T(18, 50) === 2 && T(18, 25) === 0, '50 km/h to a right turn: calm at 60 m, amber at 30, red at 18');
+        const bend = road([['s', 80], ['a', 80, 40], ['s', 100]], null, 200), wide = road([['s', 80], ['a', 40, 300], ['s', 100]], null, 200);
+        ok(need({ type: 'ahead', path: bend }, 40, 80) >= AMBER && need({ type: 'ahead', path: bend }, 40, 80) < RED && need({ type: 'ahead', path: bend }, 0, 40) < AMBER, 'a tight bend at 80: amber, never red without a route; at 40 calm');
+        ok(need({ type: 'ahead', path: wide }, 40, 90) === 0, 'a wide bend at 90: calm');
+        ok(need({ type: 'ahead', path: road([['s', 80], ['a', 90, 6], ['s', 100]], null, 200) }, 40, 60) === 0, 'a corner without a route: only a guess, nothing');
+        const tm = new Tempo();
+        ok(tm.step(3, 0) === 1 && tm.step(0, 500) === 1 && tm.step(0, 1600) === 0, 'kept for a second');
+
+        ok(roads.sameStreet('вулиця Івана Франка', 'вул. Франка') && roads.sameStreet('Стрийська вулиця', 'вул. Стрийська/М06') && !roads.sameStreet('вулиця Шевченка', 'вул. Франка')
+            && !roads.sameStreet('', 'вул. Франка') && !roads.sameStreet('вулиця Зелена', 'вулиця'), 'the map\'s street is the navigation\'s');
+        const two = { branches: [{ angle: 88, name: 'вулиця Б' }, { angle: 60, name: 'вулиця Коперника' }] };
+        ok(roads.pickBranch(two, { type: 'turn', angle: 90, road: 'вул. Коперника' }).angle === 60 && roads.pickBranch(two, { type: 'turn', angle: 90, road: '' }).angle === 88, 'of two streets on one side the named one');
+        ok(scene.COLORS.red && scene.COLORS.amber, 'both colours there');
+
+        // aapd's next manoeuvre does not take the last one's metres
+        const { Tap } = require('../../apps/hud_turn/tap');
+        const tp = new Tap(log, os.tmpdir(), '/nonexistent'), seen = [];
+        tp.rules = {};
+        tp.on('aa', (m) => seen.push(m && m.dist));
+        const ev = (uid, r) => 'GuidingDataHandler::onProjectedState:160: Now calling addEventsOnRouteAsync() with event = [ Intersection { uid = ' + uid + ' , description = ' + r + ' , formattedDistance = { rawDistance = 0 , distance = , distanceUnit = <unknown> } , travelTime = 0 , direction = RIGHT } 10 ]';
+        const pos = (m) => 'GuidingDataHandler::onProjectedCurrentPosition:243: position= { stepDistance= AndroidAutoNavigationStepDistance { distance= { meters= ' + m + ' , displayUnits= X_METERS , displayValue= ' + m + ' } , timeToStepSeconds= 1 } }';
+        tp._line('AAPD/CNAV', 'Impl::convertToGuidanceEvent:390: Maneuver: NORMAL_RIGHT');
+        tp._line('AAPD/CNAV', ev(1, 'вул. А'));
+        tp._line('AAPD/CNAV', pos(4));
+        tp._line('AAPD/CNAV', ev(2, 'вул. Б'));
+        tp._line('AAPD/CNAV', pos(640));
+        ok(JSON.stringify(seen) === '[null,null,4,null,640]', 'the next turn starts without metres, not at 4 m: ' + JSON.stringify(seen));
     }
     console.log('hud_turn unit: ' + n + ' checks passed');
 })().catch((e) => { console.error(e); process.exit(1); });

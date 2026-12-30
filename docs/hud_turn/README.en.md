@@ -52,6 +52,15 @@ The route box only says "right" or "2nd exit". Now the app takes the car's GPS, 
 - The page's "OSM map" row: the shape to the turn (metres, bend) and the road ahead (metres, bend, where).
 - Test mode: "the road's bends, then right" and "the road ahead: bends (no manoeuvre)".
 
+## Through the turn, and colour by speed (0.13.0)
+
+![A right turn, a left turn in the 3D street style and a roundabout: before the junction, in it and after it](img/through_turn.png)
+
+- From 14 m before the junction the picture is drawn from the car's place: the arrow turns back with the car, goes round a roundabout, points straight ahead after the turn and fades. It stays until the turn is done, even if the navigation has gone on to the next manoeuvre.
+- The motion comes from the speed. It works without the map and GPS too, but then nothing shows that the car went straight on.
+- **Colour by speed** (setting, on by default): amber when the bend or turn ahead needs harder braking than usual, red when it needs hard braking. Without a route amber at most. It is a hint from the map, not a safe speed: it knows nothing of rain, ice or traffic.
+- The junction is also picked by the navigation's street name. A check on the map: `node tools/hud_turn/drive_sim.js`.
+
 ## Drawn by the GPU (0.3.0)
 
 The arrow itself is now a 3D mesh in cluster-render: its geometry goes once, and the bend and place go as uniforms, so the shader bends the arrow on the GPU. The chevrons run by the renderer's own animation, no frames from the app. The distance, road, exit numbers and streets stay a picture under the mesh, redrawn less often, so the CPU has little to do. If cluster-render refuses the mesh, the app goes back to the picture (CPU) by itself. Setting "Draw the arrow: GPU / CPU".
