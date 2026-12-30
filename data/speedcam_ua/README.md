@@ -10,6 +10,7 @@ https://patrolpolice.gov.ua/automatic_fixation/informatsiya-pro-vstanovleni-kaf/
 | `cameras.csv` | таблиця, Google My Maps (UTF-8 з BOM, щоб Excel показав кирилицю) |
 | `cameras.kml` | Google My Maps / Earth, по папці на регіон, колір значка за лімітом |
 | `cameras.gpx` | OsmAnd, Organic Maps, Garmin — точки маршруту |
+| `announced.json` | 70 камер, оголошених на 31.12.2026, яких ще немає в таблиці поліції: координати обчислені (не офіційні), `accuracy_m` — очікувана похибка. `build_packs.py` додає їх у `ua.json` і прибирає, щойно з'являється офіційний рядок |
 | `osm_check.json` | звірка кожної точки з OpenStreetMap (найближча дорога, місто, область) |
 
 ## Що виправлено при імпорті
