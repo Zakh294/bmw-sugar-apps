@@ -43,6 +43,8 @@ class Tap extends EventEmitter {
         this.aaM = null;       // Android Auto's manoeuvre from those lines
         this.kinds = {};       // each kind of line ("src Class::method:line"): { n, t, text } (the latest, whole)
         this.step = null;      // the step's distance from aapd's position line: { t, m, disp, unit, sec, raw }
+        this.types = [];       // the types logged since the last line of events: one for each of its elements
+        this.session = null;   // aapd's mSessionActive: false = no navigation in Android Auto
         this.aaType = null;    // AA's manoeuvre type as aapd logs it: { type, t }
         this.need = null;      // the service version this app needs
         this.aaTimer = setInterval(() => {
@@ -81,6 +83,14 @@ class Tap extends EventEmitter {
         kd.n++; kd.t = t; kd.text = String(text).slice(0, 1500);
         const r = this.rules || {};
         if (r.intersection !== false && /^AAPD\//.test(s)) {
+            // no navigation runs in Android Auto: nothing is a turn, whatever else it writes
+            const se = /mSessionActive\s*=\s*(true|false|0|1)\b/i.exec(text);
+            if (se) this.session = /true|1/i.test(se[1]);
+            if (this.session === false) {
+                this.step = null; this.inter = null; this.types = []; this.interAt = 0;
+                if (this.aaM) { this.aaM = null; this.emit('aa', null); }
+                return;
+            }
             // the distance to the step: the position line, about once a second
             const sd = /stepDistance/i.test(text) ? aa.stepDistance(text) : null;
             // a line without metres does not wipe out the metres of a moment ago
@@ -93,11 +103,12 @@ class Tap extends EventEmitter {
             }
             // AA's own manoeuvre type as aapd turns it into BMW's (Impl::convertToGuidanceEvent: Maneuver: DEPART)
             const mt = /convertToGuidanceEvent[\s\S]*?Maneuver:\s*([A-Z][A-Z_]*)/.exec(text);
-            if (mt) this.aaType = { type: mt[1], t };
+            if (mt) { this.aaType = { type: mt[1], t }; this.types = this.types.concat(mt[1]).slice(-20); }
             // the line aapd gives BMW's navigation for each manoeuvre: what it says is the manoeuvre (aa.fromIntersection)
-            const ty = this.aaType && t - this.aaType.t < 15000 ? this.aaType.type : null;
-            const x = aa.fromIntersection(text, ty);
+            const ty = this.aaType && t - this.aaType.t < 15000 ? this.types.length ? this.types : this.aaType.type : null;
+            const x = aa.fromIntersection(text, ty, this.inter);
             if (x) {
+                this.types = [];
                 // the next manoeuvre: the metres of a moment ago were the last one's (they made it flash as "turn now")
                 if (this.inter && this.inter.uid !== x.uid) this.step = null;
                 this.inter = x;
@@ -110,8 +121,9 @@ class Tap extends EventEmitter {
                 if (m) { this.aaM = m; this.emit('aa', m); } else if (this.aaM) { this.aaM = null; this.emit('aa', null); }
                 return;
             }
-            // while those lines come they say it all
-            if (sd || (this.interAt && t - this.interAt < 15000)) return;
+            // aapd's navigation says a turn only in those lines (a type alone kept an arrow without a distance for 90 s);
+            // while they come, nothing else is read either
+            if (sd || /^AAPD\/CNAV$/.test(s) || (this.interAt && t - this.interAt < 15000)) return;
         }
         if (!(r.parseFrom || ['AAPD/*']).some((p) => aa.srcMatch(p, s))) return;
         const m = this.aa.add(s, text, r.parse);

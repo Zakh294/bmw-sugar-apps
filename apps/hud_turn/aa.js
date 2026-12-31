@@ -235,23 +235,30 @@ const COMPASS = /^(північ|південь|схід|захід|північ�
 
 /**
  * The step line (add / updateEventsOnRoute) as the manoeuvre: the kind from aapd's own type (`type`: the latest
- * "Maneuver: NORMAL_RIGHT"), the side from it or the element's direction, the road from the description; with no
+ * "Maneuver: NORMAL_RIGHT", or the list of those since the last step line; was: the step before, with its type), the side from it or the element's direction, the road from the description; with no
  * type, the description's words (read like a notification by phone.js: Ukrainian, Russian, English, Polish, German).
  * -> { description, direction, dist, m, n, list, uid } (m: null when nothing says the kind), or null for any other line.
  */
-function fromIntersection(text, type) {
+function fromIntersection(text, types, was) {
     if (!/(?:update|add)EventsOnRoute(?:Async)?\(\) with event = \[\s*[A-Z][A-Za-z]* \{/.test(String(text))) return null;
     const list = events(text);
     const e = list.filter((x) => x.description)[0] || list[0];
     if (!e) return null;
+    // several steps in one line: each has its own type, in the same order; else the step's type as known before
+    const ix = list.indexOf(e);
+    let type = Array.isArray(types) ? (types.length === list.length ? types[ix] : types.length === 1 ? types[0] : null) : types;
+    if (was && was.uid === e.uid && was.type && (!Array.isArray(types) || !type)) type = was.type;
     const d = e.description;
-    const out = { description: d, direction: e.direction, dist: e.dist, m: null, n: list.length, list, uid: e.uid };
+    const out = { type: type || null, description: d, direction: e.direction, dist: e.dist, m: null, n: list.length, list, uid: e.uid };
     const said = d ? phone.fromNotification({ 'android.text': d }, 'aa') : null;
     const known = said && said.type !== 'other' ? said : null;
     let road = known ? known.road || '' : d;
     // "Прямуйте на північ" / "Head north": a compass point is no road
     if (COMPASS.test(road)) road = '';
-    const k = type ? kindOf(type) : null;
+    let k = type ? kindOf(type) : null;
+    // the step's own direction over a type of the other side (alone it says no turn: "head north" has one too)
+    const ds = sideOf(e.direction || '');
+    if (k && ds && k.side && ds !== k.side && k.kind !== 'roundabout' && k.kind !== 'uturn') k = Object.assign({}, k, { side: ds });
     let m = null;
     if (k) {
         const s = { kind: k.kind, side: k.side || sideOf(e.direction || ''), dir: k.dir, road: road.slice(0, 60), text: d };

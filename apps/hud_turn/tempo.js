@@ -5,6 +5,7 @@
  * hand, good enough to say "slow down", not to say how fast is safe. It knows nothing of rain, ice or traffic.
  *
  *   need(m, advance, kmh) -> m/s2 of braking needed (0: none)
+ *   approach(m, kmh, was) -> 0, 1 amber, 2 red by how near the turn is (setting "approach")
  *   new Tempo().step(need, now) -> 0 calm, 1 amber, 2 red (kept for a second, so it does not flicker)
  * Plain Node 8.
  */
@@ -57,6 +58,17 @@ function need(m, advance, kmh) {
     return m.type === 'ahead' ? Math.min(most, RED - 0.01) : most;
 }
 
+/**
+ * How near the turn is, as a colour: 0 far (the arrow's own colour), 1 amber: get ready, 2 red: now. By the time left at
+ * this speed, never later than 120 m and 40 m. was: the level before (kept 10 % longer, so it does not flicker).
+ */
+function approach(m, kmh, was) {
+    if (!m || typeof m.dist !== 'number' || !/^(turn|fork|uturn|roundabout)$/.test(m.type)) return 0;
+    const v = Math.max(0, kmh || 0) / 3.6, k = (l) => (was >= l ? 1.1 : 1);
+    if (m.dist <= Math.max(40, v * 3.5) * k(2)) return 2;
+    return m.dist <= Math.max(120, v * 9) * k(1) ? 1 : 0;
+}
+
 class Tempo {
     constructor() { this.level = 0; this.t = 0; }
     step(a, now) {
@@ -66,4 +78,4 @@ class Tempo {
     }
 }
 
-module.exports = { need, turnSpeed, bends, Tempo, AMBER, RED };
+module.exports = { approach, need, turnSpeed, bends, Tempo, AMBER, RED };

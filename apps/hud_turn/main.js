@@ -25,7 +25,8 @@ const { RoadMap } = require('./roads');
 const { RoadsUpdater } = require('./roads_update');
 const { Precise } = require('./osm');
 const { Glide, Passage, stretch, keyOf } = require('./passage');
-const { Tempo, need } = require('./tempo');
+const { Tempo, need, approach } = require('./tempo');
+const { Route } = require('./route');
 const RP = require('./roadpath');
 const { RulesSource } = require('./rules');
 const { reportCodes, drawCodes } = require('./report');
@@ -45,6 +46,15 @@ function look(settings) {
     scene.setTilt(settings.get('tilt') || 28, settings.get('textSide') === 'below' && settings.get('text') !== false ? scene.BELOW : 8);
     return { chevronSize: (settings.get('chevronSize') || 100) / 100, pulse: settings.get('pulse') || 'wave', textSide: settings.get('textSide') || 'right', style: settings.get('style') || 'chevrons', color: settings.get('color') || 'green', text: settings.get('text') !== false,
         complex: settings.get('complex') || 'auto', maxGap: settings.get('maxGap') || 200, shape: settings.get('roadShape') !== false };
+}
+
+/** What was drawn and why, one line for each change, for the QR report: a wrong arrow on a drive can be traced after it. */
+function note(st, now, m, speed, held, why, color) {
+    const k = m ? [m.type, m.angle, m.precise, m.exit, m.src, held, !!m.path, color].join('|') : 'off ' + why;
+    if (k === st.noted) return;
+    st.noted = k;
+    st.story = (st.story || []).concat(new Date(now).toISOString().slice(11, 19) + ' ' + Math.round(speed) + 'km/h ' + (m ? m.type + ' ' + m.angle + (typeof m.precise === 'number' ? '/' + m.precise : '')
+        + (m.dist !== null && m.dist !== undefined ? ' ' + Math.round(m.dist) + 'm' : '') + ' ' + (m.src || '') + (m.path ? ' map' : '') + (held ? ' held' : '') + ' ' + color : 'off: ' + why)).slice(-60);
 }
 
 /** How far ahead the road is shown between manoeuvres: about 10 s of driving, 120..300 m. */
@@ -101,14 +111,20 @@ function background(bg) {
 
     let lastKey = '', lastPaint = 0, lastM = null;
     // the distance and the car's place on the map's road, even between the values that come once a second
-    const distGlide = new Glide(), roadGlide = new Glide(), passage = new Passage(), tempo = new Tempo();
+    const distGlide = new Glide(), roadGlide = new Glide(), passage = new Passage(), tempo = new Tempo(), route = new Route();
     const tick = () => {
         try {
             const now = Date.now();
             const speed = st.speed !== null && mono() - st.speedT < 5000 ? st.speed : 0;
             let m = null, testName = null;
             const t = st.test.at(now);
-            if (t) { m = t.m; testName = t.name; } else if (settings.get('enabled') !== false) m = guide.now(speed);
+            if (t) { m = t.m; testName = t.name; } else if (settings.get('enabled') !== false) {
+                m = guide.now(speed);
+                const aaSrc = m && /^aa/.test(m.src || '');
+                m = route.step(m, guide.anchor ? guide.anchor.text : null, aaSrc && tap.interAt ? now - Math.max(tap.interAt, tap.step ? tap.step.t : 0) : null, speed, now, guide.state);
+            }
+            // a route is being followed (also when its next turn is still far): only then the road ahead may be drawn
+            const onRoute = !!m && !t;
             // only near the junction: far away the arrow would only say "straight on"
             if (m && !t && m.dist !== null && m.dist !== undefined && m.dist > (settings.get('showFrom') || 800)) m = null;
             if (m && m.type === 'other' && !t) m = null;
@@ -126,11 +142,11 @@ function background(bg) {
             st.held = held;
             // between manoeuvres: the road ahead from the map, when it bends (or always, the setting), on the move
             const aheadMode = settings.get('roadAhead') || 'bends';
-            if (!m && !t && fixOk && aheadMode !== 'off' && settings.get('roadShape') !== false && speed >= 15) {
+            if (!m && !t && onRoute && fixOk && aheadMode !== 'off' && settings.get('roadShape') !== false && speed >= 15) {
                 const a = precise.ahead(aheadLook(speed));
                 // shown from a bend of 20° on, kept while it is still 10° or for 2 s after
                 const want = a && (aheadMode === 'always' || Math.abs(a.bend.deg) >= (st.aheadOn ? 10 : 20));
-                if (want) st.aheadUntil = now + 2000;
+                if (want) st.aheadUntil = now + 4000;
                 st.aheadOn = !!a && now < st.aheadUntil;
                 if (st.aheadOn) m = { type: 'ahead', angle: 0, dist: null, road: '', path: a.path, src: 'map', bendAhead: Math.round(a.bend.deg) };
             } else st.aheadOn = false;
@@ -153,11 +169,15 @@ function background(bg) {
             // on the way out of the turn it fades
             const out = m && s > 0 ? Math.max(0, Math.min(1, (stretch(m).end - s) / 5)) : 1;
             st.tempo = m && !held && settings.get('tempo') !== false ? tempo.step(need(m, advance, t ? 0 : speed), now) : tempo.step(0, now);
+            // nearer to the turn: amber, then red; it stays red through the turn
+            st.near = m && settings.get('approach') !== false ? held || s > 0 ? 2 : approach(m, t ? 50 : speed, st.near) : 0;
+            st.level = Math.max(st.tempo, st.near);
             st.view = m ? { m, s, dist: held ? 0 : m.dist, passed: s > 0, bend, phase, time: now / 1000 % 1000, test: testName, target, advance } : null;
             // the road ahead with no manoeuvre a little dimmer: it shows the road, it does not say "turn"
             const lk = Object.assign(look(settings), { bright: (settings.get('hudBright') || 100) / 100 * (m && m.type === 'ahead' ? 0.75 : 1) * out });
-            // too fast for the bend or turn coming: amber, then red
-            if (st.tempo) lk.color = st.tempo > 1 ? 'red' : 'amber';
+            // near the turn, or too fast for it: amber, then red
+            if (st.level) lk.color = st.level > 1 ? 'red' : 'amber';
+            note(st, now, m, speed, held, route.why, lk.color);
             const gpu = hud.useGpu(settings.get('render') !== 'cpu');
             st.gpu = gpu;
             // on the GPU the arrow follows every tick (only changed uniforms go); the image under it far less often
@@ -274,6 +294,8 @@ function report(core, ctx) {
         'roads ' + JSON.stringify(core.updater && core.updater.state ? { error: core.updater.state.error, have: (core.updater.state.have || []).length, last: core.updater.state.last } : null),
         'roads built-in ' + JSON.stringify(core.map && core.map.builtin ? { region: core.map.builtin.info.region, cells: core.map.builtin.count, built: core.map.builtin.info.built, used: core.map.from } : null)
             + ' precise ' + JSON.stringify(core.precise ? core.precise.stat : null)];
+    out.push('== shown');
+    (st.story || []).forEach((l) => out.push('A ' + l));
     g.status().forEach((c) => out.push(('src ' + c.role + ' ' + c.name + ' ' + c.hits + '/' + c.count + ' ' + (c.error || '') + ' ' + (c.shape || '')).slice(0, 290)));
     // the newest last: the report keeps the end when it does not all fit
     return (core.tap ? core.tap.report() : []).concat(out);
@@ -334,7 +356,9 @@ mgu.run({
             const pw = 540, k = pw / scene.SIZE[0], ph = Math.round(scene.SIZE[1] * k);
             cv.roundRect(36, 80, pw + 8, ph + 8, 12, [0, 0, 0, 255]);
             if (cv.clip) cv.clip(40, 84, pw, ph);
-            drawPicture(placed(cv, 40, 84, k), view, look(settings));
+            const plk = look(settings);
+            if (st.view && st.level) plk.color = st.level > 1 ? 'red' : 'amber';
+            drawPicture(placed(cv, 40, 84, k), view, plk);
             if (cv.noclip) cv.noclip();
             if (!st.view) L('приклад (немає маршруту)', 56, 84 + ph - 12, 18, dim);
             chart(cv, 610, 80, 950, ph + 8, st.view, mode, L);
