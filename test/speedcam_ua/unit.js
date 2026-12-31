@@ -47,7 +47,7 @@ const lang = require(path.join(A, 'lang'));
 const P0 = new Packs({ dir: path.join(A, 'packs') });
 const UA = P0.cameras(['ua']);
 ok(UA.length === P0.meta('ua').count && UA.length > 400, 'ua pack: ' + UA.length + ' cameras');
-ok(UA.every((c) => c.lat > 44 && c.lat < 53 && c.lon > 22 && c.lon < 41 && c.limit >= 30 && c.limit <= 130 && c.legal === 'ok' && /^ua:u\d+$/.test(c.id)), 'every Ukrainian camera in Ukraine, with a sane limit and an id');
+ok(UA.every((c) => c.lat > 44 && c.lat < 53 && c.lon > 22 && c.lon < 41 && ((c.limit >= 30 && c.limit <= 130) || (c.limit === null && /^ua:u9\d{3}$/.test(c.id))) && c.legal === 'ok' && /^ua:u\d+$/.test(c.id)), 'every Ukrainian camera in Ukraine, with a sane limit (an announced one may have none yet) and an id');
 ok(P0.at(49.84, 24.03).indexOf('ua') >= 0 && P0.at(38.9, -77.0).indexOf('ua') < 0, 'Lviv is in the ua pack\'s area, Washington is not');
 // the audio probe: the provider says "Service unavailable" twice, then answers
 const sound = require(path.join(A, 'sound'));

@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-07",
+ "checked": "2026-12-30",
  "packs": {
   "ad": {
    "bbox": [
@@ -859,19 +859,19 @@
     51.542763,
     35.9145
    ],
-   "bytes": 37606,
-   "count": 426,
+   "bytes": 45791,
+   "count": 496,
    "en": "Ukraine",
    "fetched": null,
    "group": "ua",
    "iso": "UA",
    "legal": "ok",
    "name": "Україна",
-   "sha256": "c85c7a424236d10c5c1b056eae342aed60c12c7d9740ceb5335f51e131361bb5",
+   "sha256": "c0671bd69f85b8a224bff6f608ef01c3e0a46cdbdaa3104d5302218632a2354f",
    "source": "https://patrolpolice.gov.ua/automatic_fixation/informatsiya-pro-vstanovleni-kaf/",
    "uk": "Україна",
    "units": "kmh",
-   "updated": "2026-11-18"
+   "updated": "2026-12-30"
   },
   "us-ak": {
    "bbox": null,

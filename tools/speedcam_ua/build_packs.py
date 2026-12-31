@@ -20,7 +20,7 @@ as it was; a query that suddenly finds nothing where there were more than 20 cam
 
 Runs monthly on GitHub (.github/workflows/camera-packs.yml); needs only Python 3 (no packages).
 """
-import argparse, datetime, hashlib, json, os, re, sys, time, urllib.parse, urllib.request
+import argparse, datetime, hashlib, json, os, re, sys, time, urllib.parse, urllib.request, math
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from countries import all_packs  # noqa: E402
@@ -28,6 +28,7 @@ from countries import all_packs  # noqa: E402
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 OUT = os.path.join(ROOT, 'apps', 'speedcam_ua', 'packs')
 UA_JSON = os.path.join(ROOT, 'data', 'speedcam_ua', 'cameras.json')
+UA_NEW = os.path.join(ROOT, 'data', 'speedcam_ua', 'announced.json')   # announced, not in the police table yet
 OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter',
             'https://overpass.kumi.systems/api/interpreter']
 UA_AGENT = 'speedcam-packs/1.0 (+https://github.com/Zakh294/bmw-sugar-apps)'
@@ -120,13 +121,51 @@ def osm_rows(elements):
     return out
 
 
+def km(c):
+    """'985+568' -> 985.568; None without a kilometre."""
+    m = re.match(r'(\d+)\+(\d+)$', (c.get('km') or '').replace(' ', ''))
+    return int(m.group(1)) + int(m.group(2)) / 1000 if m else None
+
+
+def metres(a, b):
+    return math.hypot(a['lat'] - b['lat'], (a['lon'] - b['lon']) * math.cos(math.radians(a['lat']))) * 111195
+
+
+def still_announced(official, new):
+    """The announced cameras (computed coordinates) the police table does not have yet. One goes as soon as a row
+    added to the table since the announcement matches it (the same road within 150 m of the kilometre, or the same
+    town within its expected error + 300 m), each row for one camera; all go when the table is complete."""
+    meta = new['meta']
+    if len(official) >= meta['complete_at']:
+        return []
+    fresh = [c for c in official if c['id'] > meta['after']]
+    left = []
+    for n in new['cameras']:
+        def same(c):
+            if n['road']:
+                return c.get('road') == n['road'] and km(c) is not None and abs(km(c) - km(n)) <= 0.15
+            return c['region'] == n['region'] and metres(c, n) <= n['accuracy_m'] + 300
+        hit = min((c for c in fresh if same(c)), key=lambda c: abs(km(c) - km(n)) if n['road'] else metres(c, n), default=None)
+        if hit is None:
+            left.append(n)
+        else:
+            fresh.remove(hit)
+    return left
+
+
 def ua_rows():
     src = json.load(open(UA_JSON, encoding='utf-8'))
+    meta, new = src['meta'], []
+    if os.path.isfile(UA_NEW):
+        ann = json.load(open(UA_NEW, encoding='utf-8'))
+        new = still_announced(src['cameras'], ann)
+        if new:     # the pack is as new as the later of the two
+            meta = dict(meta, fetched=max(meta['fetched'], ann['meta']['computed']))
     rows = []
-    for c in src['cameras']:
+    for c in src['cameras'] + new:
         label = ('%s, км %s' % (c['road'], c['km'])) if c.get('road') else '%s, %s' % (re.sub(r'^м\.\s*', '', c['region']), c['place'])
-        rows.append(['u%d' % c['id'], c['lat'], c['lon'], c['limit'], label, None])
-    return rows, src['meta']
+        rows.append(['u%d' % c['id'] if isinstance(c['id'], int) else c['id'], c['lat'], c['lon'], c['limit'], label, None])
+    return rows, meta
 
 
 def bbox(rows):

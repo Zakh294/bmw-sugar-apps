@@ -3,6 +3,12 @@
 A short note on every version. The app's page in the MGU Store shows the same for the current version.
 [Українська](CHANGELOG.md)
 
+## 0.6.3 (2026-12-31)
+- Ukraine: the 70 cameras that start on 31 December 2026 (496 in all). The police have not published coordinates yet, so
+  the places are computed from the published addresses and kilometres on OpenStreetMap roads: 47 of 70 with an expected
+  error up to 250 m, the rest up to 1 km. Once a camera is in the police table, the monthly update uses the official row.
+- The limit of most new highway cameras is not published: the sign shows "?".
+
 ## 0.6.1 (2026-11-26)
 - "HUD style" → "Camera and distance only": the projection shows a blinking camera in a red ring and the distance,
   without the speed and the limit sign (BMW's panel shows them). Over the limit the distance turns amber / red. The
