@@ -198,19 +198,35 @@ class RoadMap {
         return best;
     }
 
-    /** The ways at a point, keyed by its exact coordinates (where OSM ways share a node). */
-    _at(lat, lon, ways) { return (nodeIndex(ways)[lat + ',' + lon] || []).slice(); }
+    /**
+     * The ways at a point, by its exact coordinates (where OSM ways share a node). A tile holds every way that touches it,
+     * whole, so the point's own tile knows them all: its index is made once, not one for all the ways around every time
+     * (that held the arrow up once a second). On a tile's edge the next tile is asked too. A way read from two tiles is
+     * two objects: ways are the same by their id.
+     */
+    _at(lat, lon) {
+        const E = 2e-6, out = [], k = pointKey(lat, lon), asked = [];
+        [[0, 0], [-E, -E], [-E, E], [E, -E], [E, E]].forEach((d) => {
+            const la = Math.floor(lat + d[0]), lo = Math.floor(lon + d[1]), c = this.cell(la + '_' + lo);
+            if (!c) return;
+            const t = c.tile(Math.min(c.grid - 1, Math.floor((lat + d[0] - la) * c.grid)), Math.min(c.grid - 1, Math.floor((lon + d[1] - lo) * c.grid)));
+            if (asked.indexOf(t) >= 0) return;
+            asked.push(t);
+            (nodeIndex(t)[k] || []).forEach((h) => { if (!out.some((o) => o.way.id === h.way.id && o.i === h.i)) out.push(h); });
+        });
+        return out;
+    }
 
-    /** Ways out of a node: each way's direction(s) away from it that traffic may take. */
-    _branches(lat, lon, ways, F) {
+    /** Ways out of a node: each way's direction(s) away from it that traffic may take; most: this many points of each do. */
+    _branches(lat, lon, F, most) {
         const out = [];
-        this._at(lat, lon, ways).forEach((h) => {
+        this._at(lat, lon).forEach((h) => {
             const w = h.way;
             [1, -1].forEach((dir) => {
                 if (dir === 1 && (w.flags & ONEWAY_REV)) return;
                 if (dir === -1 && (w.flags & ONEWAY)) return;
                 const pts = [];
-                for (let j = h.i; j >= 0 && j < w.pts.length; j += dir) pts.push(w.pts[j]);
+                for (let j = h.i; j >= 0 && j < w.pts.length && !(pts.length >= most); j += dir) pts.push(w.pts[j]);
                 if (pts.length < 2) return;
                 out.push({ way: w, dir, from: h.i, pts, xy: pts.map((p) => F.xy(p[0], p[1])) });
             });
@@ -228,9 +244,7 @@ class RoadMap {
      */
     junctionAhead(match, dist, heading, m, keep) {
         if (!match || !(dist >= 0)) return null;
-        const start = match.way.pts[match.i];
-        const ways = this.near(start[0], start[1], dist + 300);
-        const walk = this._walk(match, dist + Math.max(60, dist * 0.3), ways, 180);
+        const walk = this._walk(match, dist + Math.max(60, dist * 0.3), 180);
         const nodes = walk.nodes;
         const tol = Math.max(60, dist * 0.3);
         // a junction: two ways out or more, or the way onto a roundabout (one way out: round it)
@@ -238,7 +252,7 @@ class RoadMap {
         const junctions = nodes.filter((n) => isJ(n) && Math.abs(n.along - dist) <= tol);
         if (!junctions.length) return null;
         // the nearest to the distance; a roundabout's entry before its exits
-        const branchesOf = (n, JF) => this._branches(n.lat, n.lon, ways, JF).map((b) => {
+        const branchesOf = (n, JF) => this._branches(n.lat, n.lon, JF).map((b) => {
             const p = pointAt(b.xy, 20);
             const bearing = bearingXY([0, 0], p);
             return { angle: wrap(bearing - n.inBearing), bearing, way: b.way, name: b.way.name, roundabout: !!(b.way.flags & ROUND), xy: b.xy, dir: b.dir, from: b.from };
@@ -257,8 +271,8 @@ class RoadMap {
         junctions.sort((a, b) => (a.inRound - b.inRound) || a.cost - b.cost);
         const j = junctions[0], JF = frame(j.lat, j.lon);
         const branches = branchesOf(j, JF);
-        const out = { lat: j.lat, lon: j.lon, along: j.along, inBearing: j.inBearing, branches, ways, frame: JF, walk };
-        if (branches.some((b) => b.roundabout)) out.ring = this._ring(j, branches.filter((b) => b.roundabout)[0], ways, JF);
+        const out = { lat: j.lat, lon: j.lon, along: j.along, inBearing: j.inBearing, branches, ways: this.near(j.lat, j.lon, 250), frame: JF, walk };
+        if (branches.some((b) => b.roundabout)) out.ring = this._ring(j, branches.filter((b) => b.roundabout)[0], JF);
         return out;
     }
 
@@ -269,7 +283,7 @@ class RoadMap {
      * -> { nodes: [{ lat, lon, along, inBearing, outs, inRound }], pts: [[x, y] metres east / north in F, from the
      *    car's place on the road], F, end (why it stopped: 'far', 'junction' or 'end') }
      */
-    _walk(match, limit, ways, sharp) {
+    _walk(match, limit, sharp) {
         const w0 = match.way, start = w0.pts[match.i];
         const F = frame(start[0], start[1]);
         let cur = { way: w0, idx: match.dir > 0 ? match.i + 1 : match.i, dir: match.dir };
@@ -285,14 +299,14 @@ class RoadMap {
             if (step > 0.5) inB = bearingXY(pos, q);
             if (step > 0.01) pts.push(q);
             pos = q;
-            const br = this._branches(p[0], p[1], ways, F);
+            const br = this._branches(p[0], p[1], F, 2);
             const outs = br.filter((b) => b.xy.length > 1 && Math.abs(wrap(bearingXY(b.xy[0], b.xy[1]) - inB - 180)) > 20);
             nodes.push({ lat: p[0], lon: p[1], along, inBearing: inB, outs, inRound: !!(cur.way.flags & ROUND) });
             // on: the next point of this way, or at its end the way that carries the road on
             const nextIdx = cur.idx + cur.dir;
             if (nextIdx >= 0 && nextIdx < cur.way.pts.length) { cur = { way: cur.way, idx: nextIdx, dir: cur.dir }; continue; }
             const turn = (b) => Math.abs(wrap(bearingXY(b.xy[0], b.xy[1]) - inB));
-            const others = outs.filter((b) => b.way !== cur.way).sort((a, b) => turn(a) - turn(b));
+            const others = outs.filter((b) => b.way.id !== cur.way.id).sort((a, b) => turn(a) - turn(b));
             const same = cur.way.name ? others.filter((b) => b.way.name === cur.way.name && turn(b) < 100)[0] : null;
             const ahead = same || others[0];
             if (!ahead) { end = 'end'; break; }
@@ -305,12 +319,11 @@ class RoadMap {
     /** The road ahead of the match for look metres (less where it ends or meets a T): a walk, or null. */
     roadAhead(match, look) {
         if (!match) return null;
-        const start = match.way.pts[match.i];
-        return this._walk(match, look, this.near(start[0], start[1], look + 100), 60);
+        return this._walk(match, look, 60);
     }
 
     /** A roundabout from its entry node: round it in its direction, the exits on the way. */
-    _ring(j, entryBranch, ways, F) {
+    _ring(j, entryBranch, F) {
         const pts = [], exits = [];
         let cur = { way: entryBranch.way, idx: entryBranch.from, dir: entryBranch.dir }, guard = 0;
         const startKey = j.lat + ',' + j.lon;
@@ -321,14 +334,14 @@ class RoadMap {
             if (guard > 1 && key === startKey) break;
             pts.push(F.xy(p[0], p[1]));
             if (guard > 1) {
-                this._branches(p[0], p[1], ways, F).filter((b) => !(b.way.flags & ROUND)).forEach((b) => {
+                this._branches(p[0], p[1], F).filter((b) => !(b.way.flags & ROUND)).forEach((b) => {
                     // an exit leaves the ring: its way goes out from here (not a way that only comes in)
                     exits.push({ xy: pointAt(b.xy, 20), at: pts.length - 1, name: b.way.name });
                 });
             }
             const nextIdx = cur.idx + cur.dir;
             if (nextIdx >= 0 && nextIdx < cur.way.pts.length) { cur = { way: cur.way, idx: nextIdx, dir: cur.dir }; continue; }
-            const on = this._branches(p[0], p[1], ways, F).filter((b) => (b.way.flags & ROUND) && b.way !== cur.way)[0];
+            const on = this._branches(p[0], p[1], F).filter((b) => (b.way.flags & ROUND) && b.way.id !== cur.way.id)[0];
             if (!on) break;
             cur = { way: on.way, idx: on.from + on.dir, dir: on.dir };
         }
@@ -372,11 +385,14 @@ function pointAt(xy, dist) {
     return xy[xy.length - 1];
 }
 
-/** The ways' points by their exact coordinates (where ways share a node), made once for a list of ways. */
+/** A node by its coordinates, as the tiles have them (1e-6 deg): the same read from the next cell, where the double may differ. */
+function pointKey(lat, lon) { return Math.round(lat * 1e6) + ',' + Math.round(lon * 1e6); }
+
+/** The ways' points by their exact coordinates (where ways share a node), made once for a tile's ways. */
 function nodeIndex(ways) {
     if (ways._idx) return ways._idx;
     const idx = {};
-    ways.forEach((w) => w.pts.forEach((p, i) => { const k = p[0] + ',' + p[1]; (idx[k] || (idx[k] = [])).push({ way: w, i }); }));
+    ways.forEach((w) => w.pts.forEach((p, i) => { const k = pointKey(p[0], p[1]); (idx[k] || (idx[k] = [])).push({ way: w, i }); }));
     Object.defineProperty(ways, '_idx', { value: idx, enumerable: false });
     return idx;
 }
@@ -431,7 +447,7 @@ function localGeometry(j, radius, take, m) {
     j.ways.forEach((w) => {
         const pts = w.pts.map((p) => T(F.xy(p[0], p[1])));
         if (!pts.some((p) => Math.hypot(p[0], p[1]) < radius)) return;
-        streets.push({ pts, cls: w.cls, take: !!(take && take.way === w), ring: !!(w.flags & ROUND), name: w.name });
+        streets.push({ pts, cls: w.cls, take: !!(take && take.way.id === w.id), ring: !!(w.flags & ROUND), name: w.name });
     });
     let ring = null;
     if (j.ring) {

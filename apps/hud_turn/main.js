@@ -40,6 +40,7 @@ const W = 1600, H = 520;
 const SPEED = { iface: 'de.bmw.infotainment.vehicle.Vehicle2', field: 'statusCarSpeed2', factor: 0.015625, invalid: 65535 };
 const STYLE_NAMES = { ribbon: 'Неонова стрічка', chevrons: 'Шеврони', solid: 'Обʼємна 3D-стрілка', street: 'Вулиця в 3D', minimal: 'Тонка лінія' };
 const FRAME_MS = 150;
+const TICK_MS = 33;       // the arrow's way: the renderer's own pace
 
 /** The picture's settings. */
 function look(settings) {
@@ -182,10 +183,12 @@ function background(bg) {
             st.gpu = gpu;
             // on the GPU the arrow follows every tick (only changed uniforms go); the image under it far less often
             if (gpu && m && settings.get('showHud') !== false) hud.arrow(st.view, lk);
-            const key = m ? [m.type, m.angle, m.precise, m.exit, m.exitNumber, m.road, s > scene.THROUGH ? Math.round(s) : '', m.next ? [m.next.type, m.next.angle, m.next.gap].join(',') : '', settings.get('complex'), settings.get('maxGap'), fmtDist(m.dist),
-                gpu ? 'g' + Math.round(bend / 5) : Math.round(bend * 2), flow && !gpu ? Math.round(phase * 8) : 0, style === 'chevrons' && !gpu && settings.get('pulse') && settings.get('pulse') !== 'off' ? Math.round(now / 100) : 0, settings.get('pulse'),
+            // the picture under the GPU's arrow: but for the streets, a ring or a fork's other branch it is only text
+            const still = gpu && m && style !== 'street' && m.type !== 'roundabout' && m.type !== 'fork' && !m.next;
+            const key = m ? [m.type, m.angle, m.precise, m.exit, m.exitNumber, m.road, still ? (held || s > 0 ? 'in' : '') : s > scene.THROUGH ? Math.round(s) : '', m.next ? [m.next.type, m.next.angle, m.next.gap].join(',') : '', settings.get('complex'), settings.get('maxGap'), fmtDist(m.dist),
+                still ? '' : gpu ? 'g' + Math.round(bend / 5) : Math.round(bend * 2), flow && !gpu ? Math.round(phase * 8) : 0, style === 'chevrons' && !gpu && settings.get('pulse') && settings.get('pulse') !== 'off' ? Math.round(now / 100) : 0, settings.get('pulse'),
                 lk.color, settings.get('text'), Math.round(lk.bright * 20), settings.get('tilt'), settings.get('chevronSize'), settings.get('textSide'), m.geo ? 'geo' : '',
-                m.path && settings.get('roadShape') !== false ? Math.round(advance) + ':' + Math.round(m.path.len) : ''].join('|') : 'off';
+                !still && m.path && settings.get('roadShape') !== false ? Math.round(advance) + ':' + Math.round(m.path.len) : ''].join('|') : 'off';
             if (key === lastKey || now - lastPaint < (gpu && !(s > scene.THROUGH) ? FRAME_MS * 3 : FRAME_MS)) return;
             lastKey = key;
             lastPaint = now;
@@ -197,7 +200,14 @@ function background(bg) {
             hud.show(cv, gpu ? { view: st.view, look: lk } : null);
         } catch (e) { log.warn('tick: ' + (e && e.stack || e)); }
     };
-    setInterval(tick, 50);
+    setInterval(tick, TICK_MS);
+    // the chevrons' run: only their phase and pulse go, a few bytes. Twice as often as the renderer draws (30 a second),
+    // so each of its pictures has a fresh one: at 20 a second every third picture stood still
+    setInterval(() => {
+        if (!st.view || !st.gpu) return;
+        const now = Date.now();
+        hud.run(settings.get('flow') !== false ? (now % 1000) / 1000 : null, now / 1000 % 1000);
+    }, 16);
     process.on('exit', () => hud.stop());
     return { st, guide, hud, precise, updater, map, tap, rules, pos };
 }

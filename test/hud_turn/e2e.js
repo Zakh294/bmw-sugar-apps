@@ -150,7 +150,7 @@ async function main() {
         if (d === 50) {
             const g = meshLayer(), p = g && g.parts;
             check(g && g.visible && p[1] && p[2] && p[3], 'the GPU arrow: a mesh layer of three parts, shown');
-            check(p && p[2].vertices === 576 && p[3].vertices === 9 && p[2].indices > 0, 'its geometry went');
+            check(p && p[2].vertices === 576 && p[3].vertices === 10 && p[2].indices > 0, 'its geometry went');
             check(p && p[2].uniforms.u_path && p[2].uniforms.u_path.length === 384 && p[3].uniforms.u_head, 'the way and the head as uniforms');
             check(p && p[3].uniforms.u_head[2] > 0.3, 'the head points right at 50 m (' + (p && p[3].uniforms.u_head) + ')');
             check(g && hudLayer() && g.x === hudLayer().x && g.w === hudLayer().w, 'the mesh lies over the picture');

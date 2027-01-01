@@ -29,7 +29,7 @@ const PULSE = { wave: 1, blink: 2 };     // chevrons on the way at most
 const CAMERA = `
 uniform vec4 u_cam;     // f, cx, cy, camera height
 uniform vec4 u_cam2;    // cos pitch, sin pitch, picture w, h
-uniform vec4 u_cam3;    // the camera's z (behind the car's place), -, -, -
+uniform vec4 u_cam3;    // the camera's z (behind the car's place), HUD pixels per picture pixel, -, -
 vec4 place(vec3 p) {    // p: x right, y up, z ahead on the road; as scene.project, then the picture's pixels to clip
     float ry = p.y - u_cam.w, rz = p.z - u_cam3.x;
     float zc = max(0.3, -ry * u_cam2.y + rz * u_cam2.x);
@@ -38,6 +38,30 @@ vec4 place(vec3 p) {    // p: x right, y up, z ahead on the road; as scene.proje
     vec2 ndc = vec2(sx / u_cam2.z * 2.0 - 1.0, 1.0 - sy / u_cam2.w * 2.0);
     return vec4(ndc * zc, ((zc - 0.3) / 80.0 * 2.0 - 1.0) * zc, zc);
 }
+/*
+ * Smooth edges: the car's renderer has no multisampling, so a polygon's own edge is a staircase. The shapes are drawn a
+ * little bigger and the fragment shader fades their edge over one pixel. For that: how the shape's own coordinates
+ * change per HUD pixel at p, from its two axes on the road (a, b: metres per unit). x, y: the first per pixel right and
+ * down; z, w: the second.
+ */
+vec2 px(vec3 p) {
+    vec4 q = place(p);
+    return q.xy / q.w * 0.5 * u_cam2.zw * u_cam3.y;
+}
+vec4 perPixel(vec3 p, vec2 a, vec2 b) {
+    vec2 o = px(p), ja = (px(p + vec3(a.x, 0.0, a.y) * 0.02) - o) * 50.0, jb = (px(p + vec3(b.x, 0.0, b.y) * 0.02) - o) * 50.0;
+    float det = ja.x * jb.y - jb.x * ja.y;
+    det = abs(det) < 0.0001 ? 0.0001 : det;
+    return vec4(jb.y, -jb.x, -ja.y, ja.x) / det;
+}
+`;
+
+const PRECISION = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
 `;
 
 const BAND_VS = `
@@ -48,16 +72,20 @@ varying float v_side;
 varying float v_s;
 varying float v_up;
 varying float v_len;
+varying float v_px;         // the side's share of the half width per pixel
 ${CAMERA}
 void main() {
     v_len = u_band.w;
     vec4 q = u_path[int(a_position.x + 0.5)];
     vec2 n = vec2(cos(q.z), sin(q.z));
     vec2 g = q.xy + n * a_position.y * u_band.x;
+    float h = u_band.y * min(a_position.z, 1.0);
+    v_px = u_band.x > 0.0 ? min(length(perPixel(vec3(g.x, h, g.y), n * u_band.x, vec2(-n.y, n.x)).xy), 1.0) : 0.0;
     v_side = a_position.y;
+    if (a_position.z > 1.5) { v_side *= 1.0 + v_px; g = q.xy + n * v_side * u_band.x; }
     v_s = q.w;
     v_up = a_position.z;
-    gl_Position = place(vec3(g.x, u_band.y * min(a_position.z, 1.0), g.y));
+    gl_Position = place(vec3(g.x, h, g.y));
 }
 `;
 
@@ -68,65 +96,72 @@ uniform vec4 u_hsize;       // half width, length, height, back (how far the bas
 varying float v_side;
 varying float v_s;
 varying float v_up;
+varying vec4 v_px;
 ${CAMERA}
 void main() {
     vec2 d = u_head.zw, n = vec2(d.y, -d.x);
-    vec2 g = u_head.xy + n * a_position.x * u_hsize.x + d * (a_position.y * (u_hsize.y + u_hsize.w) - u_hsize.w);
-    v_side = a_position.x;
-    v_s = a_position.y;
+    float l = u_hsize.y + u_hsize.w, h = u_hsize.z * min(a_position.z, 1.0);
+    vec2 q = a_position.xy, g = u_head.xy + n * q.x * u_hsize.x + d * (q.y * l - u_hsize.w);
+    v_px = u_hsize.x > 0.0 ? perPixel(vec3(g.x, h, g.y), n * u_hsize.x, d * l) : vec4(0.0);
+    if (a_position.z > 1.5) {                           // the top: a pixel and a half bigger all round
+        q += vec2(q.x < 0.0 ? -1.0 : 1.0, q.y < 0.5 ? -1.0 : 1.0) * 1.5 * vec2(length(v_px.xy), length(v_px.zw));
+        g = u_head.xy + n * q.x * u_hsize.x + d * (q.y * l - u_hsize.w);
+    }
+    v_side = q.x;
+    v_s = q.y;
     v_up = a_position.z;
-    gl_Position = place(vec3(g.x, u_hsize.z * min(a_position.z, 1.0), g.y));
+    gl_Position = place(vec3(g.x, h, g.y));
 }
 `;
 
-const FS = `
-precision mediump float;
+const FS = `${PRECISION}
 uniform vec4 u_color;
-uniform vec4 u_look;        // mode (0 band, 1 chevrons, 2 solid, 3 thin, 5 glow), chevron size, brightness, the core's share
-uniform float u_phase;      // 0..1, the chevrons' run (sent by the app)
+uniform vec4 u_look;        // mode (0 band, 2 solid, 3 thin), -, brightness, the core's share
 varying float v_side;
 varying float v_s;
 varying float v_up;
 varying float v_len;
+varying float v_px;
 void main() {
-    float mode = u_look.x, a = abs(v_side);
+    float mode = u_look.x, a = abs(v_side), e = max(v_px, 0.0001);
+    float edge = v_up < 1.5 ? 1.0 : clamp((1.0 - a) / e + 0.5, 0.0, 1.0);
     vec3 c = u_color.rgb;
     vec3 col = c;
     float al = 1.0;
     if (v_up < 1.5) {                                   // a wall of the raised arrow, lit from the upper left
         col = c * (v_side < 0.0 ? 0.62 : 0.4) * (0.75 + 0.25 * v_up);
     } else if (mode < 0.5) {                            // the glowing band: core, soft glow, a white spine
-        float core = 1.0 - smoothstep(u_look.w - 0.05, u_look.w + 0.02, a);
+        float w = max(0.035, e * 0.5), core = 1.0 - smoothstep(u_look.w - 0.015 - w, u_look.w - 0.015 + w, a);
         float glow = 0.36 * (1.0 - smoothstep(0.8, 1.0, a));
         float spine = (1.0 - smoothstep(0.03, 0.07, a)) * 0.9;
         al = max(max(core, glow), spine);
         col = mix(c, vec3(1.0), spine / max(al, 0.001));
-    } else if (mode < 1.5) {                            // chevrons every 2 m, moving forward, the far ones dimmer
-        float k = max(u_look.y, 0.5);
-        float u = v_s - 0.9 * k * (1.0 - a);
-        float t = fract(u / (2.0 * k) - u_phase);
-        al = step(1.0 - 0.25, t) * (1.0 - smoothstep(0.92, 1.0, a));
-        col = c * (1.0 - 0.45 * clamp(v_s / max(v_len, 0.1), 0.0, 1.0));
     } else if (mode < 2.5) {                            // the top of the raised arrow, a white rim
         col = mix(c, vec3(1.0), smoothstep(0.86, 0.98, a) * 0.8);
-    } else if (mode > 4.5) {                            // the head's glow
-        al = 0.33;
     }
+    al *= edge;
     if (al < 0.01) discard;
     gl_FragColor = vec4(col * u_look.z, al);
 }
 `;
 
-const HEAD_FS = `
-precision mediump float;
+const HEAD_FS = `${PRECISION}
 uniform vec4 u_color;
 uniform vec4 u_look;        // mode (2 solid: lit walls; 5 glow), -, brightness, -
 varying float v_side;
 varying float v_s;
 varying float v_up;
+varying vec4 v_px;
 void main() {
+    float al = 1.0;
+    if (v_up > 1.5) {                                   // the triangle: its two sloping edges and its base, a pixel soft
+        vec2 slope = (v_side < 0.0 ? 1.0 : -1.0) * v_px.xy - v_px.zw;
+        al = clamp((1.0 - v_s - abs(v_side)) / max(length(slope), 0.0001) + 0.5, 0.0, 1.0)
+            * clamp(v_s / max(length(v_px.zw), 0.0001) + 1.0, 0.0, 1.0);
+        if (al < 0.01) discard;
+    }
     vec3 c = u_color.rgb * (v_up < 1.5 ? (v_side < 0.0 ? 0.62 : 0.4) : 1.0);
-    gl_FragColor = vec4(c * u_look.z, u_look.x > 4.5 ? 0.33 : 1.0);
+    gl_FragColor = vec4(c * u_look.z, (u_look.x > 4.5 ? 0.33 : 1.0) * al);
 }
 `;
 
@@ -136,12 +171,14 @@ void main() {
  * the app with every tick). Their shape keeps whole on bends, unlike a pattern painted on the band.
  */
 const CHEV_VS = `
-attribute vec3 a_position;  // x: the chevron's number, y: side -1..1, z: metres forward at size 1
+attribute vec3 a_position;  // x: the chevron's number, y: side -1 / 1, z: 0 its back, 1 its front
 uniform vec4 u_path[${N}];
 uniform vec4 u_chev;        // size k, the way's length, on (1 / 0), half width at size 1
 uniform float u_phase;
 uniform vec4 u_pulse;       // mode (0 none, 1 a wave running along, 2 all blinking), seconds
 varying float v_fade;
+varying vec2 v_at;          // on the chevron: side -1..1, metres forward at size 1
+varying vec4 v_px;
 ${CAMERA}
 /* the pulse's brightness, 0.35..1: as scene.pulseAt */
 float pulseAt(float mode, float t, float along) {
@@ -161,29 +198,41 @@ void main() {
     vec2 p = mix(a.xy, b.xy, t);
     vec2 n = normalize(mix(vec2(cos(a.z), sin(a.z)), vec2(cos(b.z), sin(b.z)), t) + vec2(0.00001, 0.0));
     vec2 d = vec2(-n.y, n.x);
-    vec2 g = p + n * a_position.y * u_chev.w * k + d * a_position.z * k;
+    vec2 q = vec2(a_position.y, a_position.z < 0.5 ? -0.5 : 0.9), a1 = n * u_chev.w * k, a2 = d * k, g = p + a1 * q.x + a2 * q.y;
+    v_px = perPixel(vec3(g.x, 0.0, g.y), a1, a2);
+    q += vec2(a_position.y, a_position.z < 0.5 ? -1.0 : 1.0) * 1.5 * min(vec2(length(v_px.xy), length(v_px.zw)), vec2(1.0));
+    v_at = q;
+    g = p + a1 * q.x + a2 * q.y;
     gl_Position = v_fade > 0.0 ? place(vec3(g.x, 0.0, g.y)) : vec4(2.0, 2.0, 2.0, 1.0);
 }
 `;
 
-const CHEV_FS = `
-precision mediump float;
+const CHEV_FS = `${PRECISION}
 uniform vec4 u_color;
 uniform vec4 u_look;        // -, -, brightness, -
 varying float v_fade;
+varying vec2 v_at;
+varying vec4 v_px;
 void main() {
     if (v_fade <= 0.0) discard;
-    gl_FragColor = vec4(u_color.rgb * v_fade * u_look.z, 1.0);
+    // the V's front edge, its back edge 0.5 m behind and its two ends, in pixels from each: a pixel soft
+    float up = 0.9 * (1.0 - abs(v_at.x)) - v_at.y;
+    vec2 slope = (v_at.x < 0.0 ? 0.9 : -0.9) * v_px.xy - v_px.zw;
+    float l = max(length(slope), 0.0001);
+    float al = max(0.0, clamp(up / l + 0.5, 0.0, 1.0) + clamp((0.5 - up) / l + 0.5, 0.0, 1.0) - 1.0)
+        * clamp((1.0 - abs(v_at.x)) / max(length(v_px.xy), 0.0001) + 0.5, 0.0, 1.0);
+    if (al < 0.01) discard;
+    gl_FragColor = vec4(u_color.rgb * v_fade * u_look.z, al);
 }
 `;
 
-/** MAXC chevrons: left, tip, right and the same 0.5 m back; two quads each. */
+/** MAXC chevrons: a quad each, the fragment shader cuts the V out of it. */
 function chevronGeometry() {
-    const pts = [[-1, 0], [0, 0.9], [1, 0], [1, -0.5], [0, 0.4], [-1, -0.5]], positions = [], idx = [];
+    const positions = [], idx = [];
     for (let c = 0; c < MAXC; c++) {
-        pts.forEach((q) => positions.push(c, q[0], q[1]));
-        const v = c * 6;
-        idx.push(v, v + 1, v + 4, v, v + 4, v + 5, v + 1, v + 2, v + 3, v + 1, v + 3, v + 4);
+        const v = c * 4;
+        positions.push(c, -1, 0, c, 1, 0, c, 1, 1, c, -1, 1);
+        idx.push(v, v + 1, v + 2, v, v + 2, v + 3);
     }
     return { positions, indices: idx };
 }
@@ -204,12 +253,13 @@ function bandGeometry() {
     return { positions, indices: idx };
 }
 
-/** The head: a triangle (left, tip, right) with its walls. */
+/** The head: the walls of a triangle (left, tip, right), then its top as a quad the fragment shader cuts it out of. */
 function headGeometry() {
     const corners = [[-1, 0], [0, 1], [1, 0]], positions = [], idx = [];
-    [0, 1, 2].forEach((up) => corners.forEach((c) => positions.push(c[0], c[1], up)));
+    [0, 1].forEach((up) => corners.forEach((c) => positions.push(c[0], c[1], up)));
     for (let k = 0; k < 3; k++) { const a = k, b = (k + 1) % 3; idx.push(a, b, 3 + b, a, 3 + b, 3 + a); }
-    idx.push(6, 7, 8);
+    positions.push(-1, 0, 2, 1, 0, 2, 1, 1, 2, -1, 1, 2);
+    idx.push(6, 7, 8, 6, 8, 9);
     return { positions, indices: idx };
 }
 
@@ -246,9 +296,9 @@ function shape(pts, style, chevronSize) {
 }
 
 /** The camera (scene.CAM, the tilt setting) as the shaders' u_cam, u_cam2, u_cam3. */
-function camUniforms() {
+function camUniforms(scale) {
     const C = scene.CAM, r = (x) => +x.toFixed(5);
-    return [[C.f, C.cx, C.cy, C.h].map(r), [Math.cos(C.pitch), Math.sin(C.pitch), scene.SIZE[0], scene.SIZE[1]].map(r), [r(C.z), 0, 0, 0]];
+    return [[C.f, C.cx, C.cy, C.h].map(r), [Math.cos(C.pitch), Math.sin(C.pitch), scene.SIZE[0], scene.SIZE[1]].map(r), [r(C.z), r(scale || 1), 0, 0]];
 }
 
 class GpuArrow {
@@ -305,7 +355,7 @@ class GpuArrow {
         if (!sh) { this.hide(); return; }
         const c = scene.COLORS[look.color] || scene.COLORS.cyan, col = [c[0] / 255, c[1] / 255, c[2] / 255, 1].map((x) => +x.toFixed(3));
         const bright = +(look.bright === undefined ? 1 : look.bright).toFixed(2), mode = MODES[style] === undefined ? 0 : MODES[style];
-        const cams = camUniforms();
+        const cams = camUniforms(this.at.w / scene.SIZE[0]);
         const chev = style === 'chevrons';
         [PART.glow, PART.band, PART.head, PART.chev].forEach((p) => { this._u(p, 'u_cam', cams[0]); this._u(p, 'u_cam2', cams[1]); this._u(p, 'u_cam3', cams[2]); });
         // the way to the part that draws it: the chevrons' or the band's (the other one off)
@@ -316,6 +366,8 @@ class GpuArrow {
         // in the car, 0.4.0); "Шеврони рухаються" off holds them
         if (chev) this._u(PART.chev, 'u_phase', [+(view.phase || 0).toFixed(3)]);
         const pm = PULSE[look.pulse] || 0;
+        this.chev = chev;
+        this.pm = pm;
         if (chev) this._u(PART.chev, 'u_pulse', [pm, pm ? +((view.time || 0) % 100).toFixed(2) : 0, 0, 0]);
         this._u(PART.chev, 'u_color', col);
         this._u(PART.band, 'u_band', chev ? [0, 0, 1, sh.band[3]] : sh.band);
@@ -328,6 +380,13 @@ class GpuArrow {
             this._u(p, 'u_color', col);
         });
         if (!this.visible) { this.cr.set(this.ref, { visible: true }); this.visible = true; }
+    }
+
+    /** Only the chevrons' run and pulse, between two show()s: a few bytes, so the motion keeps the renderer's own pace. */
+    run(phase, time) {
+        if (!this.ref || this.failed || !this.visible || !this.chev) return;
+        if (phase !== null) this._u(PART.chev, 'u_phase', [+phase.toFixed(3)]);
+        if (this.pm) this._u(PART.chev, 'u_pulse', [this.pm, +(time % 100).toFixed(2), 0, 0]);
     }
 
     hide() {
