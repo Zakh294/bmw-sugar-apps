@@ -141,18 +141,33 @@ async function main() {
     check(!Array.from(srv.layers.values()).some((l) => l.visible), 'nothing on the glass while no camera is near');
 
     // a highway camera: drive 2.5 km towards it at 90 km/h, then 600 m past it (one fix = 25 m, every 250 ms)
-    const row = DB.rows.find((r) => r[4] === 'М-06');
+    // (a camera with no other within 1.5 km: two at one place are warned about once)
+    const row = DB.rows.find((r) => r[4] === 'М-06' && !DB.rows.some((b) => b[0] !== r[0] && geo.distance(r[1], r[2], b[1], b[2]) < 1500));
     const cam = { id: row[0], lat: row[1], lon: row[2], limit: row[3] };
     const brg = 75;
-    const start = geo.offset(cam.lat, cam.lon, (brg + 180) % 360, 2500);
+    // the point `m` metres before a Ukrainian camera on the road to it (the pack's first line; straight on past its ends)
+    const UA_ROWS = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps', 'speedcam_ua', 'packs', 'ua.json'), 'utf8')).slice(1);
+    const onRoad = (id) => {
+        const w = UA_ROWS.find((r) => r[0] === 'u' + id)[6][0], pts = [{ lat: w[1] / 1e5, lon: w[2] / 1e5 }];
+        for (let i = 3, la = w[1], lo = w[2]; i < w.length; i += 2) { la += w[i]; lo += w[i + 1]; pts.push({ lat: la / 1e5, lon: lo / 1e5 }); }
+        return (m) => {
+            let i = 0, d = 0;
+            for (; i + 2 < pts.length; i++) {
+                const len = geo.distance(pts[i].lat, pts[i].lon, pts[i + 1].lat, pts[i + 1].lon);
+                if (m < d + len) break;
+                d += len;
+            }
+            return geo.offset(pts[i].lat, pts[i].lon, geo.bearing(pts[i].lat, pts[i].lon, pts[i + 1].lat, pts[i + 1].lon), m - d);
+        };
+    };
+    const way1 = onRoad(cam.id);
     const put = (p, kmh) => {
         feed(POS_IFACE, 'currentPositionWGS84', { position: { latitude: Math.round(p.lat * 1e7), longitude: Math.round(p.lon * 1e7) }, heading: 0 });
         feed('de.bmw.infotainment.vehicle.Vehicle2', 'statusCarSpeed2', { speedVehicleCentreOfGravity: Math.round(kmh / 0.015625) });
     };
     let firstOn = null, onCount = 0, offAfter = null, snaps = 0, distances = [];
     for (let s = 0; s <= 3100; s += 25) {
-        const p = geo.offset(start.lat, start.lon, brg, s);
-        const toCam = 2500 - s;
+        const toCam = 2500 - s, p = way1(toCam);
         put(p, toCam < 400 && toCam > -100 ? 78 : 90);
         await sleep(260);
         const vis2 = vis('hud') && vis('panel');
@@ -226,11 +241,11 @@ async function main() {
     hu.ctx.settings.set('showWhen', 'over');
     const cam2 = DB.rows.find((r) => r[4] && r[0] !== cam.id && !DB.rows.some((b) => b[0] !== r[0] && geo.distance(r[1], r[2], b[1], b[2]) < 3000));
     const c2 = { lat: cam2[1], lon: cam2[2], limit: cam2[3] };
-    const s2 = geo.offset(c2.lat, c2.lon, (brg + 180) % 360, 1500);
+    const way2 = onRoad(cam2[0]);
     let quietOn = false, overOn = false;
     for (let s = 0; s <= 1400; s += 25) {
         const kmh = s < 900 ? c2.limit - 10 : c2.limit + 15;
-        put(geo.offset(s2.lat, s2.lon, brg, s), kmh);
+        put(way2(1500 - s), kmh);
         await sleep(150);
         if (s < 900 && vis('hud')) quietOn = true;
         if (s > 950 && vis('hud')) overOn = true;
@@ -258,7 +273,7 @@ async function main() {
     hu.ctx.settings.set('size', 100);
     hu.ctx.settings.set('hudBright', 100);
     hu.ctx.settings.set('style', 'bmw');
-    put(geo.offset(s2.lat, s2.lon, brg, 1400), 0);      // parked
+    put(way2(100), 0);      // parked
     await sleep(300);
     hu.handlers.BTN_TEST();
     await sleep(1500);
@@ -292,7 +307,7 @@ async function main() {
     check(hc1 !== hc2, 'HUD style "camera": the camera blinks');
     snap('style_hud_camera', [['hud', '#000000'], ['panel', '#2b2f36']]);
     hu.ctx.settings.set('hudStyle', 'same');
-    await sleep(9000);
+    await sleep(11500);
 
     // the audio page: every source of the audio manager, chime candidates in yellow
     hu.handlers.BTN_AUDIO();

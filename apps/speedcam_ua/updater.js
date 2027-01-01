@@ -11,14 +11,20 @@
  * before it replaces the old one; anything that fails leaves the packs as they were. No internet, a private
  * repository (404) or GitHub down: the packs built into the app are used and the page says why.
  *
+ * The head unit's own DNS does not reach the internet (getaddrinfo EAI_AGAIN): names are looked up at the servers of the
+ * Store's uplink, which are in <data folder>/uplink.json while it is online (found by RomanZubriychuk/idrive7-speedcam).
+ * The app must ask for internet in app.json ("internet": true -> "mguInternet" in the package, tools/store_build.py).
+ *
  *   const u = new Updater({ packs, base, dataDir, log, wanted: () => [codes] });
- *   u.start()                       checks 2 minutes after start-up, then every 6 hours whether a month has passed
+ *   u.start()                       from 2 minutes after start-up: checks once a month has passed and the car is online;
+ *                                   a check that failed again 6 hours later
  *   u.check(true)                   now -> Promise of the state
  *   u.state                         { checking, last, ok, error, updated, next }
  * Plain Node 8: https and zlib only.
  */
 const fs = require('fs');
 const path = require('path');
+const dns = require('dns');
 const https = require('https');
 const zlib = require('zlib');
 const urlLib = require('url');
@@ -26,17 +32,46 @@ const urlLib = require('url');
 const MONTH = 30 * 24 * 3600 * 1000;
 const FIRST_MS = 2 * 60 * 1000;
 const EVERY_MS = 6 * 3600 * 1000;
+const LOOK_MS = 60 * 1000;
 const MAX_BYTES = 8 * 1024 * 1024;
+const LEASE = '/run/mgu-uplink/lease.json';        // the uplink's own file, where it may be read
+
+/** The DNS servers of the Store's uplink, or null (offline, or no uplink: the system's lookup is used). */
+function uplinkDns(files) {
+    for (const f of files) {
+        try {
+            const d = JSON.parse(fs.readFileSync(f, 'utf8')).dns, list = (Array.isArray(d) ? d : [d]).filter((x) => typeof x === 'string' && x);
+            if (list.length) return list;
+        } catch (e) { /* not there */ }
+    }
+    return null;
+}
+
+/** dns.lookup for https.get, through the uplink's servers; the system's where there are none. */
+function uplinkLookup(files) {
+    return (host, options, cb) => {
+        if (typeof options === 'function') { cb = options; options = {}; }
+        const servers = uplinkDns(files);
+        if (!servers) { dns.lookup(host, options, cb); return; }
+        const r = new dns.Resolver();
+        try { r.setServers(servers); } catch (e) { cb(e); return; }
+        r.resolve4(host, (e, list) => {
+            if (e) cb(e);
+            else if (options && options.all) cb(null, list.map((address) => ({ address, family: 4 })));
+            else cb(null, list[0], 4);
+        });
+    };
+}
 
 /** GET url -> Promise of a Buffer; follows redirects, gunzips, times out. */
-function get(url, timeoutMs, hops) {
+function get(url, timeoutMs, hops, lookup) {
     return new Promise((resolve, reject) => {
         const u = urlLib.parse(url);
-        const req = https.get({ hostname: u.hostname, path: u.path, port: u.port || 443,
+        const req = https.get({ hostname: u.hostname, path: u.path, port: u.port || 443, lookup: lookup || dns.lookup,
             headers: { 'User-Agent': 'SpeedCam-MGU', 'Accept-Encoding': 'gzip' } }, (res) => {
             if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && (hops || 0) < 4) {
                 res.resume();
-                return resolve(get(urlLib.resolve(url, res.headers.location), timeoutMs, (hops || 0) + 1));
+                return resolve(get(urlLib.resolve(url, res.headers.location), timeoutMs, (hops || 0) + 1, lookup));
             }
             if (res.statusCode !== 200) { res.resume(); return reject(new Error('HTTP ' + res.statusCode)); }
             const parts = [];
@@ -52,6 +87,10 @@ function get(url, timeoutMs, hops) {
         });
         req.on('error', reject);
         req.setTimeout(timeoutMs || 20000, () => { req.abort(); reject(new Error('timeout')); });
+        // the socket's timeout starts only once connected, and a trickle of data keeps putting it off
+        const all = setTimeout(() => { req.abort(); reject(new Error('timeout')); }, (timeoutMs || 20000) * 3);
+        all.unref();
+        req.on('close', () => clearTimeout(all));
     });
 }
 
@@ -64,7 +103,9 @@ class Updater {
         this.wanted = o.wanted || (() => []);
         this.enabled = o.enabled || (() => true);
         this.onChange = o.onChange || (() => {});
-        this.get = o.get || get;
+        this.uplink = (o.dataDir ? [path.join(o.dataDir, 'uplink.json')] : []).concat([LEASE]);
+        const lookup = uplinkLookup(this.uplink);
+        this.get = o.get || ((url, ms) => get(url, ms, 0, lookup));
         this.file = o.dataDir ? path.join(o.dataDir, 'update.json') : null;
         const saved = this._read();
         this.state = { checking: false, last: saved.last || 0, ok: saved.ok || 0, error: saved.error || null, updated: saved.updated || 0, checked: saved.checked || null };
@@ -84,9 +125,14 @@ class Updater {
     due(now) { return this.enabled() && (now || Date.now()) >= this.next(); }
 
     start() {
-        const tick = () => { if (this.due()) this.check(false).catch(() => {}); };
-        setTimeout(tick, FIRST_MS);
-        setInterval(tick, EVERY_MS);
+        // the car comes online at any time of a drive: looked at every minute, tried at once when it is, else every 6 hours
+        let tried = -Infinity, online = false;
+        const tick = () => {
+            const on = !!uplinkDns(this.uplink), now = process.uptime() * 1000;
+            if (this.due() && ((on && !online) || now - tried >= EVERY_MS)) { tried = now; this.check(false).catch(() => {}); }
+            online = on;
+        };
+        setTimeout(() => { tick(); setInterval(tick, LOOK_MS); }, FIRST_MS);
         return this;
     }
 
@@ -137,4 +183,4 @@ class Updater {
     }
 }
 
-module.exports = { Updater, get, MONTH };
+module.exports = { Updater, get, uplinkDns, uplinkLookup, MONTH };

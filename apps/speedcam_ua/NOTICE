@@ -1,6 +1,9 @@
 SpeedCam UA - MIT (see LICENSE at the repository root).
 kit/ - MGU App Kit, Copyright (c) 2026 cauliflowermossgrape, MIT.
 cluster_render_client.js - Copyright (C) 2026 Robert Nisipeanu, MPL-2.0 (robertnisipeanu/idrive-apps, unchanged).
-cameras.js - the official list of automatic traffic enforcement devices of Ukraine's Patrol Police,
+updater.js (the uplink's DNS), chime.js (the connection state by name), tools/store_build.py ("mguInternet") - after
+RomanZubriychuk/idrive7-speedcam, MIT.
+packs/ua.json - the official list of automatic traffic enforcement devices of Ukraine's Patrol Police,
 https://patrolpolice.gov.ua/automatic_fixation/informatsiya-pro-vstanovleni-kaf/
+The roads to the cameras in it: (c) OpenStreetMap contributors, ODbL 1.0 (data/speedcam_ua/approaches.json).
 kit/fonts/cyrillic.json - glyphs of Ubuntu Bold, Ubuntu Font Licence 1.0 (kit/fonts/UFL-Ubuntu.txt).

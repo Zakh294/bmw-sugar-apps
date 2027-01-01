@@ -43,4 +43,15 @@ ok(names[:2] == ['detectedSign', 'speedLimit'] or names[:2] == ['speedLimit', 'd
 ok('speedLimiterSetSpeed' not in names and 'volume' not in names, 'limit scan: not the limiter, not the volume')
 ok(next(c for c in lim if c['name'] == 'speedLimit')['poll'], 'limit scan: a getter-only field is polled')
 ok(all(c['score'] < next(x for x in lim if x['name'] == 'detectedSign')['score'] for c in lim if c['name'] == 'routeSegments'), 'limit scan: route lists rank low')
+# "internet": true -> mguInternet in the built package, the rest untouched
+import io, json, tarfile, tempfile  # noqa: E402
+tgz = os.path.join(tempfile.mkdtemp(), 'x@1.0.0.tgz')
+with tarfile.open(tgz, 'w:gz') as t:
+    for name, data in (('package/package.json', b'{"name": "x"}'), ('package/a.js', b'1;')):
+        i = tarfile.TarInfo(name)
+        i.size = len(data)
+        t.addfile(i, io.BytesIO(data))
+sb.ask_internet(tgz)
+with tarfile.open(tgz) as t:
+    ok(json.loads(t.extractfile('package/package.json').read().decode()) == {'name': 'x', 'mguInternet': True} and t.extractfile('package/a.js').read() == b'1;', 'internet asked for in the package')
 print('store_build: %d checks passed' % n)

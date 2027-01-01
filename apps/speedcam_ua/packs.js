@@ -12,7 +12,7 @@
  *   p.at(lat, lon)                the packs whose area holds that point
  *   p.here(lat, lon)              the one of them with the nearest camera (the country the car is in)
  *   p.active(fix)                 the codes in use now
- *   p.cameras(codes)              [{ id, lat, lon, limit, label, dir, pack, iso, units, legal }]
+ *   p.cameras(codes)              [{ id, lat, lon, limit, label, dir, ways, pack, iso, units, legal }]
  *   p.toggle(code) / p.setAuto(b) the owner's choice
  * Plain Node 8.
  */
@@ -72,7 +72,7 @@ class Packs {
 
     meta(code) { return this.index[code] || null; }
 
-    /** The rows of a pack: [[id, lat, lon, limit, label, dir], ...] (the meta element dropped). */
+    /** The rows of a pack: [[id, lat, lon, limit, label, dir, ways], ...] (the meta element dropped). */
     rows(code) {
         if (this.cache.has(code)) return this.cache.get(code);
         const m = this.index[code];
@@ -131,7 +131,7 @@ class Packs {
             const m = this.index[code] || {};
             this.rows(code).forEach((r) => {
                 if (!Array.isArray(r) || typeof r[1] !== 'number') return;
-                out.push({ id: code + ':' + r[0], lat: r[1], lon: r[2], limit: r[3], label: r[4], dir: r[5], pack: code, iso: m.iso, units: m.units || 'kmh', legal: m.legal || 'ok' });
+                out.push({ id: code + ':' + r[0], lat: r[1], lon: r[2], limit: r[3], label: r[4], dir: r[5], ways: r[6], pack: code, iso: m.iso, units: m.units || 'kmh', legal: m.legal || 'ok' });
             });
         });
         return out;

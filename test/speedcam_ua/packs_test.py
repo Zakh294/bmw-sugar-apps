@@ -51,6 +51,9 @@ ok(ca[0]['units'] == 'mph' and ca[1][3] == 56.3 and ca[1][4] == 'California', 'u
 ok(failed == ['de'] and not os.path.exists(os.path.join(tmp, 'de.json')), 'a failed country is reported and no pack is written')
 ua = json.load(open(os.path.join(tmp, 'ua.json'), encoding='utf-8'))
 ok(ua[0]['count'] > 400 and ua[1][0].startswith('u'), 'ua pack from the police list (%d)' % ua[0]['count'])
+led = [r for r in ua[1:] if len(r) > 6]
+ok(len(led) > 400 and all(w[0] >= 0 and len(w) % 2 == 1 and abs(w[1] / 1e5 - r[1]) < 0.02 for r in led for w in r[6]), 'ua rows: the roads to the camera (%d)' % len(led))
+ok(bp.with_roads([['u1', 1.0, 2.0, 50, 'x', None]])[0] == ['u1', 1.0, 2.0, 50, 'x', None], 'a camera that moved: no roads until they are worked out again')
 new = json.load(open(bp.UA_NEW, encoding='utf-8'))
 off = [dict(id=i, road=None, km=None, region='x', lat=50, lon=30) for i in range(1, 427)]
 ok(len(bp.still_announced(off, new)) == 70, 'announced cameras: all 70 kept while the police table has the old 426')

@@ -15,6 +15,8 @@ docs/<id>/README.en.md in English); keep both languages in step.
   `tools/bake_fonts_i18n.py` (existing glyphs untouched; Ubuntu fonts from google/fonts `ufl/ubuntu`).
 - SpeedCam: texts in 8 languages in `apps/speedcam_ua/lang.js` (unit test checks every entry); countries and legal
   modes in `tools/speedcam_ua/countries.py`; camera packs built by `tools/speedcam_ua/build_packs.py`.
+  Ukraine's rows carry the roads to each camera (`build_approaches.js`, road tiles of the release `roads`); after any
+  change to `alerts.js` or those roads compare with `drive_check.js <tiles> 30 <old alerts.js> apps/speedcam_ua/alerts.js`.
 - The workflow `.github/workflows/camera-packs.yml` rebuilds the packs monthly and **commits to `main`**; merge
   `origin/main` into `dev` before working, so pack updates don't conflict. Pushing to branch `actions/packs` runs it
   there (testing the workflow).

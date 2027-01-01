@@ -197,6 +197,72 @@ const eng = new AlertEngine([{ id: 'fr:1', lat: 48.85, lon: 2.35, limit: 50, leg
 ok(eng.warnFor({ legal: 'zones' }, 90) === 2000 && eng.warnFor({ legal: 'zones' }, 130) === 4000 && eng.warnFor({ legal: 'ok' }, 90) === 500, 'a danger zone starts 2 km (4 km on a motorway) before the camera');
 ['ok', 'banned', 'zones'].forEach((m) => ok(fs.readFileSync(path.join(__dirname, '..', '..', 'tools', 'speedcam_ua', 'countries.py'), 'utf8').indexOf("'" + m + "'") > 0, 'countries.py uses legal mode ' + m));
 
+// warnings by the camera's roads (alerts.js): a camera at the end of a road from the south that bends to the west 300 m before it,
+// a street 60 m beside it and one across it
+const cLat = 50, cLon = 30, E5 = (x, y) => { const q = geo.offset(geo.offset(cLat, cLon, 0, y).lat, cLon, 90, x); return [Math.round(q.lat * 1e5), Math.round(q.lon * 1e5)]; };
+const wayOf = (pts) => pts.map((q) => E5(q[0], q[1])).reduce((a, q, i, l) => a.concat(i ? [q[0] - l[i - 1][0], q[1] - l[i - 1][1]] : [0, q[0], q[1]]), []);
+const roadCam = { id: 'ua:t', lat: cLat, lon: cLon, limit: 50, label: 't', legal: 'ok', ways: [wayOf([[0, 0], [0, -300], [-900, -300]]), wayOf([[8, 0], [8, 1000]])] };
+const go = (cams, from, to, kmh, o, every) => {       // straight legs, a fix a second -> [{ d: metres driven, a }]
+    const e = new AlertEngine(cams, () => Object.assign({ lead: 20, minWarn: 300, maxWarn: 1200 }, o)), out = [];
+    let t = 1000, d = 0;
+    to.forEach((b) => {
+        const len = Math.hypot(b[0] - from[0], b[1] - from[1]);
+        for (let s = 0; s < len; s += kmh / 3.6) {
+            const q = geo.offset(geo.offset(cLat, cLon, 0, from[1] + (b[1] - from[1]) * s / len).lat, cLon, 90, from[0] + (b[0] - from[0]) * s / len);
+            out.push({ d: d + s, a: e.update({ lat: q.lat, lon: q.lon, t: t += 1000 }, kmh), e, t });
+            if (every) every(e, t, out);
+        }
+        d += len; from = b;
+    });
+    return out;
+};
+const on1 = (r) => r.filter((x) => x.a);
+const bend = on1(go([roadCam], [-900, -300], [[0, -300], [0, 300]], 72)), plain = Object.assign({}, roadCam, { ways: undefined, road: undefined });
+ok(bend.length && Math.abs(1200 - bend[0].d - 400) < 45 && bend.every((x) => Math.abs(1200 - x.d - x.a.dist) < 20), 'by road: warns 20 s before the camera round the bend, with the metres of road (from ' + (bend[0] && Math.round(1200 - bend[0].d)) + ' m)');
+ok(Math.abs(bend[bend.length - 1].d - 1200) < 45, 'by road: gone at the camera');
+ok(on1(go([plain], [-900, -300], [[0, -300], [0, 300]], 72))[0].d > bend[0].d + 20, '... without its roads the same camera comes later (only once it is ahead)');
+ok(!on1(go([roadCam], [60, -900], [[60, 400]], 72)).length && on1(go([plain], [60, -900], [[60, 400]], 72)).length > 5, 'by road: none for a camera on the next street, 60 m beside (the old way warns)');
+ok(!on1(go([roadCam], [-700, 0], [[700, 0]], 72)).length && on1(go([roadCam], [-700, 0], [[700, 0]], 72, { roadMatch: false })).length > 5, 'by road: none on the street across; "roadMatch" off: the old way');
+const offR = on1(go([roadCam], [-900, -300], [[0, -300], [0, -150], [400, -150]], 72));
+ok(offR.length && offR[offR.length - 1].d < 1050 + 75, 'by road: turned off before the camera, the warning goes within 3 fixes');
+const back = on1(go([roadCam], [8, 900], [[8, 0], [8, -60], [0, -60], [0, -290], [0, -60], [0, 300]], 54));
+ok(back[0].a.dist < 320 && new Set(back.map((x) => x.d > 1100)).size === 2, 'by road: back the other way soon after: it warns again');
+// two cameras on one road 120 m apart: both, the second without a new sound; two at one place: one warning
+const cam2b = Object.assign({}, roadCam, { id: 'ua:t2', lat: geo.offset(cLat, cLon, 180, 120).lat, road: undefined, ways: undefined });
+cam2b.ways = [wayOf([[0, -120], [0, -900]])];
+const nearer = Object.assign({}, roadCam, { road: undefined, ways: [wayOf([[0, 0], [0, -900]])] });
+const two = on1(go([nearer, cam2b], [0, -900], [[0, 300]], 72)), ids = two.map((x) => x.a.id).filter((x, i, l) => x !== l[i - 1]);
+ok(ids.join() === 'ua:t2,ua:t' && two.filter((x) => x.a.id === 'ua:t').every((x) => x.a.again) && !two[0].a.again, 'two cameras 120 m apart: each in its turn, the second goes on without a new sound');
+// between the fixes the distance runs on; without GPS it does so to the camera, then goes
+let ticks = null;
+go([nearer], [0, -900], [[0, -200]], 72, {}, (e, t, out) => {
+    if (ticks || !out[out.length - 1].a || out[out.length - 1].a.dist > 250) return;
+    ticks = [];
+    for (let k = 1; k <= 80; k++) ticks.push(e.coast(t + k * 250, 72));
+});
+ok(ticks && ticks[3].dist < ticks[0].dist && ticks.every((x, i) => !i || !x || x.dist <= ticks[i - 1].dist) && ticks[40] && ticks[70] === null, 'no GPS: the warning counts down by the speed and goes at the camera');
+const uaRoads = UA.filter((c) => require(path.join(A, 'alerts')).roadsOf(c)).length;
+ok(uaRoads >= UA.length * 0.95, 'the Ukrainian cameras have their roads (' + uaRoads + ' of ' + UA.length + ')');
+
+// when it sounds (cues.js)
+const { Cues, brakeMetres } = require(path.join(A, 'cues'));
+const cue = (when, list) => { const c = new Cues(() => ({ when })); return list.map((x, i) => c.next(x ? x.id || 1 : null, x, i * 1000)); };
+const aA = (speed, dist, o) => Object.assign({ limit: 50, speed, dist, over: speed > 70 ? 2 : speed > 50 ? 1 : 0 }, o);
+ok(cue('always', [aA(45, 400), aA(45, 380), aA(55, 360), aA(56, 340), null, aA(45, 400)]).join() === 'alert,,over,,,alert', 'sounds: the chime, the alarm once over the limit, the chime at the next camera');
+ok(cue('always', [aA(90, 500), aA(90, 475), aA(90, 450), aA(90, 300), aA(90, 200), aA(90, 110), aA(90, 90)]).join() === 'over,,,,,over,', 'sounds: far over from the start: the alarm, and once more where braking has to begin');
+ok(cue('over', [aA(45, 400), aA(45, 380), aA(56, 360)]).join() === ',,over' && cue('over', [aA(45, 400, { limit: null })]).join() === 'alert', 'sounds "only over the limit": silent within it, a camera without a limit still chimes');
+ok(cue('always', [aA(45, 40), aA(45, 120, { id: 2, again: true })]).join() === 'alert,' && Math.round(brakeMetres(90, 50)) === 124 && brakeMetres(40, 50) === 0, 'sounds: none for a camera right after another; 124 m to slow from 90 to 50');
+const trk = new (require(path.join(A, 'alerts')).Track)();
+[0, 1, 2].forEach((k) => trk.feed(Object.assign({ t: k * 1000 }, geo.offset(50, 30, 90, k * 20))));
+ok(Math.abs(trk.kmh(2500) - 72) < 1 && trk.kmh(9000) === 0, 'speed from the fixes when the car sends none');
+
+// the uplink's DNS servers
+const { uplinkDns } = require(path.join(A, 'updater'));
+const upf = path.join(PD, 'uplink.json');
+ok(uplinkDns([upf]) === null, 'no uplink: no servers');
+fs.writeFileSync(upf, '{"dns": ["10.1.2.3"]}');
+ok(uplinkDns(['/nonexistent', upf]).join() === '10.1.2.3', 'the uplink\'s DNS servers');
+
 // the chime: a WAV, and the AudioManager / MediaPlayer steps with a fake bus
 const { Chime, wav, STYLES } = require(path.join(A, 'chime'));
 Object.keys(STYLES).forEach((k) => {

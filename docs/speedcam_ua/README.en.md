@@ -82,11 +82,13 @@ An iDrive list screen ("Camera databases" button):
 | Мова / Language | automatic | the language of the page, the warnings, the buttons and the settings: "Automatic" = the language of the country the car is in (Ukraine Ukrainian, Germany and Austria German, Poland Polish…, English where none of the 8 is spoken), or one of the 8 |
 | Camera warnings | on | main switch |
 | When to show | at every camera | "Only when I am over the limit": warning and chime only above the limit (+ tolerance). A camera with no known limit always shows |
+| Only cameras on my road (Ukraine) | on | warns only when your road leads to the camera; off: every camera within ±30° ahead, as before 0.7.0 |
 | Countries where warnings are not allowed (DE, CH…) | off | "On: at my own responsibility" — warn there too (see "Countries and the law") |
 | Units | as in the camera's country | km/h and m/km; mph and ft/mi in the USA and the UK; or always km/h or mph |
 | Warning sound | over the music | off / over the music / interrupts the music briefly / through the media player (pauses the music) |
 | Sound | ding | ding, gong, three beeps, soft, radar |
-| Alarm when over the limit | on | four quick beeps when your speed goes above the limit |
+| When to chime | at every camera | "Only when I am over the limit": the warning always shows, the sound comes only above the limit. A camera with no known limit always chimes |
+| Alarm when over the limit | on | four quick beeps when your speed goes above the limit, and again where braking has to begin |
 | Chime volume | 70 % | 30–100 % |
 | Warning style | classic | **Classic**: as before; **BMW: countdown ring**: a thin BMW-like sign, white type, a ring round the sign that closes towards the camera, red that breathes over the limit; **Minimal**: only the sign and the distance, the camera and the speed only over the limit. BMW and Minimal are smaller and dimmer while the camera is more than 6 s away. The Test button, parked, shows every step. Side by side: [styles.png](img/styles.png) |
 | Show on the HUD / on the cluster | on / on | which screens |
@@ -121,7 +123,9 @@ on where they are off by default is your own responsibility. Details: [LEGAL.md]
 
 ## Sound
 
-A chime when a warning appears, and an alarm when your speed goes over the limit. The app connects one of BMW's audio
+A chime when a warning appears, and an alarm when your speed goes over the limit. Already more than 20 km/h over it: the
+alarm at once, and again at the distance needed to brake down to the limit. A second camera right after the first makes
+no new sound. The app connects one of BMW's audio
 sources for apps to the front speakers, hands BMW's built-in media player a short WAV and disconnects the source.
 
 | Route | Source | Sounds like |
@@ -142,7 +146,8 @@ and the music is not left ducked.
 - The car, once a month (or when you press "Check for updates now"), reads a small `index.json` from GitHub and
   downloads only the packs in use that changed: a few to a few hundred kilobytes. Every file is checked against its
   sha256 before it replaces the old one; any error keeps the previous packs.
-- No connection: it tries again 6 hours later and keeps using the packs built into the app version.
+- The internet comes from the MGU Store (its uplink). The app looks every minute whether it is there and then checks at
+  once. A failed check is tried again 6 hours later; until then the packs built into the app version are used.
 - The car takes the index from the latest `packs-…` release on GitHub, or from the `main` branch when that fails.
   GitHub counts the index's downloads, which tells us roughly how many cars use the app: [STATS.md](STATS.md)
   (updated monthly). Nothing else is collected.
@@ -155,11 +160,16 @@ and the music is not left ducked.
 
 - **Heading** from the movement: the bearing between two points at least 12 m apart. No new warnings below 8 km/h or
   while the heading is unknown.
-- **Ahead** = within ±30° of the heading (±60° closer than 200 m, for bends).
+- **Ukraine: by the road.** The pack holds, for each camera, the roads that lead to it in the direction of traffic (up to
+  1.35 km, from OpenStreetMap). The app warns when the car is on one of them and measures the distance along it. An
+  address that names both streets of a crossing counts for both. Leave that road and the warning goes in a few seconds.
+- **Other countries**, and 20 Ukrainian cameras whose place is approximate: a camera within ±30° of the heading (±60°
+  closer than 200 m, for bends).
+- **Between the GPS fixes and without them** the distance counts down by the car's speed, without GPS for a minute at most.
 - **Warning distance** = speed × 20 s, 300 m to 1.2 km (France: a zone from 2 / 4 km).
 - **Speed** on the picture: white within the limit, amber over it (+ tolerance), red and blinking past +20 km/h.
-- The warning goes once the camera is passed; that camera and any within 200 m (the other carriageway) stay quiet for
-  2 minutes.
+- The warning goes once the camera is passed; that camera and any within 60 m stay quiet until you drive off or turn
+  round. Where the pack has no roads: any within 200 m, for 2 minutes.
 - **Layers** of class `alert`: above Cluster Themes, HUD Widgets and the Maps on cluster map; hidden when there is no
   warning.
 - **The phone map** reaches the cluster as video only, without coordinates, so the warning is a banner in the map
@@ -200,7 +210,7 @@ row on the page shows what the car says now and whether our HUD sign is hidden.
 
 ## Limitations
 
-- The police list has **no direction**, so a camera for the other carriageway warns too. OpenStreetMap sometimes has
+- The police list has **no direction**, so a camera for the other carriageway of the same road warns too. OpenStreetMap sometimes has
   one (`direction`); it is kept in the packs but not used yet.
 - **Mobile cameras** are not covered: fixed ones only.
 - OpenStreetMap often lacks the limit (`maxspeed`): the sign shows "?", and such cameras always show.
@@ -211,6 +221,8 @@ row on the page shows what the car says now and whether our HUD sign is hidden.
 ```sh
 python3 tools/speedcam_ua/import_cameras.py --fetch   # police list -> data/speedcam_ua/cameras.json
 python3 tools/speedcam_ua/gen_app_data.py             # GeoJSON, CSV, KML, GPX for Ukraine
+node tools/speedcam_ua/build_approaches.js <tiles folder> --fetch   # the roads to Ukraine's cameras, from the release roads
+node tools/speedcam_ua/drive_check.js <tiles folder>  # a model of drives: missed and needless warnings
 python3 tools/speedcam_ua/build_packs.py              # every pack (Overpass), or --only ua,pl, or --offline
 python3 tools/bake_fonts_i18n.py <folder with the Ubuntu fonts>   # letters for new languages and pack labels
 node test/speedcam_ua/unit.js && node test/speedcam_ua/e2e_drive.js && python3 test/speedcam_ua/packs_test.py
@@ -227,3 +239,4 @@ countries and legal modes: `tools/speedcam_ua/countries.py`.
 - Data: the Ukrainian Patrol Police's list of enforcement devices; © OpenStreetMap contributors, ODbL 1.0.
 - The sound path was shown by leschi/mgu-media-client, loenne007/idrive-enginesound (MIT) and the notes of
   Vizualyse/idrive-apps. No code was copied.
+- The sooner start of the sound and the way to the internet were found by RomanZubriychuk/idrive7-speedcam (MIT).

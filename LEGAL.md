@@ -45,7 +45,8 @@ responsibility.
 
 - **Ukraine:** the official list of automatic traffic enforcement devices of the National Police of Ukraine
   (Patrol Police, <https://patrolpolice.gov.ua/automatic_fixation/informatsiya-pro-vstanovleni-kaf/>), public
-  information, converted to coordinates; re-downloaded monthly.
+  information, converted to coordinates; re-downloaded monthly. The roads to the cameras in `ua.json` and
+  `data/speedcam_ua/approaches.json` are from © OpenStreetMap contributors, ODbL 1.0.
 - **Europe and the USA:** © **OpenStreetMap contributors**, <https://www.openstreetmap.org/copyright>. The camera packs
   built from it (`apps/speedcam_ua/packs/*.json` except `ua.json`) are a derived database and are made available
   under the **Open Database Licence 1.0** (ODbL, <https://opendatacommons.org/licenses/odbl/1-0/>). If you use or
@@ -101,7 +102,8 @@ MIT). Автори й учасники **не відповідають** за б
 підтверджуєш, що перевірив закон і береш усю відповідальність на себе. У Франції показується лише «зона контролю»,
 без місця камери.
 
-**Дані:** Україна — офіційний перелік Національної поліції (патрульна поліція), публічна інформація. Європа та США —
+**Дані:** Україна — офіційний перелік Національної поліції (патрульна поліція), публічна інформація; дороги до
+камер у `ua.json` — © учасники OpenStreetMap, ODbL 1.0. Європа та США —
 © учасники OpenStreetMap, ODbL 1.0: пакети з цих даних поширюються за ODbL, з посиланням на OpenStreetMap. Так само
 тайли доріг HUD Turn (реліз `roads`).
 
