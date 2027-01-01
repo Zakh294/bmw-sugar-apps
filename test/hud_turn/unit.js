@@ -138,7 +138,7 @@ const EventEmitter = require('events');
     const sp = r.path.filter((x, i) => i % 4 === 3);
     ok(sp.every((x, i) => !i || x >= sp[i - 1]) && Math.abs(sp[sp.length - 1] - r.band[3]) < 0.02, 'metres along, rising to the length');
     const b = gpu.bandGeometry(), h = gpu.headGeometry();
-    ok(b.positions.length === gpu.N * 18 && b.indices.every((i) => i < gpu.N * 6) && h.indices.length === 21, 'static geometry');
+    ok(b.positions.length === gpu.N * 18 && b.indices.every((i) => i < gpu.N * 6) && h.indices.length === 24, 'static geometry');
     ok(/u_path\[96\]/.test(gpu.BAND_VS) && !/u_band/.test(gpu.FS), 'shaders: the way as an array; no uniform shared by both stages');
     ok(gpu.shape(way({ type: 'turn', angle: 70, precise: 70 }, 0, 70), 'ribbon').head[2] < r.head[2] + 0.01, 'an exact 70° turn');
     // a service that refuses the mesh: the arrow goes back to the CPU
@@ -161,7 +161,7 @@ const EventEmitter = require('events');
     ok(a20[2] > a42[2] * 1.3 && scene.CAM.h < 7, 'a lower tilt: the camera lower, the road seen along it (wider across) ' + a20[2].toFixed(1) + ' / ' + a42[2].toFixed(1));
     scene.setTilt(42);
     const g = gpu.chevronGeometry();
-    ok(g.positions.length === gpu.MAXC * 18 && g.indices.length === gpu.MAXC * 12, 'GPU chevrons: their own V shapes');
+    ok(g.positions.length === gpu.MAXC * 12 && g.indices.length === gpu.MAXC * 6 && /v_px/.test(gpu.CHEV_FS), 'GPU chevrons: a quad each, the V cut out of it with soft edges');
     const way = scene.wayOf({ m: { type: 'turn', angle: 90 }, dist: 40, bend: 90 }, {});
     const sc = gpu.shape(way, 'chevrons', 1.6), sr = gpu.shape(way, 'ribbon');
     ok(sc.hsize[0] === 0 && sc.band[3] > sr.band[3] && sc.k === 1.6, 'chevrons: no head, the way to its end, the size');
@@ -193,6 +193,12 @@ const EventEmitter = require('events');
     g2.show({ m: { type: 'turn', angle: 0 }, dist: 300, bend: 0, phase: 0.2 }, { style: 'chevrons' });
     g2.show({ m: { type: 'turn', angle: 0 }, dist: 300, bend: 0, phase: 0.45 }, { style: 'chevrons' });
     ok(us.filter((u) => u[0] === 'u_phase').map((u) => u[1]).join() === '0.2,0.45', 'chevrons on a straight way move: u_phase each tick');
+    // 0.14.1: between the ticks only the phase (and a pulse) goes
+    us.length = 0;
+    g2.run(0.5, 1); g2.run(0.5, 1);
+    ok(us.length === 1 && us[0][0] === 'u_phase' && us[0][1] === 0.5, 'run(): only the phase, once');
+    g2.hide(); g2.run(0.7, 1);
+    ok(us.length === 1, 'hidden: nothing goes');
 }
 ok(scene.pulseAt('off', 3, 0.5) === 1 && Math.abs(scene.pulseAt('wave', 0, 0) - 1) < 1e-9 && scene.pulseAt('wave', 0, 0.5) < 0.4
     && scene.pulseAt('blink', 1 / 3, 0) < 0.4 && scene.pulseAt('blink', 1 / 3, 0.9) === scene.pulseAt('blink', 1 / 3, 0.1), 'chevron pulse: a wave along, or all blinking');
@@ -204,6 +210,16 @@ ok(scene.pulseAt('off', 3, 0.5) === 1 && Math.abs(scene.pulseAt('wave', 0, 0) - 
     g3.show({ m: { type: 'turn', angle: 0 }, dist: 300, bend: 0, phase: 0.2, time: 12.34 }, { style: 'chevrons', pulse: 'wave' });
     const pu = u3.filter((u) => u[0] === 'u_pulse')[0];
     ok(pu && pu[1][0] === 1 && pu[1][1] === 12.34 && /u_pulse/.test(gpu.CHEV_VS), 'GPU: the pulse mode and time to the chevrons');
+}
+{
+    // 0.14.1: only what changed in the picture goes
+    const { changed, cut } = require('../../apps/hud_turn/hud'), w = 100, h = 90, a = Buffer.alloc(w * h * 4), b = Buffer.alloc(w * h * 4);
+    ok(changed(a, b, w, h) === null, 'the same picture: nothing');
+    [[10, 5], [30, 20], [90, 60]].forEach((p) => { b[(p[1] * w + p[0]) * 4 + 1] = 200; });
+    const rs = changed(a, b, w, h), px = cut(b, w, rs);
+    let off = 0;
+    rs.forEach((r) => { for (let y = 0; y < r.h; y++, off += r.w * 4) px.copy(a, ((r.y + y) * w + r.x) * 4, off, off + r.w * 4); });
+    ok(rs.length === 2 && rs[0].x === 10 && rs[0].y === 5 && rs[0].w === 21 && rs[0].h === 16 && off === px.length && a.equals(b), 'the changed places, and they make the new picture: ' + JSON.stringify(rs));
 }
 ok(hudSize('map:1088x480,panel:1920x720,hud:480x240').w === 480 && hudSize('map:1x1') === null, 'the HUD size from the hello');
 {

@@ -30,11 +30,11 @@ function route() {
     const F = roads.frame(w.pts[i][0], w.pts[i][1]), q = F.xy(w.pts[i + 1][0], w.pts[i + 1][1]);
     const b = (Math.atan2(q[0], q[1]) * 180 / Math.PI + 360) % 360;
     const match = { way: w, i, t: 0.5, dir, bearing: dir > 0 ? b : (b + 180) % 360 };
-    const ways = map.near(lat, lon, 1100), walk = map._walk(match, 700, ways, 60);
+    const walk = map._walk(match, 700, 60);
     const js = walk.nodes.filter((n) => n.along > 250 && n.outs.length >= 2 && !n.inRound && !n.outs.some((x) => x.way.flags & roads.ROUND));
     if (!js.length) return null;
     const j = js[Math.floor(rnd() * js.length)], JF = roads.frame(j.lat, j.lon);
-    const bs = map._branches(j.lat, j.lon, ways, JF).map((x) => { const p = roads.pointAt(x.xy, 20); return { angle: roads.wrap(Math.atan2(p[0], p[1]) * 180 / Math.PI - j.inBearing), name: x.way.name }; })
+    const bs = map._branches(j.lat, j.lon, JF).map((x) => { const p = roads.pointAt(x.xy, 20); return { angle: roads.wrap(Math.atan2(p[0], p[1]) * 180 / Math.PI - j.inBearing), name: x.way.name }; })
         .filter((x) => Math.abs(x.angle) > 25 && Math.abs(x.angle) < 160);
     if (!bs.length) return null;
     const b2 = bs[Math.floor(rnd() * bs.length)];

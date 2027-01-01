@@ -59,7 +59,7 @@ const PAGE = `<html><body style="margin:0;background:#000"><canvas id="g" width=
 
 /* In the page: cluster-render's mesh pass, as far as gpu.js uses it (parts in order, no depth, alpha blending). */
 function pageMain(args) {
-    const g = document.getElementById('g').getContext('webgl', { premultipliedAlpha: false, preserveDrawingBuffer: true, alpha: true });
+    const g = document.getElementById('g').getContext('webgl', { premultipliedAlpha: false, preserveDrawingBuffer: true, alpha: true, antialias: false });
     const errs = [];
     const compile = (vs, fs) => {
         const mk = (type, src) => {

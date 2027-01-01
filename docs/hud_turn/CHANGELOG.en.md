@@ -1,5 +1,15 @@
 # HUD Turn — changes
 
+## 0.14.1 (2027-01-01)
+
+Smooth motion. The service is the same (0.8.0).
+
+- **The chevrons run evenly.** The app sent their place 20 times a second while the drawing service works 30 times, so about every third frame stood still. Their place now goes more often than frames are drawn, and the arrow itself is renewed 30 times a second.
+- **Less data.** The picture under the arrow (distance, street) went whole every time, 700 KB. Now only what changed: about 50 KB/s instead of 1.2 MB/s, over a link shared with the instruments and other apps.
+- **No pause every second.** The search for the junction on the map held the app up: 13 ms on a PC, longer in the car. Now about 1 ms. The junctions are the same: one of 2,629 random places in four cities differed.
+- **Smooth edges** of the chevrons and arrows on the GPU: they were staircases.
+- Measured on a PC (`node tools/hud_turn/smooth_check.js`): frames with the chevrons standing still went from 36 % to 0 %. Not checked in the car.
+
 ## 0.14.0 (2026-12-31)
 
 From feedback on the road. The service is the same (0.8.0).
