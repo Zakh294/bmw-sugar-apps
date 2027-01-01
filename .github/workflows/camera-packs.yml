@@ -31,6 +31,10 @@ jobs:
       - name: Ukraine (the police list; kept as it is when the site does not answer)
         continue-on-error: true
         run: python3 -u tools/speedcam_ua/import_cameras.py --fetch && python3 tools/speedcam_ua/gen_app_data.py
+      # the roads to each camera (the app warns only on them), from the release "roads"; kept as they are when that fails
+      - name: Ukraine, the roads to the cameras
+        continue-on-error: true
+        run: node tools/speedcam_ua/build_approaches.js "$RUNNER_TEMP/roads" --fetch
       - name: Packs
         run: python3 -u tools/speedcam_ua/build_packs.py --minutes 90 --fresh-days 20
       - name: Tests

@@ -3,6 +3,20 @@
 A short note on every version. The app's page in the MGU Store shows the same for the current version.
 [Українська](CHANGELOG.md)
 
+## 0.7.0 (2027-01-01)
+- Ukraine: warns only for a camera on the road you are driving, and keeps quiet about the next or a crossing street. It
+  warns round a bend too, and the distance is measured along the road. The roads to 476 of the 496 cameras come from
+  OpenStreetMap; 20 new cameras whose place in a town is known only roughly keep the earlier way. Setting: "Only cameras
+  on my road (Ukraine)".
+- In a model (18,500 km of road round every camera) missed cameras went from 5.0 % to 0.6 %, warnings for a camera on
+  another road from 21.8 % to 10.9 %. That is a calculation on a computer, not yet checked in the car.
+- The distance counts down smoothly between the GPS fixes, and goes on by the car's speed without GPS (a tunnel).
+- Sound: the alarm at once when you are already far over the limit, and again where braking has to begin. A second
+  camera right after the first makes no new sound. New setting "When to chime". The sound itself starts about 1.5 s
+  sooner (found by RomanZubriychuk/idrive7-speedcam).
+- The app asks the MGU Store for internet and looks names up through its uplink, so that the monthly database update
+  should work in the car itself.
+
 ## 0.6.3 (2026-12-31)
 - Ukraine: the 70 cameras that start on 31 December 2026 (496 in all). The police have not published coordinates yet, so
   the places are computed from the published addresses and kilometres on OpenStreetMap roads: 47 of 70 with an expected

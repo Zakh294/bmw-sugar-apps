@@ -25,6 +25,7 @@ const lang = require('./lang');
 const sun = require('./sun');
 const sound = require('./sound');
 const { Chime } = require('./chime');
+const { Cues } = require('./cues');
 const geo = require('./geo');
 
 let CANDS;
@@ -87,7 +88,8 @@ function background(bg) {
     const pos = new PositionSource(signals, log, CANDS.list).start();
     // the speed limit the car shows itself: our sign leaves the HUD while it says the same ("hudLimit")
     const carLimit = new CarLimit(signals, log, LIMITS.list).start();
-    const eng = new AlertEngine([], () => ({ lead: settings.get('lead'), minWarn: settings.get('minWarn'), maxWarn: 1200, tolerance: settings.get('tolerance') }));
+    const eng = new AlertEngine([], () => ({ lead: settings.get('lead'), minWarn: settings.get('minWarn'), maxWarn: 1200, tolerance: settings.get('tolerance'),
+        roadMatch: settings.get('roadMatch') !== false }));
 
     // the packs in use: the chosen ones + (automatic) the ones where the car is; looked at every 30 s and every 2 km
     const refreshPacks = (force) => {
@@ -143,10 +145,12 @@ function background(bg) {
     st.ding = (why) => {
         const route = settings.get('sound');
         if (route === 'off' && why !== 'button') return;
+        // the alarm while the chime still plays: right after it (tick)
+        if (chime.busy && why === 'over') { st.dingNext = why; return; }
         const style = why === 'over' && settings.get('soundOver') ? 'alarm' : settings.get('soundStyle') || 'ding';
         chime.play(route === 'off' ? 'overlay' : route, (settings.get('soundVol') || 70) / 100, style);
     };
-    st.chimed = { key: null, over: false };
+    const cues = new Cues(() => ({ when: settings.get('soundWhen') || 'always' }));
     // what the installer left out because this unit lacks it (kit/missing-interfaces.json)
     try {
         const miss = JSON.parse(fs.readFileSync(path.join(__dirname, 'kit', 'missing-interfaces.json'), 'utf8'));
@@ -155,8 +159,10 @@ function background(bg) {
 
     const tick = () => {
         try {
-            const speed = st.speed !== null && mono() - st.speedT < 5000 ? st.speed : 0;
+            const now = mono();
             const fix = pos.fix();
+            // the car's own speed; from the GPS when the car sends none
+            const speed = st.speed !== null && now - st.speedT < 5000 ? st.speed : fix ? eng.track.kmh(now) : 0;
             st.fix = fix;
             // moved 2 km since the packs were last looked at (or crossed into another country): look again
             if (fix && (!st.packFix || geo.distance(fix.lat, fix.lon, st.packFix.lat, st.packFix.lon) > 2000)) { st.packFix = fix; refreshPacks(false); }
@@ -164,13 +170,18 @@ function background(bg) {
             if (st.test && Date.now() - st.test.t0 < 14000) alert = testAlert(st.test, speed, tr());
             else {
                 st.test = null;
-                if (settings.get('enabled') && fix && fix.t !== st.lastFixT) {
+                if (!settings.get('enabled')) { st.alert = null; eng.active = null; }
+                else if (fix && fix.t !== st.lastFixT) {
                     st.lastFixT = fix.t;
                     st.alert = eng.update(fix, speed);
                     st.heading = eng.track.heading;
-                    if (st.alert && (!st.prev || st.prev.id !== st.alert.id)) { st.alerts++; log.info('camera ahead: ' + st.alert.id + ' ' + st.alert.label + ', ' + st.alert.dist + ' m'); }
+                    if (st.alert && (!st.prev || st.prev.id !== st.alert.id) && !(st.alert.again && st.alert.id === st.lastId)) {
+                        st.alerts++;
+                        st.lastId = st.alert.id;
+                        log.info('camera ahead: ' + st.alert.id + ' ' + st.alert.label + ', ' + st.alert.dist + ' m' + (eng.active.road ? ' of road' : ''));
+                    }
                     st.prev = st.alert;
-                } else if (!settings.get('enabled') || !fix) st.alert = null;
+                } else if (st.alert) st.alert = eng.coast(now, speed);      // between the fixes, or no GPS for a while
                 alert = st.alert;
                 // a country that does not allow the warnings while driving: nothing shown, unless the owner chose so
                 if (alert && alert.cam && alert.cam.legal === 'banned' && settings.get('banned') !== 'on') {
@@ -189,10 +200,12 @@ function background(bg) {
             const warn = alert && alert.id === -1 ? 800 : alert && alert.cam ? eng.warnFor(alert.cam, speed) : eng.warnDistance(speed);
             ov.show(alert, warn);
             st.shown = alert;
-            // the chime: when a warning appears, and again when the speed goes over its limit
+            // the chime: when a warning appears, over the limit, and where braking has to begin (cues.js)
             const key = alert ? (alert.id === -1 ? 'test' + st.test.t0 : alert.id) : null;
-            if (key !== st.chimed.key) { if (key !== null) st.ding('alert'); st.chimed = { key, over: !!(alert && alert.over) }; }
-            else if (alert && alert.over && !st.chimed.over) { st.chimed.over = true; st.ding('over'); }
+            if (key === null) st.dingNext = null;
+            const cue = cues.next(key, alert, now);
+            if (cue) st.ding(cue);
+            else if (st.dingNext && !chime.busy) { const d = st.dingNext; st.dingNext = null; st.ding(d); }
         } catch (e) { log.warn('tick: ' + (e && e.stack || e)); }
     };
     setInterval(tick, 250);
@@ -367,7 +380,9 @@ mgu.run({
             L(tr('nearest'), 560, y, 22, dim);
             if (n) {
                 const u = unitsFor(n.cam);
-                L(dist(n.d, u) + ' · ' + (n.cam.limit ? badge.inUnits(n.cam.limit, u) : '?') + ' · ' + (n.cam.legal === 'zones' ? tr('zone_hint') : n.cam.label), 760, y, 26);
+                // on the camera's road: how far along it (only such a camera warns)
+                const road = core.eng.roadTo(n.cam, fix);
+                L(dist(n.d, u) + (road !== null ? ' (' + tr('by_road', { d: dist(road, u) }) + ')' : '') + ' · ' + (n.cam.limit ? badge.inUnits(n.cam.limit, u) : '?') + ' · ' + (n.cam.legal === 'zones' ? tr('zone_hint') : n.cam.label), 760, y, 26);
             } else L('–', 760, y, 26);
             y += 46;
             const a = st.test ? null : st.shown;

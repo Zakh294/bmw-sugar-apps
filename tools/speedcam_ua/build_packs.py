@@ -13,7 +13,9 @@ Overpass is often busy: a run reads the packs read longest ago first and stops s
 --fresh-days skips the ones read recently, so the workflow's runs on the first days of a month finish the set.
 OpenStreetMap data (c) OpenStreetMap contributors, ODbL 1.0: the packs built from it are under the ODbL too.
 
-A pack is a JSON array: [meta, row, row, ...], row = [id, lat, lon, limit km/h or null, label, direction deg or null].
+A pack is a JSON array: [meta, row, row, ...], row = [id, lat, lon, limit km/h or null, label, direction deg or null],
+in Ukraine's also the roads that lead to the camera (data/speedcam_ua/approaches.json, build_approaches.js), when they
+were worked out for these coordinates. Older versions of the app read the first six.
 index.json lists every pack with its count, bounding box, date and sha256, for the app's monthly update. A pack whose
 rows did not change keeps its date (no churn in git); "checked" is always today's. A failed query leaves the pack
 as it was; a query that suddenly finds nothing where there were more than 20 cameras is not trusted either.
@@ -29,6 +31,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 OUT = os.path.join(ROOT, 'apps', 'speedcam_ua', 'packs')
 UA_JSON = os.path.join(ROOT, 'data', 'speedcam_ua', 'cameras.json')
 UA_NEW = os.path.join(ROOT, 'data', 'speedcam_ua', 'announced.json')   # announced, not in the police table yet
+UA_ROADS = os.path.join(ROOT, 'data', 'speedcam_ua', 'approaches.json')  # the roads to each camera (OpenStreetMap)
 OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter',
             'https://overpass.kumi.systems/api/interpreter']
 UA_AGENT = 'speedcam-packs/1.0 (+https://github.com/Zakh294/bmw-sugar-apps)'
@@ -168,6 +171,15 @@ def ua_rows():
     return rows, meta
 
 
+def with_roads(rows):
+    """The roads to each camera added to its row (a camera that moved since they were worked out: none)."""
+    try:
+        known = json.load(open(UA_ROADS, encoding='utf-8'))['cameras']
+    except (OSError, ValueError, KeyError):
+        return rows
+    return [r + [known[r[0]]['ways']] if r[0] in known and known[r[0]]['at'] == [r[1], r[2]] else r for r in rows]
+
+
 def bbox(rows):
     if not rows:
         return None
@@ -198,7 +210,7 @@ def write_pack(p, rows, source, license_, today, log, fetched=None):
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         f.write('[' + json.dumps(meta, ensure_ascii=False, sort_keys=True))
         for r in rows:
-            f.write(',\n' + json.dumps(r, ensure_ascii=False))
+            f.write(',\n' + json.dumps(r[:6], ensure_ascii=False)[:-1] + (', ' + json.dumps(r[6], separators=(',', ':')) if len(r) > 6 else '') + ']')
         f.write(']\n')
     return meta
 
@@ -237,7 +249,9 @@ def build(only=None, offline=False, fixture=None, log=print, today=None, pause=5
     failed = []
     if any(p['code'] == 'ua' for p in packs):
         rows, meta = ua_rows()
-        write_pack(next(p for p in packs if p['code'] == 'ua'), rows, meta['source'], 'official list of the National Police of Ukraine', meta['fetched'], log)
+        rows = with_roads(rows)
+        roads = ' (roads to the cameras: ' + OSM_NOTE + ')' if any(len(r) > 6 for r in rows) else ''
+        write_pack(next(p for p in packs if p['code'] == 'ua'), rows, meta['source'], 'official list of the National Police of Ukraine' + roads, max(today, meta['fetched']), log)
         log('ua: %d cameras (patrolpolice.gov.ua, %s)' % (len(rows), meta['fetched']))
     if offline:
         return write_index(today), failed
