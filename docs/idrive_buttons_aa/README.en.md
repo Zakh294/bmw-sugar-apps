@@ -2,7 +2,7 @@
 
 *Українською: [README.md](README.md)*
 
-> **Test version 0.2.0.** 0.1.0 was tried in the car, what is new in 0.2.0 only on a PC so far: see [What is checked and what is not](#what-is-checked-and-what-is-not).
+> **Test version 0.2.1.** 0.2.0 works in the car (tracks, gestures, OPTION), what is new in 0.2.1 was tried only on a PC so far: see [What is checked and what is not](#what-is-checked-and-what-is-not).
 > Unofficial, not from BMW, at your own risk ([LEGAL.md](../../LEGAL.md)).
 
 A fork of [iDrive Buttons](https://github.com/shakhid/idrive7-apps) (by shakhid, MIT) for Android Auto. You choose what the
@@ -77,13 +77,15 @@ The drawn pages need the renderer the other apps use (GPU renderer or mgu-render
 
 | Checked on a PC | Only the car will tell |
 |---|---|
-| Buttons, holds, joystick, gestures, volume, tracks on a made-up car (`test/idrive_buttons_aa/unit.js`), on Node 8 too | Whether the car opens Android Auto for the app: it takes the screens' names from the car's own description |
-| A track by the steering wheel's key, then by a command to the player, then by the phone over Bluetooth: until the song changes | Whether the wheel's key pressed by the service changes the track. Android Auto takes the player's command and does not act on it (log of 2 Jan 2027) |
-| The radio: choosing the source and its screen, on a made-up car | Whether the car lists its sources. If not, only BMW's media screen opens |
+| Buttons, holds, joystick, gestures, volume, tracks on a made-up car (`test/idrive_buttons_aa/unit.js`), on Node 8 too |   |
+| A track by the steering wheel's key, then by a command to the player, then by the phone over Bluetooth: until the song changes | |
+| The radio: choosing the source and its screen, on a made-up car | The X3 G01 lists no sources, so BMW's media screen opens |
 | The service: hides a press, OPTION's too, passes the rest; works beside the original's (`buttongate_test.js`) | |
 | The pages in Ukrainian and English (`pages.js`) | |
+| Touch mode asked for again when the car wakes, on a made-up car | Whether the gestures always come back after the car has slept |
 
-Working in the car already (X3 G01, 2 Jan 2027): opening Android Auto, the volume, the gestures, the OPTION button.
+Working in the car already (X3 G01, 2 Jan 2027): opening Android Auto, the volume, the gestures, the OPTION button, and the tracks
+in Android Auto by the wheel's key (service 1.1.0).
 
 ## How it works
 
