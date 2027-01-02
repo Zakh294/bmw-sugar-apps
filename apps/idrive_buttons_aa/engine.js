@@ -10,6 +10,8 @@ const { createAa, describe } = require('./aa');
 const { createKeys } = require('./keys');
 const { createScreens } = require('./screens');
 const { createTracks } = require('./tracks');
+const { createRadio } = require('./radio');
+const svclog = require('./svclog');
 const { createVolume } = require('./volume');
 const { createGate } = require('./gate');
 const { createGestures, createMode } = require('./touchpad');
@@ -28,7 +30,7 @@ const HOLD = { nav: 'navHold', map: 'mapHold', com: 'comHold', media: 'mediaHold
 const PAD = { up: 'padUp', down: 'padDown', left: 'padLeft', right: 'padRight', double: 'padDouble' };
 const ROWS = Object.keys(PRESS).map((k) => PRESS[k]).concat(Object.keys(HOLD).map((k) => HOLD[k]), ['second']);
 const GATE = { nav: 'nav', map: 'map', com: 'com', media: 'media', option: 'opt' }, TILT = { up: 'tn', right: 'te', down: 'ts', left: 'tw' };
-const PRESS_MS = 700, HIDDEN_MS = 2000, CHECK_MS = 600, TILT_CHECK_MS = 500, LOG_KEYS = 40;
+const PRESS_MS = 700, SKIP_WAIT_MS = 900, SKIP_LOOK_MS = 100, SKIP_OFF_MS = 600000, HIDDEN_MS = 2000, CHECK_MS = 600, MEDIA_CHECK_MS = 900, TILT_CHECK_MS = 500, LOG_KEYS = 40;
 
 /** o: { settings, signals, log: { info, warn }, dataDir, spec, gateDirs (the tests' own) } */
 function createEngine(o) {
@@ -66,7 +68,31 @@ function createEngine(o) {
         }
         return players[inst];
     };
-    const tracks = createTracks({ watch: (h) => signals.watch(IF.sources, '1', h, log), player, setTimeout, clearTimeout, log: (l) => say('track: ' + l) });
+    /* the wheel's track key pressed in the HMI by our service, which says in its log whether it did. Silent (1.0.0): not tried again for a while */
+    let silent = 0;
+    async function wheel(dir) {
+        if (gate.service() !== 'own') return 'no iDrive Buttons AA service';
+        if (silent && clock() < silent) return 'the service does not know it';
+        const t0 = Date.now() - 20;
+        if (!gate.ask('skip', dir)) return 'not written';
+        for (let ms = 0; ms < SKIP_WAIT_MS; ms += SKIP_LOOK_MS) {
+            await new Promise((r) => setTimeout(r, SKIP_LOOK_MS));
+            const a = svclog.answer(t0, 'skip: ', o.serviceLog);
+            if (a) return / pressed for the app/.test(a) ? null : a;
+        }
+        silent = clock() + SKIP_OFF_MS;
+        return 'no answer from the service';
+    }
+    const radio = createRadio({
+        schema: () => { try { return signals.loadConfig(IF.sources).methods.selectSource.schema || null; } catch (e) { return null; } },
+        select: (args) => call('sources', 'selectSource', args, 4000), read: (f) => (links.sources && links.sources.proxy ? links.sources.proxy.getValue(f, 1500) : Promise.reject(new Error('no connection'))),
+        show: () => mediaScreen(), saved: load('radio.json'), save: (v) => save('radio.json', v), setTimeout, log: say,
+    });
+    const tracks = createTracks({
+        watch: (h) => link('sources', '1', { sources: (v) => { h.sources(v); radio.onSources(v); }, activeSourceId: (v) => { h.activeSourceId(v); radio.onActive(v); } })
+            .then(() => { say('selectSource takes: ' + radio.takes()); setTimeout(() => { if (links.sources && !links.sources.available) say('sources: the car offers none yet'); }, 10000); }),
+        player, setTimeout, clearTimeout, log: (l) => say('track: ' + l), wheel, saved: load('tracks.json'), save: (v) => save('tracks.json', v),
+    });
     let am = null;                                       // connected when the first step is asked for, or a gesture is set to it
     const audio = () => {
         if (!am) { am = Promise.resolve().then(() => signals.proxy(IF.am, '1')); am.catch((e) => { am = null; log.warn('audio manager: ' + (e && e.message || e)); }); }
@@ -82,12 +108,19 @@ function createEngine(o) {
         const mine = turn;
         setTimeout(() => { if (mine === turn && frontId() !== null && frontId() !== A.SCREENS[name].visibleContext) { say('screen ' + name + ' asked again'); showScreen(name); } }, ms);
     }
+    /* BMW's media screen: by its number; still not there, or refused: the button MEDIA, pressed by the service */
+    function mediaScreen() {
+        const mine = turn, there = () => frontId() === A.SCREENS.media.visibleContext || aa.shown() === false && frontId() !== was, was = frontId();
+        const key = () => { if (mine === turn && !there() && gate.ask('key', 'media')) say('media screen: the button MEDIA pressed'); };
+        return screens.show('media').then((r) => { const c = refusedBy(r); if (c) throw new Error(c); setTimeout(key, MEDIA_CHECK_MS); }, (e) => { throw e; }).catch((e) => { log.warn('media screen: ' + (e && e.message || e)); key(); });
+    }
     function act(a, how) {
         if (!on() || !A.isOurs(a)) return Promise.resolve();
         if (!A.isVolume(a) || how.n === 1) say((how.gesture ? 'gesture ' + how.gesture : (how.held ? 'hold ' : 'press ') + how.key) + ': ' + a);
         if (A.isVolume(a)) return volume.step(A.VOLUME[a] * (how.n || 1));
         if (A.isTrack(a)) { tracks.start(); return tracks.play(A.TRACKS[a], how.held && settings.get('windHold') === true ? how.released : undefined); }
-        if (A.isAa(a)) return aa.open(A.AA[a]);
+        if (a === 'radio') { tracks.start(); return radio.open(); }
+        if (A.isAa(a)) { if (how.gesture) radio.back(); return aa.open(A.AA[a]); }
         check(a, CHECK_MS);
         return showScreen(a);
     }
@@ -129,8 +162,10 @@ function createEngine(o) {
         now: clock, sens: () => settings.get('padSens'), goesOn: (g) => A.isVolume(settings.get(PAD[g])),
         did(g, n) {
             if (n === 1) { lastGesture = { g, at: Date.now() }; listeners.forEach((fn) => fn(lastGesture)); }
-            const a = ours(settings.get(PAD[g]));
+            let a = ours(settings.get(PAD[g]));
             if (!a) return;
+            // the same gesture again, with Android Auto in front
+            if (A.isAa(a) && aa.shown() === true) a = ours(settings.get('aaAgain')) || a;
             if (!A.isVolume(a)) any();
             act(a, { gesture: g, n });
         },
@@ -148,13 +183,13 @@ function createEngine(o) {
         if (!padOn()) gestures.stop(); else if (Object.keys(PAD).some((g) => A.isVolume(settings.get(PAD[g])))) audio().catch(() => {});
     };
 
-    const wanted = () => ROWS.concat(Object.keys(PAD).map((k) => PAD[k]), ['aaNone']).map((k) => settings.get(k)).filter(A.isScreen);
+    const wanted = () => ROWS.concat(Object.keys(PAD).map((k) => PAD[k]), ['aaNone', 'aaAgain']).map((k) => settings.get(k)).map((v) => (v === 'radio' ? 'media' : v)).filter((v) => v === 'media' || A.isScreen(v));
     function changed() {
         if (!on()) keys.stop();
         screens.watch();
         if (!started) return;
         gate.start(); padUpdate();
-        if (on() && ROWS.concat(Object.keys(PAD).map((k) => PAD[k])).some((k) => A.isTrack(settings.get(k)))) tracks.start();
+        if (on() && ROWS.concat(Object.keys(PAD).map((k) => PAD[k]), ['aaAgain']).some((k) => A.isTrack(settings.get(k)) || settings.get(k) === 'radio')) tracks.start();
     }
     /* every button and the joystick back to BMW's own; the touchpad and the rest stay */
     function reset() {

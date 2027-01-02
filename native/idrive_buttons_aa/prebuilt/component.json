@@ -1,10 +1,10 @@
 {
   "id": "sugar-buttongate",
   "kind": "tool",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "MIT",
   "title": "iDrive Buttons AA service",
-  "description": "Needed for iDrive Buttons AA. Keeps the BMW screen from flashing when you press a reassigned iDrive button (NAV, MAP, COM, MEDIA, OPTION). Works after the next start of the car. Based on nav-buttongate by shakhid (MIT).",
+  "description": "Needed for iDrive Buttons AA. Keeps the BMW screen from flashing when you press a reassigned iDrive button (NAV, MAP, COM, MEDIA, OPTION), and changes the track the way the steering wheel does. Works after the next start of the car. Based on nav-buttongate by shakhid (MIT).",
   "mguHmi": [
     "ID7"
   ],

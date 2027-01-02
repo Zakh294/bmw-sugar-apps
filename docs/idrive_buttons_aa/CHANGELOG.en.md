@@ -2,6 +2,15 @@
 
 [Українська](CHANGELOG.md)
 
+## 0.2.0 (2 Jan 2027)
+- Tracks in Android Auto: the service changes them, as the steering wheel's ▷ ◁ keys do. Android Auto takes the command 0.1.0
+  sent but does not act on it. If the song has not changed, the app tries other ways and remembers the one that worked.
+- A double tap with Android Auto in front turns the radio on, one more brings Android Auto and its sound back. What the second one
+  opens is set on the page "Touchpad".
+- A new action, "Radio", for buttons, the joystick and gestures.
+- The sensitivity of the swipes: a slider from 0 to 100 % in place of three positions. The old choice is carried over.
+- iDrive Buttons AA service 1.1.0: update it with the app and restart the car.
+
 ## 0.1.0 (2 Jan 2027)
 - The first version, a fork of shakhid's iDrive Buttons 0.3.0. Not tried in a car yet.
 - Android Auto on any button, the joystick or a gesture.

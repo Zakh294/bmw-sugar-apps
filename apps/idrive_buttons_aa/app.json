@@ -1,13 +1,13 @@
 {
   "id": "idrive_buttons_aa",
   "title": "iDrive Buttons AA",
-  "description": "Your own actions for the iDrive controller: the buttons NAV, MAP, COM, MEDIA and OPTION (press or hold), MENU held, the joystick held, and the touchpad on the knob: swipe up, down, left, right and a double tap. Actions: Android Auto and its maps, music and phone, next / previous track, BMW's own screens; on the touchpad also the volume. Based on iDrive Buttons by shakhid (MIT), made for Android Auto. Remove the original iDrive Buttons and Auto Drive Mode X first: two apps would answer one button. Needs \"iDrive Buttons AA service\" (works after the next start of the car).\n\nWhat's new in 0.1.0: the first version. Not tried in a car yet.",
+  "description": "Your own actions for the iDrive controller: the buttons NAV, MAP, COM, MEDIA and OPTION (press or hold), MENU held, the joystick held, and the touchpad on the knob: swipe up, down, left, right and a double tap. Actions: Android Auto and its maps, music and phone, next / previous track, the radio, BMW's own screens; on the touchpad also the volume. Based on iDrive Buttons by shakhid (MIT), made for Android Auto. Remove the original iDrive Buttons and Auto Drive Mode X first: two apps would answer one button. Needs \"iDrive Buttons AA service\" (works after the next start of the car).\n\nWhat's new in 0.2.0: tracks in Android Auto change through the service, as from the steering wheel (update it too and restart the car). A double tap opens Android Auto, a second one the radio. A slider for the sensitivity of the swipes.",
   "texts": {
     "uk": {
-      "description": "Власні дії для контролера iDrive: кнопки NAV, MAP, COM, MEDIA та OPTION (натискання й утримання), утримання MENU і джойстика, а ще сенсор на шайбі: свайп вгору, вниз, вліво, вправо і подвійний тап. Дії: Android Auto та його мапа, музика й телефон, наступний і попередній трек, екрани BMW; на сенсорі ще й гучність. Зроблено на основі iDrive Buttons від shakhid (MIT), для Android Auto. Спершу видали оригінальні iDrive Buttons і Auto Drive Mode X: дві програми відповідатимуть на одну кнопку. Потрібна «iDrive Buttons AA service» (запрацює після наступного запуску машини).\n\nНове у 0.1.0: перша версія. У машині ще не перевірена."
+      "description": "Власні дії для контролера iDrive: кнопки NAV, MAP, COM, MEDIA та OPTION (натискання й утримання), утримання MENU і джойстика, а ще сенсор на шайбі: свайп вгору, вниз, вліво, вправо і подвійний тап. Дії: Android Auto та його мапа, музика й телефон, наступний і попередній трек, радіо, екрани BMW; на сенсорі ще й гучність. Зроблено на основі iDrive Buttons від shakhid (MIT), для Android Auto. Спершу видали оригінальні iDrive Buttons і Auto Drive Mode X: дві програми відповідатимуть на одну кнопку. Потрібна «iDrive Buttons AA service» (запрацює після наступного запуску машини).\n\nНове у 0.2.0: треки в Android Auto перемикає служба, як кнопки на кермі (онови і її та перезапусти машину). Подвійний тап відкриває Android Auto, ще один радіо. Повзунок чутливості свайпів."
     }
   },
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "vendor": "custom",
   "loggingId": "IBAA",
@@ -17,7 +17,7 @@
     "ID7"
   ],
   "requires": {
-    "sugar-buttongate": "1.0.0"
+    "sugar-buttongate": "1.1.0"
   },
   "signals": {
     "de.bmw.infotainment.controlelements.FrontCCU": {
@@ -62,18 +62,23 @@
       ]
     },
     "de.bmw.infotainment.entertainment.mediasource.MediaSource": {
-      "_optional": "which player is on (read only)",
+      "_optional": "which source is on, and the radio on a button or a gesture",
       "_instances": "1",
+      "_methods": [
+        "selectSource"
+      ],
       "activeSourceId": "rs",
       "sources": "rs"
     },
     "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer": {
-      "_optional": "the next or the previous track, and whether a player plays",
+      "_optional": "the next or the previous track, whether a player plays, and whether the song changed (names are not kept)",
       "_instances": "*",
       "_methods": [
         "sendButtonEvent"
       ],
-      "playerState": "rs"
+      "playerState": "rs",
+      "currentItemMetadata": "rs",
+      "currentItemTime": "rs"
     }
   },
   "screens": [
@@ -130,6 +135,7 @@
         ["aaphone", "Android Auto: телефон"],
         ["next", "Наступний трек"],
         ["prev", "Попередній трек"],
+        ["radio", "Радіо"],
         ["bmwmap", "Мапа BMW"],
         ["apps", "Програми"],
         ["com", "Меню COM"],
@@ -153,6 +159,7 @@
         ["aaphone", "Android Auto: телефон"],
         ["next", "Наступний трек"],
         ["prev", "Попередній трек"],
+        ["radio", "Радіо"],
         ["bmwmap", "Мапа BMW"],
         ["apps", "Програми"],
         ["com", "Меню COM"],
@@ -176,6 +183,7 @@
         ["aaphone", "Android Auto: телефон"],
         ["next", "Наступний трек"],
         ["prev", "Попередній трек"],
+        ["radio", "Радіо"],
         ["bmwmap", "Мапа BMW"],
         ["apps", "Програми"],
         ["com", "Меню COM"],
@@ -199,6 +207,7 @@
         ["aaphone", "Android Auto: телефон"],
         ["next", "Наступний трек"],
         ["prev", "Попередній трек"],
+        ["radio", "Радіо"],
         ["bmwmap", "Мапа BMW"],
         ["apps", "Програми"],
         ["com", "Меню COM"],
@@ -222,6 +231,7 @@
         ["aaphone", "Android Auto: телефон"],
         ["next", "Наступний трек"],
         ["prev", "Попередній трек"],
+        ["radio", "Радіо"],
         ["bmwmap", "Мапа BMW"],
         ["apps", "Програми"],
         ["com", "Меню COM"],
@@ -251,6 +261,7 @@
         ["aaphone", "Android Auto: телефон"],
         ["next", "Наступний трек"],
         ["prev", "Попередній трек"],
+        ["radio", "Радіо"],
         ["bmwmap", "Мапа BMW"],
         ["apps", "Програми"],
         ["com", "Меню COM"],
@@ -274,6 +285,7 @@
         ["aaphone", "Android Auto: телефон"],
         ["next", "Наступний трек"],
         ["prev", "Попередній трек"],
+        ["radio", "Радіо"],
         ["bmwmap", "Мапа BMW"],
         ["apps", "Програми"],
         ["com", "Меню COM"],
@@ -297,6 +309,7 @@
         ["aaphone", "Android Auto: телефон"],
         ["next", "Наступний трек"],
         ["prev", "Попередній трек"],
+        ["radio", "Радіо"],
         ["bmwmap", "Мапа BMW"],
         ["apps", "Програми"],
         ["com", "Меню COM"],
@@ -320,6 +333,7 @@
         ["aaphone", "Android Auto: телефон"],
         ["next", "Наступний трек"],
         ["prev", "Попередній трек"],
+        ["radio", "Радіо"],
         ["bmwmap", "Мапа BMW"],
         ["apps", "Програми"],
         ["com", "Меню COM"],
@@ -343,6 +357,7 @@
         ["aaphone", "Android Auto: телефон"],
         ["next", "Наступний трек"],
         ["prev", "Попередній трек"],
+        ["radio", "Радіо"],
         ["bmwmap", "Мапа BMW"],
         ["apps", "Програми"],
         ["com", "Меню COM"],
@@ -366,6 +381,7 @@
         ["aaphone", "Android Auto: телефон"],
         ["next", "Наступний трек"],
         ["prev", "Попередній трек"],
+        ["radio", "Радіо"],
         ["bmwmap", "Мапа BMW"],
         ["apps", "Програми"],
         ["com", "Меню COM"],
@@ -404,6 +420,7 @@
         ["aaphone", "Android Auto: телефон"],
         ["next", "Наступний трек"],
         ["prev", "Попередній трек"],
+        ["radio", "Радіо"],
         ["bmwmap", "Мапа BMW"],
         ["apps", "Програми"],
         ["com", "Меню COM"],
@@ -427,6 +444,7 @@
         ["aaphone", "Android Auto: телефон"],
         ["next", "Наступний трек"],
         ["prev", "Попередній трек"],
+        ["radio", "Радіо"],
         ["bmwmap", "Мапа BMW"],
         ["apps", "Програми"],
         ["com", "Меню COM"],
@@ -450,6 +468,7 @@
         ["aaphone", "Android Auto: телефон"],
         ["next", "Наступний трек"],
         ["prev", "Попередній трек"],
+        ["radio", "Радіо"],
         ["bmwmap", "Мапа BMW"],
         ["apps", "Програми"],
         ["com", "Меню COM"],
@@ -473,6 +492,7 @@
         ["aaphone", "Android Auto: телефон"],
         ["next", "Наступний трек"],
         ["prev", "Попередній трек"],
+        ["radio", "Радіо"],
         ["bmwmap", "Мапа BMW"],
         ["apps", "Програми"],
         ["com", "Меню COM"],
@@ -526,6 +546,7 @@
         ["aaphone", "Android Auto: телефон"],
         ["next", "Наступний трек"],
         ["prev", "Попередній трек"],
+        ["radio", "Радіо"],
         ["bmwmap", "Мапа BMW"],
         ["apps", "Програми"],
         ["com", "Меню COM"],
@@ -551,6 +572,7 @@
         ["aaphone", "Android Auto: телефон"],
         ["next", "Наступний трек"],
         ["prev", "Попередній трек"],
+        ["radio", "Радіо"],
         ["bmwmap", "Мапа BMW"],
         ["apps", "Програми"],
         ["com", "Меню COM"],
@@ -576,6 +598,7 @@
         ["aaphone", "Android Auto: телефон"],
         ["next", "Наступний трек"],
         ["prev", "Попередній трек"],
+        ["radio", "Радіо"],
         ["bmwmap", "Мапа BMW"],
         ["apps", "Програми"],
         ["com", "Меню COM"],
@@ -601,6 +624,7 @@
         ["aaphone", "Android Auto: телефон"],
         ["next", "Наступний трек"],
         ["prev", "Попередній трек"],
+        ["radio", "Радіо"],
         ["bmwmap", "Мапа BMW"],
         ["apps", "Програми"],
         ["com", "Меню COM"],
@@ -626,6 +650,7 @@
         ["aaphone", "Android Auto: телефон"],
         ["next", "Наступний трек"],
         ["prev", "Попередній трек"],
+        ["radio", "Радіо"],
         ["bmwmap", "Мапа BMW"],
         ["apps", "Програми"],
         ["com", "Меню COM"],
@@ -638,13 +663,30 @@
     },
     {
       "key": "padSens",
-      "label": "Чутливість свайпів",
+      "label": "Чутливість свайпів, %",
+      "type": "number",
+      "default": 50,
+      "steps": [ 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100 ],
+      "aliases": {
+        "low": 10,
+        "mid": 50,
+        "high": 80
+      }
+    },
+    {
+      "key": "aaAgain",
+      "label": "Той самий жест ще раз, коли Android Auto на екрані",
       "type": "choice",
-      "default": "mid",
+      "default": "radio",
       "options": [
-        ["low", "Низька: довгий свайп"],
-        ["mid", "Середня"],
-        ["high", "Висока: короткий свайп"]
+        ["none", "Нічого нового"],
+        ["radio", "Радіо"],
+        ["bmwmap", "Мапа BMW"],
+        ["apps", "Програми"],
+        ["com", "Меню COM"],
+        ["mobile", "Мобільні пристрої"],
+        ["trip", "Дані поїздки"],
+        ["home", "Головне меню"]
       ]
     },
     {

@@ -145,7 +145,7 @@ function draw(cv, p) {
     const line = (i, ok, s) => { cv.circle(x + 26, 408 + i * 32, 6, ok === true ? C.ok : ok === false ? C.red : C.warn); D.text(cv, s, x + 44, 415 + i * 32, 20, C.text, { max: w - 62 }); };
     line(0, st.phone, st.phone === true ? tr('Android Auto: телефон під\'єднано', 'Android Auto: phone connected') : st.phone === false ? tr('Android Auto: телефона немає', 'Android Auto: no phone') : tr('Android Auto: машина ще не відповіла', 'Android Auto: no answer from the car yet'));
     line(1, st.service === 'own' ? true : st.service ? null : false, st.service === 'own' ? tr('Служба кнопок працює', 'The button service works')
-        : st.service ? tr('Служба від старої програми: без OPTION', 'The original\'s service: not for OPTION') : tr('Служби немає: меню BMW блимне', 'No service: BMW\'s menu flashes first'));
+        : st.service ? tr('Постав iDrive Buttons AA service', 'Install iDrive Buttons AA service') : tr('Служби немає: меню BMW блимне', 'No service: BMW\'s menu flashes first'));
     if (st.rival) line(2, false, tr('Працює і стара iDrive Buttons: видали її', 'The original iDrive Buttons runs too: remove it'));
 }
 

@@ -27,12 +27,19 @@ hu.ui.onClick = (n, fn) => { clicks[n] = fn; };
 hu.ctx.background = { engine };
 const canvas = hu.ctx.canvas;
 const { Canvas } = require(path.join(STAGE, 'source', 'javascript', 'kit', 'canvas'));
-let sheets = 0;
+let sheets = 0, sliders = 0;
 hu.display.openSheet = (s) => {
     sheets++;
     const cv = new Canvas(1600, 520);
     cv.clip = cv.noclip = () => cv;                                          // (the renderer's own)
     const t = s.draw(cv, hu.ctx.theme());
+    if (s.touch) {                                                           // the slider: a tap, a finger drawn along it, the knob
+        sheets--; sliders++; const v = () => hu.ctx.settings.get('padSens');
+        if (keep) fs.writeFileSync(path.join(keep, 'slider_' + hu.ctx.settings.get('language') + '.png'), cv.png());
+        assert(!s.touch(1, 800, 480) && !s.touch(2, 900, 255), 'beside it'); assert(s.touch(1, 800, 255)); assert.strictEqual(v(), 50); s.touch(2, 1123, 300); assert.strictEqual(v(), 75); s.touch(3, 1600, 255); assert.strictEqual(v(), 100);
+        s.move(1); assert.strictEqual(v(), 100); s.move(-1); assert.strictEqual(v(), 95); s.draw(cv, hu.ctx.theme()); assert.strictEqual(s.press(), 'close'); s.onClose(); hu.ctx.settings.set('padSens', 50);
+        return true;
+    }
     assert(t.length > 2 && t[0].act() === 'close', 'the list has its rows and the way back');
     if (keep && sheets === 1) fs.writeFileSync(path.join(keep, 'list.png'), cv.png());
     s.move(1); assert.strictEqual(s.press(), 'close'); s.onClose();
@@ -62,6 +69,7 @@ const pages = () => view;
                 await shot(lang + '-' + tab + (sec && '-' + sec));
                 // no two fields share a point
                 fields.forEach((a, i) => fields.slice(i + 1).forEach((b) => assert(a.x + a.W <= b.x || b.x + b.W <= a.x || a.y + a.H <= b.y || b.y + b.H <= a.y, tab + ': ' + a.key + ' over ' + b.key)));
+                if (lang === 'uk' && tab === 'pad') fields.find((f) => f.key === 'padSens').fn();
                 if (lang === 'en') for (const f of fields.slice()) if (!/^sec:/.test(f.key)) { f.fn(); if (sec === 'log') view.log.draw(hu.ctx.canvas(1600, 520), view.helpers); }
                 if (sec === 'log' && lang === 'en') { view.log.open(); await wait(5); }
             }
@@ -75,7 +83,7 @@ const pages = () => view;
         status = good;
         hu.ctx.spec.settings.forEach((s) => { if (s.key !== 'language') set.set(s.key, s.default); });
     }
-    assert(sheets === 24, 'lists opened: ' + sheets);
+    assert(sheets === 24 && sliders === 2, 'lists opened: ' + sheets + ', sliders ' + sliders);
     assert(called.reset === undefined, 'one press on the reset only asks');
     assert(called.teach === 1 && called.openAa === 1);
     // the QR codes of the log

@@ -44,7 +44,7 @@ function statusLine(st) {
     if (!st.on) return tr('Вимкнено', 'Off');
     if (st.rival) return tr('Працює і стара iDrive Buttons: видали її', 'The original iDrive Buttons runs too: remove it');
     return 'Android Auto: ' + (st.phone === true ? tr('телефон є', 'phone connected') : st.phone === false ? tr('телефона немає', 'no phone') : tr('машина не відповіла', 'no answer'))
-        + (st.service ? '' : tr('. Служби немає: меню BMW блимне', '. No service: BMW\'s menu flashes'));
+        + (st.service === 'own' ? '' : tr('. Постав iDrive Buttons AA service', '. Install iDrive Buttons AA service'));
 }
 
 mgu.run({
