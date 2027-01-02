@@ -14,9 +14,12 @@
  * turns it off: less and less often, every 10 s in the end. Somebody else asking for it (BMW's letters, DeX Drive) has the pad until the
  * mode ends: no gestures then, if the car tells us.
  */
-const MODE = 3, SWIPE = { low: 150, mid: 105, high: 70 }, AXIS = 1.7, SWIPE_MS = 900, STEP = 42, REPEAT_MAX = 8;
+const MODE = 3, AXIS = 1.7, SWIPE_MS = 900, STEP = 42, REPEAT_MAX = 8;
 const TAP_MS = 250, TAP_MOVE = 20, DOUBLE_MS = 380, DOUBLE_NEAR = 110, GAP_MS = 400, QUIET_MS = 500;
 const WAITS = [1500, 1500, 1500, 3000, 5000, 10000], HELD_MS = 10000;
+
+/** how long a swipe must be for a sensitivity of 0..100: 160 (about 15 mm) .. 50 (5 mm); 50 is 0.1.0's "medium" */
+const lengthFor = (sens) => { const n = Number(sens); return Math.round(160 - 1.1 * (sens !== null && n >= 0 && n <= 100 ? n : 50)); };
 
 /** the places of the fingers in one sample: [] = none, or no touch mode */
 function fingers(v) {
@@ -28,7 +31,7 @@ function fingers(v) {
     return out;
 }
 
-/** o: { now(), sens() -> 'low' | 'mid' | 'high', goesOn(gesture) -> does its action repeat as the finger goes on, did(gesture: 'up' | 'down' | 'left' | 'right' | 'double', n: 1 for the gesture, then +1 / -1) } */
+/** o: { now(), sens() -> 0..100, goesOn(gesture) -> does its action repeat as the finger goes on, did(gesture: 'up' | 'down' | 'left' | 'right' | 'double', n: 1 for the gesture, then +1 / -1) } */
 function createGestures(o) {
     let g = null, tapAt = -Infinity, tapX = 0, tapY = 0, quiet = -Infinity;
     function lift() {
@@ -53,7 +56,7 @@ function createGestures(o) {
             g.far = Math.max(g.far, Math.hypot(dx, dy));
             if (!g.dir) {
                 if (now - g.t > SWIPE_MS) { g.dead = true; return; }
-                const need = SWIPE[o.sens()] || SWIPE.mid;
+                const need = lengthFor(o.sens());
                 if (Math.max(ax, ay) < need || Math.max(ax, ay) < AXIS * Math.min(ax, ay)) return;
                 g.dir = ax > ay ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'up' : 'down';
                 g.from = ax > ay ? ax : ay;
@@ -133,4 +136,4 @@ function createMode(o) {
     };
 }
 
-module.exports = { createGestures, createMode, fingers, SWIPE, STEP, REPEAT_MAX, WAITS };
+module.exports = { lengthFor, createGestures, createMode, fingers, STEP, REPEAT_MAX, WAITS };

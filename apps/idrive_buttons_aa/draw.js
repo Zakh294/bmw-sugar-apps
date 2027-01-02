@@ -120,4 +120,50 @@ function choiceSheet(title, values, current, done) {
     };
 }
 
-module.exports = { C, text, panel, box, toggle, chevron, sign, frame, field, stepper, pill, choiceSheet };
+/* a slider's line: v of 0..1 */
+function bar(cv, x, y, w, h, v, on) {
+    cv.roundRect(x, y, w, h, h / 2, C.track);
+    if (v > 0) cv.roundRect(x, y, Math.max(h, w * v), h, h / 2, C.red);
+    cv.circle(x + w * v, y + h / 2, h * 1.5, '#ffffff');
+    if (on) cv.arc(x + w * v, y + h / 2, h * 1.5 + 3, h * 1.5 + 7, 0, 360, C.light);
+}
+
+/**
+ * A slider over the page: the knob turns it, a finger drags it or taps on its line; each step is set at once (set(value)), so it can
+ * be tried out. o: { title, low, high (its ends' names), steps (numbers, in order), get(), set(v), text(v) -> lines under it, note() -> [line, lit] }.
+ * touch(phase, x, y): the page's finger (pages.js hands it over: the kit has up and down moves only for a sheet). -> was it the slider's
+ */
+function sliderSheet(o) {
+    const X = 150, W = 1300, Y = 250, n = o.steps.length - 1;
+    let head = false, ctl = false, drag = false;
+    const at = () => { const v = o.get(); let b = 0; o.steps.forEach((s, i) => { if (Math.abs(s - v) < Math.abs(o.steps[b] - v)) b = i; }); return b; };
+    const put = (i) => { const k = Math.max(0, Math.min(n, i)); if (o.steps[k] !== o.get()) o.set(o.steps[k]); };
+    return {
+        draw(r, th) {
+            r.clear(th.bg);
+            text(r, o.title, 44, 86, 32, C.text, { bold: true, max: 1300 });
+            kitPill(r, th, 1410, 54, 150, 46, tr('Назад', 'Back'), ctl && head);
+            const v = o.get();
+            text(r, v + ' %', 800, 190, 64, C.text, { a: 'center', bold: true });
+            bar(r, X, Y, W, 14, at() / n, ctl && !head);
+            text(r, o.low, X, Y + 62, 22, C.dim);
+            text(r, o.high, X + W, Y + 62, 22, C.dim, { a: 'right' });
+            o.text(v).forEach((s, i) => text(r, s, 800, 366 + i * 32, 23, C.dim, { a: 'center', max: 1300 }));
+            const q = o.note();
+            if (q) text(r, q[0], 800, 466, 30, q[1] ? C.ok : C.text, { a: 'center', bold: true });
+            return [{ x: 1400, y: 48, w: 170, h: 58, act: () => 'close' }];
+        },
+        touch(phase, x, y) {
+            if (phase === 1) drag = y > Y - 60 && y < Y + 70 && x > X - 60 && x < X + W + 60;
+            if (!drag) return false;
+            put(Math.round((x - X) / W * n));
+            if (phase === 3) drag = false;
+            return true;
+        },
+        top: () => false,
+        move(d) { ctl = true; if (head) { if (d < 0) head = false; } else put(at() + d); },
+        press: () => 'close', back: () => 'close', onClose() {},
+    };
+}
+
+module.exports = { bar, sliderSheet, C, text, panel, box, toggle, chevron, sign, frame, field, stepper, pill, choiceSheet };

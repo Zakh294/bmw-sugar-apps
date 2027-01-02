@@ -37,6 +37,15 @@ function createPages(o) {
             const s = item(key), sheet = D.choiceSheet(L.label(s), s.options.map((v) => [v[0], L.value(s, v[0])]), settings.get(key), (v) => settings.set(key, v));
             if (!d.openSheet(sheet)) { ctx.log.warn('pages: no list without the renderer, the menu instead'); ctx.ui.open('MENU'); }
         },
+        /* a number: its slider. Dragging needs the finger's x, which the kit keeps to itself for a sheet: taken on the way while it is open */
+        slide(key, q) {
+            const s = item(key), sheet = D.sliderSheet(Object.assign({ title: L.label(s), steps: s.steps, get: () => settings.get(key), set: (v) => settings.set(key, v) }, q));
+            if (!d.openSheet(sheet)) { ctx.log.warn('pages: no slider without the renderer, the menu instead'); ctx.ui.open('MENU'); return; }
+            if (typeof d._touch !== 'function') return;
+            const mine = function (phase, x, y) { return d.sheet === sheet && sheet.touch(phase, x, y) ? undefined : Object.getPrototypeOf(d)._touch.call(d, phase, x, y); };
+            d._touch = mine;
+            sheet.onClose = () => { if (d._touch === mine) delete d._touch; };
+        },
         section: () => state.section,
         open(id) { state.section = id; if (id === 'log') logPage.open(); later(); },
         armed: () => !!armed,

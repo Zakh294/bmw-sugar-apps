@@ -92,6 +92,10 @@ const char *TURN_FILE = SBG_TURN;
 #define SBG_KEY "/run/sugar-buttongate/key"
 #endif
 const char *KEY_FILE = SBG_KEY;
+#ifndef SBG_SKIP
+#define SBG_SKIP "/run/sugar-buttongate/skip"
+#endif
+const char *SKIP_FILE = SBG_SKIP;
 const long GATE_MS = 600;                  // the gate file older than this: open (the HMI gets every key)
 const uint8_t B_NONE = 0x00, B_SHORT = 0x01, B_LONG = 0x02;
 struct Key { const char *word, *all; unsigned idx; bool hidden, held_too; uint8_t was; };
@@ -164,6 +168,19 @@ struct Tap {
     long long at;
     int want, down;                        // the byte asked for / down now for the HMI, -1 = none
 } g_tap = { 0, { 0 }, 0, 0, 0, 0, 0, 0, -1, -1 };
+// 1.1.0: the steering wheel's track rocker for an app (SKIP_FILE: "next" or "prev"; each new time of the file is one press). The HMI gets the
+// rocker's own last message (SteeringWheelPushButton.statusSearchSwitch1, one byte: 0 none, 1 back, 2 on) with the value, SKIP_TAP_MS later
+// with 0: the track changes as from the wheel, whatever plays. Until the car has sent that message once there is nothing to go by.
+const uint16_t EVT_SKIP = 0x8003;
+const long SKIP_TAP_MS = 120;
+struct Skip {
+    std::shared_ptr<vsomeip::message> *msg;
+    void *self;
+    bool car;                              // the rocker itself is pressed
+    uint8_t want, down;
+    long long at;
+    long until, due, checked;
+} g_skip;
 const int TURN_MAX = 3;
 const long TURN_QUIET_MS = 3000;
 struct Conn { void *self; long last, from, worst, before; int windows; };
@@ -661,6 +678,59 @@ void key_look(void *self, const std::shared_ptr<vsomeip::message> &msg)
     if (still) pl->set_data(own, n);
 }
 
+// before each message on the connection of the wheel's rocker (any connection while it is not known): the press an app asked for, and its end
+void skip_tick(void *self)
+{
+    if (t_sending) return;
+    std::shared_ptr<vsomeip::message> m;
+    uint8_t v = 0;
+    const char *note = 0;
+    const long now = mono_ms();
+    pthread_mutex_lock(&g_mu);
+    Skip &k = g_skip;
+    const bool known = k.msg && *k.msg;
+    if (k.down) {
+        if (k.self == self && now >= k.due && (k.msg->use_count() == 1 || now >= k.due + VOICE_BUSY_MS)) { k.down = 0; m = *k.msg; }
+    } else {
+        if (now - k.checked >= 50) {
+            k.checked = now;
+            char b[8] = "";
+            if (const long u = wish(SKIP_FILE, k.at, now, b, sizeof b)) { k.want = strncmp(b, "next", 4) == 0 ? 2 : strncmp(b, "prev", 4) == 0 ? 1 : 0; k.until = u; }
+        }
+        if (k.want && !known) { k.want = 0; note = "skip: not pressed, the wheel's rocker is not known yet"; }
+        else if (k.want && k.self == self) {
+            const long gap = worst_gap(self);
+            if (k.car) { k.want = 0; note = "skip: not pressed, the rocker is in use"; }
+            else if (gap < 0 || gap > VOICE_GAP_MS) { k.want = 0; note = "skip: not pressed, too few messages"; }
+            else if (k.msg->use_count() == 1) { v = k.down = k.want; k.want = 0; k.due = now + SKIP_TAP_MS; m = *k.msg; note = v == 2 ? "skip: next pressed for the app" : "skip: prev pressed for the app"; }
+            else if (now >= k.until) { k.want = 0; note = "skip: not pressed, the HMI is busy"; }
+        }
+    }
+    pthread_mutex_unlock(&g_mu);
+    if (note) log_text(note);
+    if (!m) return;
+    m->get_payload()->set_data(&v, 1);
+    send_on(self, m);
+}
+
+// the rocker's own message: remembered for the next press. In the middle of ours: ours ends first
+void skip_look(void *self, const std::shared_ptr<vsomeip::message> &msg)
+{
+    if (t_sending || !msg || msg->get_service() != SVC_WHEEL || msg->get_method() != EVT_SKIP || msg->get_message_type() != vsomeip::message_type_e::MT_NOTIFICATION) return;
+    std::shared_ptr<vsomeip::payload> pl = msg->get_payload();
+    if (!pl || pl->get_length() != 1) return;
+    const uint8_t v = *static_cast<const vsomeip::payload &>(*pl).get_data();
+    std::shared_ptr<vsomeip::message> end;
+    pthread_mutex_lock(&g_mu);
+    Skip &k = g_skip;
+    if (k.down && k.self == self && v) { end = *k.msg; k.down = 0; }
+    else if (k.down) k.down = 0;                       // the car's own "none" ends it
+    if (!k.msg) k.msg = new std::shared_ptr<vsomeip::message>();
+    *k.msg = msg; k.self = self; k.car = v == 1 || v == 2;
+    pthread_mutex_unlock(&g_mu);
+    if (end) { const uint8_t none = 0; end->get_payload()->set_data(&none, 1); send_on(self, end); }
+}
+
 // the knob's own message, once an app has turned the knob: its position goes on from there
 void turn_shift(void *self, const std::shared_ptr<vsomeip::message> &msg)
 {
@@ -774,14 +844,14 @@ bool look(void *self, const std::shared_ptr<vsomeip::message> &msg)
 
 // For a look in /proc/<HMI>/maps: what this library is.
 extern "C" __attribute__((visibility("default"), used))
-const char sugar_buttongate_mode[] = "sugar-buttongate 1.0.0: hides a short NAV/MAP/COM/MEDIA/OPTION press, swaps the voice key, keeps a held joystick, while the gate is fresh; presses and turns the knob and presses a button when asked";
+const char sugar_buttongate_mode[] = "sugar-buttongate 1.1.0: hides a short NAV/MAP/COM/MEDIA/OPTION press, swaps the voice key, keeps a held joystick, while the gate is fresh; presses and turns the knob, presses a button and the track rocker when asked";
 
 extern "C" void _ZN9CommonAPI6SomeIP10Connection18handleProxyReceiveERKSt10shared_ptrIN7vsomeip7messageEE(
     void *self, const std::shared_ptr<vsomeip::message> &msg)
 {
     if (!g_real) g_real = reinterpret_cast<handle_proxy_receive_t>(dlsym(RTLD_NEXT, SYM));
     bool hide = false;
-    try { voice_tick(self); tilt_tick(self, false); press_tick(self); key_tick(self); turn_shift(self, msg); press_look(self, msg); hide = look(self, msg); key_look(self, msg); } catch (...) { /* never break the HMI */ }
+    try { voice_tick(self); tilt_tick(self, false); press_tick(self); key_tick(self); skip_tick(self); turn_shift(self, msg); press_look(self, msg); hide = look(self, msg); key_look(self, msg); skip_look(self, msg); } catch (...) { /* never break the HMI */ }
     if (g_real && !hide) g_real(self, msg);
 }
 
@@ -789,6 +859,6 @@ __attribute__((constructor)) static void init()
 {
     g_real = reinterpret_cast<handle_proxy_receive_t>(dlsym(RTLD_NEXT, SYM));
     char s[96];
-    snprintf(s, sizeof s, "start sugar-buttongate 1.0.0 pid %d hook %s", int(getpid()), g_real ? "ok" : "MISSING");
+    snprintf(s, sizeof s, "start sugar-buttongate 1.1.0 pid %d hook %s", int(getpid()), g_real ? "ok" : "MISSING");
     log_text(s);
 }

@@ -63,6 +63,11 @@ function createGate(o) {
         hides: (word) => !!text && text.split(' ').some((w) => w.replace('+', '') === word),
         /** 'own', 'original' (OPTION is not hidden then), '' = no service: BMW's screen comes first */
         service: () => kind,
+        /** a word for the service: a button ("key") or the wheel's track key ("skip") pressed once. -> was it written */
+        ask(what, word) {
+            if (kind !== 'own') return false;
+            try { writeGate(path.join(own, what), word); return true; } catch (e) { o.log('cannot write ' + what + ': ' + String(e && (e.code || e.message) || e)); return false; }
+        },
         /** the original iDrive Buttons (or Auto Drive Mode X) runs beside this app: both would answer a button */
         rival() {
             const f = path.join(original, 'gate');

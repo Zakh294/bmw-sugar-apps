@@ -6,6 +6,7 @@
 const D = require('./draw');
 const { arrow } = require('./pagebuttons');
 const { tr } = require('./view');
+const { lengthFor } = require('./touchpad');
 
 const C = D.C, OR = '#ff7350';
 const NAMES = { up: ['вгору', 'up'], down: ['вниз', 'down'], left: ['вліво', 'left'], right: ['вправо', 'right'], double: ['подвійний тап', 'double tap'] };
@@ -38,7 +39,10 @@ function draw(cv, p) {
     f('left', 50, cy - 25); ln([[50 + W, cy], [cx - R - 16, cy]]);
     f('right', 778, cy - 25); ln([[778, cy], [cx + R + 16, cy]]);
     f('down', cx - W / 2, 458); ln([[cx, 430], [cx, cy + R + 16]]);
-    f('double', 778, 420); ln([[778, 445], [724, 445], [cx + 22, cy + 16]]);
+    f('double', 778, 366); ln([[778, 391], [724, 391], [cx + 22, cy + 16]]);
+    D.text(cv, tr('Ще раз, коли Android Auto на екрані', 'Again, with Android Auto in front'), 778, 441, 20, C.dim, { max: W });
+    D.field(cv, { x: 778, y: 450, w: W, h: H, value: p.short('aaAgain'), none: p.get('aaAgain') === 'none', on: p.on('aaAgain') });
+    cv.target(778, 450, W, H, () => p.choose('aaAgain'), 'aaAgain', 6);
     D.text(cv, tr('Тягнеш палець далі: гучність міняється', 'Swipe on, and the volume goes on:'), 50, 430, 19, C.dim, { max: 356 });
     D.text(cv, tr('ще на крок кожні 4 мм.', 'one more step each 4 mm.'), 50, 456, 19, C.dim, { max: 356 });
     const x = 1116, w = 460;
@@ -47,9 +51,16 @@ function draw(cv, p) {
     D.toggle(cv, x + w - 82, 112, p.get('pad') === true);
     cv.target(x + 8, 102, w - 16, 54, () => p.flip('pad'), 'pad', 8);
     cv.fillRect(x + 18, 164, w - 36, 1, C.line);
+    const sl = p.on('padSens'), sens = p.get('padSens');
     D.text(cv, tr('Чутливість', 'Sensitivity'), x + 18, 204, 24, C.text);
-    D.field(cv, { x: x + w - 238, y: 173, w: 220, h: H, value: p.short('padSens'), on: p.on('padSens') });
-    cv.target(x + w - 238, 173, 220, H, () => p.choose('padSens'), 'padSens', 6);
+    D.frame(cv, x + w - 292, 173, 274, H, sl);
+    D.bar(cv, x + w - 276, 193, 150, 10, sens / 100);
+    D.text(cv, sens + ' %', x + w - 32, 206, 23, C.text, { a: 'right', bold: true });
+    cv.target(x + w - 292, 173, 274, H, () => p.slide('padSens', {
+        low: tr('довгий свайп', 'a long swipe'), high: tr('короткий свайп', 'a short swipe'),
+        text: (v) => [tr('Свайп рахується від ', 'A swipe counts from ') + Math.round(lengthFor(v) / 10.5) + tr(' мм на сенсорі.', ' mm on the touchpad.'), tr('Крути шайбу або тягни пальцем, і тут же спробуй свайп.', 'Turn the knob or drag with a finger, then try a swipe right here.')],
+        note: () => { const q = p.status().gesture; return [tr('Останній жест: ', 'Last gesture: ') + (q ? tr(NAMES[q.g][0], NAMES[q.g][1]) : '-'), !!q && Date.now() - q.at < 1500]; },
+    }), 'padSens', 6);
     cv.fillRect(x + 18, 232, w - 36, 1, C.line);
     const ok = on && st.padMode === 3 && st.padOurs;
     cv.circle(x + 27, 262, 7, ok ? C.ok : on ? C.warn : C.dim);

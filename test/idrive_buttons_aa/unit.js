@@ -27,7 +27,7 @@ async function run(ms) {
     T = end;
 }
 const A = require(APP + '/actions'), { createAa, argsFor, pick, describe } = require(APP + '/aa'), { createVolume, mainSink } = require(APP + '/volume');
-const { createGestures, createMode } = require(APP + '/touchpad'), { createGate } = require(APP + '/gate'), labels = require(APP + '/labels'), view = require(APP + '/view');
+const { createGestures, createMode, lengthFor } = require(APP + '/touchpad'), { createGate } = require(APP + '/gate'), labels = require(APP + '/labels'), view = require(APP + '/view');
 const { createEngine, IF, PRESS, HOLD, PAD } = require(APP + '/engine'), applog = require(APP + '/applog');
 const spec = require(APP + '/app.json');
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'ibaa-'));
@@ -39,12 +39,13 @@ test('app.json has the same actions as actions.js, every setting an English name
     Object.keys(PRESS).forEach((k) => assert.deepStrictEqual(ids(PRESS[k]), ['bmw'].concat(A.BUTTON), k));
     Object.keys(HOLD).forEach((k) => assert.deepStrictEqual(ids(HOLD[k]).slice(1), A.BUTTON, k));
     Object.keys(PAD).forEach((k) => assert.deepStrictEqual(ids(PAD[k]), ['none'].concat(A.GESTURE), k));
+    assert.deepStrictEqual(ids('aaAgain'), ['none'].concat(A.AGAIN)); assert.deepStrictEqual([item('padSens').steps[0], item('padSens').steps.slice(-1)[0], item('padSens').default], [0, 100, 50]); Object.keys(item('padSens').aliases).forEach((k) => assert(item('padSens').steps.indexOf(item('padSens').aliases[k]) >= 0));
     assert(!A.BUTTON.some(A.isVolume), 'the volume is for gestures only');
     spec.settings.forEach((s) => { assert(labels.EN[s.key], s.key); if (s.options) assert(s.options.some((o) => o[0] === s.default), s.key); (s.options || []).forEach((o) => { if (A.NAMES[o[0]]) assert.strictEqual(o[1], A.NAMES[o[0]][0]); }); });
     assert.deepStrictEqual([item('navPress').default, item('padUp').default, item('padDown').default, item('padLeft').default, item('padRight').default, item('padDouble').default], ['aa', 'volup', 'voldown', 'prev', 'next', 'aa']);
     [spec.description, spec.texts.uk.description].forEach((d) => { assert(d.length <= 1000); assert(d.indexOf(spec.version) > 0); });
     assert(spec.autostart === true);
-    view.setLanguage('en'); assert.strictEqual(labels.value(item('navPress'), 'aamaps', true), 'AA: maps'); assert.strictEqual(labels.value(item('padSens'), 'low', true), 'Low'); assert.strictEqual(labels.value(item('navPress'), 'bmw'), 'BMW\'s own');
+    view.setLanguage('en'); assert.strictEqual(labels.value(item('navPress'), 'aamaps', true), 'AA: maps'); assert.strictEqual(labels.value(item('padSens'), 45, true), '45 %'); assert.strictEqual(labels.value(item('navPress'), 'bmw'), 'BMW\'s own');
     view.setLanguage('uk'); assert.strictEqual(labels.value(item('navPress'), 'bmw', true), 'Як у BMW'); assert.strictEqual(labels.value(item('navPress'), 'bmw'), 'Як у BMW: мапа');
 });
 
@@ -112,7 +113,7 @@ function stroke(feed, from, to, ms, stay) {
     for (let i = 0; i <= n; i++) { feed(at(Math.round(from[0] + (to[0] - from[0]) * i / n), Math.round(from[1] + (to[1] - from[1]) * i / n))); T += 20; }
     if (!stay) { feed(at(0, 0)); T += 20; }
 }
-function padOf(sens) { const got = [], g = createGestures({ now: () => T, sens: () => sens || 'mid', goesOn: (d) => d === 'up' || d === 'down', did: (d, n) => got.push(d + (n === 1 ? '' : n)) }); return { got, g, stroke: (a, b, ms, s) => stroke(g.feed, a, b, ms, s), take: () => got.splice(0) }; }
+function padOf(sens) { const got = [], g = createGestures({ now: () => T, sens: () => (sens === undefined ? 50 : sens), goesOn: (d) => d === 'up' || d === 'down', did: (d, n) => got.push(d + (n === 1 ? '' : n)) }); return { got, g, stroke: (a, b, ms, s) => stroke(g.feed, a, b, ms, s), take: () => got.splice(0) }; }
 test('swipes in four directions, a double tap, and what is neither', () => {
     const p = padOf();
     p.stroke([235, 150], [235, 270], 200); assert.deepStrictEqual(p.take(), ['up']);
@@ -132,7 +133,8 @@ test('swipes in four directions, a double tap, and what is neither', () => {
     const two = at(200, 100); two.touchCcoordinatesX2FrontSide = 300; two.touchCoordinatesY2FrontSide = 100; p.g.feed(two); T += 20; p.stroke([200, 100], [200, 300], 200); assert.deepStrictEqual(p.take(), [], 'two fingers');
     p.g.knob(); p.stroke([200, 100], [200, 300], 200); assert.deepStrictEqual(p.take(), [], 'the knob was just turned'); T += 1000;
     for (let y = 100; y < 300; y += 20) { p.g.feed(at(200, y, 1)); T += 20; } assert.deepStrictEqual(p.take(), [], 'not in touch mode');
-    const low = padOf('low'), high = padOf('high'); low.stroke([235, 150], [235, 270], 200); high.stroke([235, 150], [235, 225], 200); assert.deepStrictEqual([low.take(), high.take()], [[], ['up']]);
+    const low = padOf(10), high = padOf(80); low.stroke([235, 150], [235, 270], 200); high.stroke([235, 150], [235, 225], 200); assert.deepStrictEqual([low.take(), high.take()], [[], ['up']]);
+    assert.deepStrictEqual([0, 50, 100, 'low', null].map(lengthFor), [160, 105, 50, 105, 105], 'the slider\'s ends, and a broken setting');
     p.stroke([235, 100], [235, 460], 300, true); for (let i = 0; i < 5; i++) { p.stroke([235, 460], [235, 200], 200, true); p.stroke([235, 200], [235, 460], 200, true); } assert(p.take().length <= 9, 'a finger that rubs: nine steps at most');
 });
 test('touch mode: asked for, again when BMW turns it off, left to another', async () => {
@@ -159,30 +161,36 @@ test('the gate: our service, or the original\'s without OPTION; gone when nothin
 // ---- the whole engine on a made-up car ----
 async function car(sets, o) {
     o = o || {};
-    const d = o.dir || tmp(), c = { dir: d, calls: [], log: [], h: {}, sets: [], front: 20000, values: {} };
+    const d = o.dir || tmp(), c = { dir: d, calls: [], log: [], h: {}, sets: [], front: 20000, values: {}, song: 1, pressed: [], keys: [] };
     spec.settings.forEach((s) => { c.values[s.key] = s.default; }); Object.assign(c.values, sets);
     if (!fs.existsSync(d + '/own')) fs.mkdirSync(d + '/own');
     const settings = { get: (k) => c.values[k], set: (k, v) => { c.values[k] = v; c.engine.changed(); } };
     const signals = {
-        watch: (iface, inst, handlers) => { c.h[iface] = handlers; return Promise.resolve(o.without && o.without.indexOf(iface) >= 0 ? { error: 'not on this unit' } : { proxy: { iface } }); },
-        proxy: (iface, inst) => Promise.resolve({ iface, inst, getValue: () => Promise.resolve(inst === 'AndroidAutoProjected' ? 'PLAY' : 'STOP') }), on() {},
+        watch: (iface, inst, handlers) => { c.h[iface] = handlers; return Promise.resolve(o.without && o.without.indexOf(iface) >= 0 ? { error: 'not on this unit' } : { available: true, proxy: { iface, getValue: (f) => (o.sources ? Promise.resolve(o.sources[f]) : Promise.reject(new Error('timeout'))) } }); },
+        proxy: (iface, inst) => Promise.resolve({ iface, inst, getValue: (f) => (f === 'currentItemMetadata' ? Promise.resolve([{ key: 'TITLE', value: c.song }]) : f === 'currentItemTime' ? Promise.resolve({ elapsed: 5000, total: 200000 }) : Promise.resolve(inst === 'AndroidAutoProjected' && !o.paused ? 'PLAY' : 'STOP')) }), on() {},
         set: (p, f, v) => { c.sets.push([f, v.controlTouchActiveFrontSide]); return Promise.resolve(); },
         call: (p, m, a) => {
             c.calls.push([m, a]);
+            if (m === 'sendButtonEvent' && a.action === 'PRESS' && (p.inst === o.hears)) c.song++;
+            if (m === 'selectSource') { c.h[IF.sources].activeSourceId(a.sourceId); return Promise.resolve({ result: 'OK' }); }
             if (m === 'getListMainSinks') return Promise.resolve({ listMainSinks: [{ sinkID: 1, name: 'MainSink' }] });
             if (m === 'requestGraphicalContext') c.show(a.context.visibleContext);
             if (m === 'requestProjectedUi') c.show(25000);
             return Promise.resolve({ errorCode: 'OK' });
         },
-        loadConfig: () => ({ methods: { requestProjectedUi: { schema: SCHEMA } } }),
+        loadConfig: () => ({ methods: { requestProjectedUi: { schema: SCHEMA }, selectSource: { schema: { t: 'Struct', e: [{ n: 'sourceId', t: 'String' }, { n: 'play', t: 'Boolean' }] } } } }),
     };
     c.show = (id) => { c.front = id; c.h[IF.hmc].currentGraphicalContext({ visibleContext: id, focusIndex: 0, listIndex: 0 }); };
-    c.engine = createEngine({ settings, signals, log: { info: (l) => c.log.push(l), warn: (l) => c.log.push('WARN ' + l) }, dataDir: d, spec, gateDirs: { own: d + '/own', original: d + '/none' } });
+    c.engine = createEngine({ settings, signals, log: { info: (l) => c.log.push(l), warn: (l) => c.log.push('WARN ' + l) }, dataDir: d, spec, serviceLog: d + '/svc.log', gateDirs: { own: d + '/own', original: d + '/none' } });
+    // the service 1.1.0: reads what is asked for and says so in its log
+    const svc = () => { ['skip', 'key'].forEach((f) => { let w; try { w = fs.readFileSync(d + '/own/' + f, 'utf8'); fs.unlinkSync(d + '/own/' + f); } catch (e) { return; }
+        if (f === 'key') { c.keys.push(w); c.show(20033); return; } fs.appendFileSync(d + '/svc.log', Date.now() + ' skip: ' + (o.service === 'no' ? 'not pressed, the wheel\'s rocker is not known yet' : w + ' pressed for the app') + '\n'); if (o.service !== 'no') { c.pressed.push(w); if (!o.deaf) c.song++; } }); setTimeout(svc, 50); };
+    if (o.service) setTimeout(svc, 50);
     const buttons = (k, v) => { const b = {}; for (let i = 1; i <= 8; i++) b['frontOperationButton' + i] = i === k ? v : 'KEINE_BETAETIGUNG'; c.h[IF.ccu].statusPushButtonsState(b); };
     c.hold = async (k, ms) => { buttons(k, 'TASTE_KURZ_GEDRUECKT'); await run(ms); buttons(0); await run(50); };
     c.tilt = async (dir, ms) => { const s = (x) => c.h[IF.ccu].statusRotaryEncoderState({ frontRotaryEncoderOperation: 5, frontRotaryEncoderPushButton: 'X', frontRotaryEncoderDeflection: x }); s('KEINE'); s(dir); await run(ms); s('KEINE'); await run(50); };
     c.pad = (v) => c.h[IF.pad].ZBETouchFrontSide(v);
-    c.take = () => c.calls.splice(0).filter((x) => x[0] !== 'getListMainSinks' && x[0] !== 'getVolume').map((x) => (x[0] === 'requestProjectedUi' ? 'aa:' + x[1].appModule : x[0] === 'requestGraphicalContext' ? 'screen:' + x[1].context.visibleContext : x[0] === 'volumeStep' ? 'volume:' + x[1].step : x[1].action === 'PRESS' ? x[1].button : '')).filter(Boolean);
+    c.take = () => c.calls.splice(0).filter((x) => x[0] !== 'getListMainSinks' && x[0] !== 'getVolume').map((x) => (x[0] === 'requestProjectedUi' ? 'aa:' + x[1].appModule : x[0] === 'requestGraphicalContext' ? 'screen:' + x[1].context.visibleContext : x[0] === 'volumeStep' ? 'volume:' + x[1].step : x[0] === 'selectSource' ? 'source:' + x[1].sourceId + (x[1].play ? '' : '!') : x[1].action === 'PRESS' ? x[1].button : '')).filter(Boolean);
     c.gate = () => { try { return fs.readFileSync(d + '/own/gate', 'utf8'); } catch (e) { return ''; } };
     const ready = c.engine.connect(); await run(100); await ready; await run(400);
     c.h[IF.aa].entryButtonVisibility({ main: o.phone !== false, media: true }); c.pad(at(0, 0, 3)); c.show(20000); await run(400);
@@ -210,7 +218,7 @@ test('the second press of NAV in Android Auto is BMW\'s', async () => {
     await c.hold(6, 120); assert.deepStrictEqual(c.take(), [], 'BMW\'s map'); c.show(20027); await c.hold(6, 120); assert.deepStrictEqual(c.take(), ['aa:AndroidAuto']);
 });
 test('gestures on the knob: volume, tracks, Android Auto; with both switches they stop', async () => {
-    const c = await car(); const sw = async (a, b, ms) => { stroke(c.pad, a, b, ms); await run(1500); return c.take(); };
+    const c = await car({}, { hears: 'AndroidAutoProjected' }); const sw = async (a, b, ms) => { stroke(c.pad, a, b, ms); await run(1500); return c.take(); };
     assert.deepStrictEqual(c.sets[0], ['ccsControlTouchCCU', 'TOUCH_AKTIV']);
     assert.deepStrictEqual(await sw([235, 150], [235, 270], 160), ['volume:1']);
     assert.deepStrictEqual(await sw([235, 350], [235, 150], 160), ['volume:-1', 'volume:-1']);
@@ -222,6 +230,37 @@ test('gestures on the knob: volume, tracks, Android Auto; with both switches the
     c.values.pad = false; c.engine.changed(); await run(100); assert.deepStrictEqual(c.sets[c.sets.length - 1], ['ccsControlTouchCCU', 'TOUCH_NICHT_AKTIV']); assert.deepStrictEqual(await sw([150, 200], [350, 200], 160), []);
     c.values.pad = true; c.engine.changed(); await run(100); c.values.enabled = false; c.engine.changed(); await run(400); assert.deepStrictEqual(c.sets[c.sets.length - 1], ['ccsControlTouchCCU', 'TOUCH_NICHT_AKTIV']);
     await c.hold(6, 120); assert.deepStrictEqual(c.take(), []);
+});
+const DOUBLE = async (c, ms) => { stroke(c.pad, [200, 200], [200, 200], 60); T += 80; stroke(c.pad, [200, 200], [200, 200], 60); await run(ms || 3000); return c.take(); };
+const NEXT = async (c, ms) => { stroke(c.pad, [150, 200], [350, 200], 160); await run(ms || 9000); return c.take(); };
+test('a track in Android Auto: the wheel\'s key by the service; what worked is kept', async () => {
+    let c = await car({}, { service: 'yes' });
+    assert.deepStrictEqual(await NEXT(c), []); assert.deepStrictEqual(c.pressed, ['next'], 'once'); assert(c.log.some((l) => /by wheel: sent to AndroidAutoProjected.*the song changed/.test(l)));
+    assert.strictEqual(JSON.parse(fs.readFileSync(c.dir + '/tracks.json')).AndroidAutoProjected, 'wheel');
+    stroke(c.pad, [350, 200], [150, 200], 160); await run(1500); assert.deepStrictEqual(c.pressed, ['next', 'prev']); assert.deepStrictEqual(c.take(), []);
+    // quick ones one after the other, none twice
+    for (let i = 0; i < 3; i++) { stroke(c.pad, [150, 200], [350, 200], 160); await run(300); } await run(5000); assert.strictEqual(c.pressed.length, 5); assert.deepStrictEqual(c.take(), []);
+});
+test('the wheel\'s key does nothing, or is not known: the player, then the phone over Bluetooth', async () => {
+    let c = await car({}, { service: 'yes', deaf: true, hears: 'ExternalDeviceBtA' });
+    assert.deepStrictEqual(await NEXT(c, 12000), ['ITEM_NEXT', 'ITEM_NEXT']); assert.deepStrictEqual(c.pressed, ['next']); assert.deepStrictEqual(await NEXT(c, 2000), ['ITEM_NEXT'], 'the phone at once'); assert.strictEqual(c.pressed.length, 1);
+    c = await car({}, { service: 'no', hears: 'AndroidAutoProjected' }); assert.deepStrictEqual(await NEXT(c), ['ITEM_NEXT']); assert(c.log.some((l) => /by wheel: skip: not pressed, the wheel's rocker is not known yet/.test(l)));
+    c = await car({}, { service: 'yes', deaf: true, paused: true }); assert.deepStrictEqual(await NEXT(c), [], 'nothing plays: one way only'); assert.deepStrictEqual(c.pressed, ['next']);
+});
+const SOURCES = { sources: [{ sourceId: 'aap1', instanceId: 'AndroidAutoProjected', playerType: 8 }, { sourceId: 'am', playerType: 0 }, { sourceId: 'fm', playerType: 'TUNER_FM' }, { sourceId: 'dab', playerType: 4 }], activeSourceId: 'aap1' };
+test('a double tap: Android Auto, again: the radio, again: Android Auto and its sound', async () => {
+    const c = await car({}, { sources: SOURCES, service: 'yes' }), pic = (x) => c.h[IF.aa].isVideoStreaming({ isVideoStreaming: x });
+    c.h[IF.sources].sources(SOURCES.sources); c.h[IF.sources].activeSourceId({ activeSourceId: 'aap1' });
+    assert.deepStrictEqual(await DOUBLE(c), ['aa:AndroidAuto']); pic(true);
+    assert.deepStrictEqual(await DOUBLE(c), ['source:fm', 'screen:20032']); pic(false); assert.deepStrictEqual(c.keys, []);
+    assert.deepStrictEqual(await DOUBLE(c), ['source:aap1', 'aa:AndroidAuto']); pic(true);
+    // the station list chosen by hand since: that tuner is the one the next time
+    c.h[IF.sources].activeSourceId('dab'); c.h[IF.sources].activeSourceId('aap1'); assert.deepStrictEqual(await DOUBLE(c), ['source:dab', 'screen:20032']); pic(false);
+    c.h[IF.sources].activeSourceId('aap1'); c.values.aaAgain = 'none'; pic(true); assert.deepStrictEqual(await DOUBLE(c), ['aa:AndroidAuto']);
+});
+test('a car that lists no sources: BMW\'s media screen; refused: the button MEDIA', async () => {
+    let c = await car({}, { service: 'yes' }); c.h[IF.aa].isVideoStreaming(true); assert.deepStrictEqual(await DOUBLE(c, 6000), ['screen:20032']); assert(c.log.some((l) => /the car lists none/.test(l)));
+    c = await car({ optionPress: 'radio' }, { service: 'yes' }); c.h[IF.aa].isVideoStreaming(true); const show = c.show; c.show = (id) => { if (id !== 20032) show(id); }; await c.hold(3, 100); await run(6000); assert.deepStrictEqual(c.keys, ['media']);
 });
 test('a start after a crash with the gestures off gives the pad back to BMW', async () => {
     const d = tmp(); fs.writeFileSync(d + '/pad.on', '1'); const c = await car({ pad: false }, { dir: d }); assert.deepStrictEqual(c.sets.map((s) => s[1]), ['TOUCH_NICHT_AKTIV']); assert(!fs.existsSync(d + '/pad.on'));

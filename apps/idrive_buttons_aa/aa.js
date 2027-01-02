@@ -60,7 +60,8 @@ function createAa(o) {
     let there = null, streaming = null, front = null, frontAt = -Infinity, app = '', ticket = 0, teaching = 0, learned = o.saved && idOf(o.saved) !== null ? o.saved : null;
     let last = null;
     const bmw = (id) => o.bmw.indexOf(id) >= 0;
-    const shown = () => { const id = idOf(front); return learned && id !== null ? id === idOf(learned) : streaming === true ? true : null; };
+    // (its picture goes on and off with its screen: the owner's X3, 2027-01-02)
+    const shown = () => { if (streaming !== null) return streaming; const id = idOf(front); return learned && id !== null ? id === idOf(learned) : null; };
     /* sure: by its name or by hand, not only because its picture ran at that time */
     function learn(c, why, sure) {
         const id = idOf(c);

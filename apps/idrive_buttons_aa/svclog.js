@@ -26,4 +26,12 @@ function lines(newest, file) {
     return out.slice(-newest);
 }
 
-module.exports = { lines, FILE };
+/** what the service wrote since (epoch ms) about a press asked for: the first line that begins with word, or '' */
+function answer(since, word, file) {
+    let text;
+    try { text = fs.readFileSync(file || process.env.MGU_NBG_LOG || FILE, 'utf8'); } catch (e) { return ''; }
+    const l = text.split('\n').slice(-60).find((x) => { const m = /^(\d{10,})\s+(.*)$/.exec(x); return m && Number(m[1]) >= since && m[2].indexOf(word) === 0; });
+    return l ? l.replace(/^\d+\s+/, '') : '';
+}
+
+module.exports = { lines, answer, FILE };
