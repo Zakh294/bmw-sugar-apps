@@ -1,4 +1,4 @@
-[{"bbox": [42.655059, 19.784439, 42.861189, 20.214665], "code": "me", "count": 13, "en": "Montenegro", "fetched": "2026-11-21", "group": "eu", "iso": "ME", "legal": "ok", "license": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)", "name": "Crna Gora", "source": "OpenStreetMap (Overpass)", "uk": "Чорногорія", "units": "kmh", "updated": "2026-11-21"},
+[{"bbox": [42.655059, 19.784439, 42.861189, 20.214665], "code": "me", "count": 13, "en": "Montenegro", "fetched": "2027-01-02", "group": "eu", "iso": "ME", "legal": "ok", "license": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)", "name": "Crna Gora", "source": "OpenStreetMap (Overpass)", "uk": "Чорногорія", "units": "kmh", "updated": "2026-11-21"},
 ["o1645134053", 42.72982, 19.79601, null, "Crna Gora", null],
 ["o1904860848", 42.729076, 19.810094, null, "Crna Gora", null],
 ["o282057936", 42.83126, 20.021068, null, "Crna Gora", null],

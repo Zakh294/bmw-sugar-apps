@@ -1,4 +1,4 @@
-[{"bbox": [58.145865, 23.741711, 59.454203, 28.031846], "code": "ee", "count": 88, "en": "Estonia", "fetched": "2026-11-21", "group": "eu", "iso": "EE", "legal": "ok", "license": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)", "name": "Eesti", "source": "OpenStreetMap (Overpass)", "uk": "Естонія", "units": "kmh", "updated": "2026-11-21"},
+[{"bbox": [58.145865, 23.741711, 59.454203, 28.031846], "code": "ee", "count": 88, "en": "Estonia", "fetched": "2027-01-02", "group": "eu", "iso": "EE", "legal": "ok", "license": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)", "name": "Eesti", "source": "OpenStreetMap (Overpass)", "uk": "Естонія", "units": "kmh", "updated": "2026-11-21"},
 ["o11335498377", 58.408762, 26.651625, 70, "Eesti", 305],
 ["o11587410987", 58.957764, 23.803723, 90, "Eesti", null],
 ["o12118918130", 58.28381, 24.576434, 70, "Uulu kiiruskaamera", null],

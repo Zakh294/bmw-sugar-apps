@@ -1,4 +1,4 @@
-[{"bbox": [54.814235, 8.392208, 57.433064, 12.365299], "code": "dk", "count": 25, "en": "Denmark", "fetched": "2026-11-21", "group": "eu", "iso": "DK", "legal": "ok", "license": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)", "name": "Danmark", "source": "OpenStreetMap (Overpass)", "uk": "Данія", "units": "kmh", "updated": "2026-11-21"},
+[{"bbox": [54.814235, 8.392208, 57.433064, 12.365299], "code": "dk", "count": 25, "en": "Denmark", "fetched": "2027-01-02", "group": "eu", "iso": "DK", "legal": "ok", "license": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)", "name": "Danmark", "source": "OpenStreetMap (Overpass)", "uk": "Данія", "units": "kmh", "updated": "2026-11-21"},
 ["o10934032484", 56.808958, 8.797156, 70, "Danmark", 330],
 ["o12989956697", 57.19533, 9.687395, null, "Danmark", 8],
 ["o14132772137", 55.340414, 11.023256, 110, "Danmark", null],

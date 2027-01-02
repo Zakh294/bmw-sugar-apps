@@ -1,4 +1,4 @@
-[{"bbox": [38.263847, -106.522432, 40.58187, -104.652291], "code": "us-co", "count": 24, "en": "Colorado", "fetched": "2026-11-21", "group": "us", "iso": "US-CO", "legal": "ok", "license": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)", "name": "Colorado", "source": "OpenStreetMap (Overpass)", "uk": "Colorado", "units": "mph", "updated": "2026-11-21"},
+[{"bbox": [38.263847, -106.522432, 40.58187, -104.652291], "code": "us-co", "count": 24, "en": "Colorado", "fetched": "2027-01-02", "group": "us", "iso": "US-CO", "legal": "ok", "license": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)", "name": "Colorado", "source": "OpenStreetMap (Overpass)", "uk": "Colorado", "units": "mph", "updated": "2026-11-21"},
 ["o1142890316", 39.997089, -105.106724, 40.2, "Colorado", null],
 ["o12585505519", 38.948211, -104.80327, null, "Colorado", 345],
 ["o12585505520", 38.948884, -104.803629, null, "Colorado", 165],

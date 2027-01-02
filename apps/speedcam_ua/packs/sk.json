@@ -1,4 +1,4 @@
-[{"bbox": [47.781104, 17.087888, 49.206953, 21.521788], "code": "sk", "count": 65, "en": "Slovakia", "fetched": "2026-11-21", "group": "eu", "iso": "SK", "legal": "ok", "license": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)", "name": "Slovensko", "source": "OpenStreetMap (Overpass)", "uk": "Словаччина", "units": "kmh", "updated": "2026-11-21"},
+[{"bbox": [47.781104, 17.087888, 49.206953, 21.521788], "code": "sk", "count": 65, "en": "Slovakia", "fetched": "2027-01-02", "group": "eu", "iso": "SK", "legal": "ok", "license": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)", "name": "Slovensko", "source": "OpenStreetMap (Overpass)", "uk": "Словаччина", "units": "kmh", "updated": "2026-11-21"},
 ["o10052126453", 47.991354, 18.321326, null, "Slovensko", null],
 ["o10052126454", 47.836218, 18.171088, null, "Slovensko", null],
 ["o10052126455", 47.781104, 18.162779, null, "Slovensko", null],

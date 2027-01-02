@@ -1,43 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="speedcam-ua" xmlns="http://www.topografix.com/GPX/1/1">
 <metadata><name>Камери автофіксації України</name><desc>https://patrolpolice.gov.ua/automatic_fixation/informatsiya-pro-vstanovleni-kaf/</desc></metadata>
-<wpt lat="50.479649" lon="30.453529"><name>Камера 50</name><desc>вул. Олени Теліги, 37, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.456731" lon="30.530181"><name>Камера 50</name><desc>Набережне шосе, 4, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.417382" lon="30.593149"><name>Камера 50</name><desc>Дніпровська набережна / вул. Причальна, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.467477" lon="30.625613"><name>Камера 50</name><desc>вул. Братиславська, 18, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.431336" lon="30.455483"><name>Камера 50</name><desc>Чоколівський бульвар, 24, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.492109" lon="30.540926"><name>Камера 50</name><desc>міст Північний на лівий берег, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.455612" lon="30.610071"><name>Камера 50</name><desc>Броварський пр./ вул. Будівельників, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.452832" lon="30.601344"><name>Камера 50</name><desc>Броварський пр./ ст. м. Лівобережна, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.492322" lon="30.540826"><name>Камера 50</name><desc>міст Північний на правий берег, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.394649" lon="30.591239"><name>Камера 50</name><desc>міст Південний на лівий берег, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.395009" lon="30.590517"><name>Камера 50</name><desc>міст Південний на правий берег, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.507666" lon="30.508167"><name>Камера 50</name><desc>просп. Володимира Івасюка, 25, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.521647" lon="30.619629"><name>Камера 50</name><desc>просп.Червоної Калини, 56, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.515084" lon="30.616043"><name>Камера 50</name><desc>просп.Червоної Калини, 65, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.420328" lon="30.549073"><name>Камера 50</name><desc>бульв. Миколи Міхновського, 36, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.419049" lon="30.546285"><name>Камера 50</name><desc>бульв. Миколи Міхновського, 27, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.327939" lon="30.561004"><name>Камера 50</name><desc>Столичне шосе, 58, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.328135" lon="30.560800"><name>Камера 50</name><desc>Столичне шосе, 58, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.402692" lon="30.681791"><name>Камера 50</name><desc>Харківська площа (лівий проїзд), м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.402308" lon="30.682780"><name>Камера 50</name><desc>Харківська площа (правий проїзд), м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.478138" lon="30.617634"><name>Камера 50</name><desc>вул. Братиславська, 9-Г, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.510667" lon="30.596805"><name>Камера 50</name><desc>вул. Рональда Рейгана (ст. назва Теодора Драйзера), 32, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.504209" lon="30.439399"><name>Камера 50</name><desc>вул. Наталії Ужвій, 1, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.504729" lon="30.438248"><name>Камера 50</name><desc>просп. Правди, 58, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.505157" lon="30.458702"><name>Камера 50</name><desc>вул. Ярослава Івашкевича, 5, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.505091" lon="30.459498"><name>Камера 50</name><desc>вул. Автозаводська, 24/1, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.390343" lon="30.500534"><name>Камера 50</name><desc>просп. Голосіївський, 96, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.501489" lon="30.604527"><name>Камера 50</name><desc>вул. Рональда Рейгана (ст. назва Теодора Драйзера), 4, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.501701" lon="30.603791"><name>Камера 50</name><desc>вул. Рональда Рейгана (ст. назва Теодора Драйзера), 9, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.390329" lon="30.500938"><name>Камера 50</name><desc>просп. Голосііївський, 96, м. Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.479649" lon="30.453529"><name>Камера 50</name><desc>вул. Олени Теліги, 37, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.456731" lon="30.530181"><name>Камера 50</name><desc>Набережне шосе, 4, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.417382" lon="30.593149"><name>Камера 50</name><desc>Дніпровська набережна / вул. Причальна, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.467477" lon="30.625613"><name>Камера 50</name><desc>вул. Братиславська, 18, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.431336" lon="30.455483"><name>Камера 50</name><desc>Чоколівський бульвар, 24, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.492109" lon="30.540926"><name>Камера 50</name><desc>міст Північний на лівий берег, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.455612" lon="30.610071"><name>Камера 50</name><desc>Броварський пр./ вул. Будівельників, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.452832" lon="30.601344"><name>Камера 50</name><desc>Броварський пр./ ст. м. Лівобережна, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.492322" lon="30.540826"><name>Камера 50</name><desc>міст Північний на правий берег, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.394649" lon="30.591239"><name>Камера 50</name><desc>міст Південний на лівий берег, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.395009" lon="30.590517"><name>Камера 50</name><desc>міст Південний на правий берег, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.507666" lon="30.508167"><name>Камера 50</name><desc>просп. Володимира Івасюка, 25, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.521647" lon="30.619629"><name>Камера 50</name><desc>просп.Червоної Калини, 56, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.515084" lon="30.616043"><name>Камера 50</name><desc>просп.Червоної Калини, 65, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.420328" lon="30.549073"><name>Камера 50</name><desc>бульв. Миколи Міхновського, 36, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.419049" lon="30.546285"><name>Камера 50</name><desc>бульв. Миколи Міхновського, 27, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.327939" lon="30.561004"><name>Камера 50</name><desc>Столичне шосе, 58, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.328135" lon="30.560800"><name>Камера 50</name><desc>Столичне шосе, 58, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.402692" lon="30.681791"><name>Камера 50</name><desc>Харківська площа (лівий проїзд), м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.402308" lon="30.682780"><name>Камера 50</name><desc>Харківська площа (правий проїзд), м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.478138" lon="30.617634"><name>Камера 50</name><desc>вул. Братиславська, 9-Г, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.510667" lon="30.596805"><name>Камера 50</name><desc>вул. Рональда Рейгана (ст. назва Теодора Драйзера), 32, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.504209" lon="30.439399"><name>Камера 50</name><desc>вул. Наталії Ужвій, 1, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.504729" lon="30.438248"><name>Камера 50</name><desc>просп. Правди, 58, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.505157" lon="30.458702"><name>Камера 50</name><desc>вул. Ярослава Івашкевича, 5, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.505091" lon="30.459498"><name>Камера 50</name><desc>вул. Автозаводська, 24/1, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.390343" lon="30.500534"><name>Камера 50</name><desc>просп. Голосіївський, 96, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.501489" lon="30.604527"><name>Камера 50</name><desc>вул. Рональда Рейгана (ст. назва Теодора Драйзера), 4, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.501701" lon="30.603791"><name>Камера 50</name><desc>вул. Рональда Рейгана (ст. назва Теодора Драйзера), 9, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.390329" lon="30.500938"><name>Камера 50</name><desc>просп. Голосііївський, 96, м.Київ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
 <wpt lat="49.882843" lon="28.592221"><name>Камера 50</name><desc>вул. Одеська, 27, м. Бердичів</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
 <wpt lat="50.366258" lon="30.920632"><name>Камера 50</name><desc>вул. Броварська, 1-А, м. Бориспіль</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
 <wpt lat="50.366314" lon="30.920041"><name>Камера 50</name><desc>вул. Київський шлях, 2-Б, м. Бориспіль</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
 <wpt lat="49.784827" lon="30.159641"><name>Камера 50</name><desc>просп. Незалежності (ст. назва вул. Леваневського), 48, м. Біла Церква</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
 <wpt lat="49.785169" lon="30.123514"><name>Камера 50</name><desc>просп. Князя Володимира (біля вул. Надрічна, 96), м. Біла Церква</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
 <wpt lat="49.809675" lon="30.095856"><name>Камера 50</name><desc>бульв. Олександрійський, 54, м. Біла Церква</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.397032" lon="30.232410"><name>Камера 50</name><desc>с. Білогородка, вул. Володимирська (біля вул. Завальна 2) (в напрямку вул. Київська), Київська область</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.397032" lon="30.232410"><name>Камера 50</name><desc>біля вул. Завальна, 2, с. Білогородка, вул. Володимирська</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
 <wpt lat="48.490806" lon="34.971194"><name>Камера 50</name><desc>вул. Набережна Заводська, 64, м. Дніпро</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
 <wpt lat="48.444639" lon="35.073028"><name>Камера 50</name><desc>вул. Набережна Перемоги, 38-А, м. Дніпро</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
 <wpt lat="49.225992" lon="28.438422"><name>Камера 50</name><desc>вул. Келецька, 30, м. Вінниця</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
@@ -340,91 +340,161 @@
 <wpt lat="51.208032" lon="31.213326"><name>Камера 50</name><desc>М-01, 113+864 км (Київ-Чернігів-Нові Яриловичі)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
 <wpt lat="51.467590" lon="31.225893"><name>Камера 50</name><desc>Р-56, 6+801 км (Чернігів - Чорнобиль)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
 <wpt lat="51.542763" lon="31.441880"><name>Камера 50</name><desc>Н-27, 11+903 км (Чернігів-Мена-Сосниця-Грем’яч)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="51.476627" lon="31.302394"><name>Камера 50</name><desc>перехрестя пр-кт Миру - вул. Лісковицька (в напрямку вул. Шевченка), м. Чернігів</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.618894" lon="27.609172"><name>Камера 70</name><desc>М-06, 228 + 889 км (Київ-Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.553371" lon="30.283476"><name>Камера 50</name><desc>М07, 23 + 550 км (Київ - Ковель - Ягодин)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="46.303040" lon="30.641767"><name>Камера 50</name><desc>перехр. вул. Захисників України та Віталія Шума, м. Чорноморськ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="51.183526" lon="24.796231"><name>Камера 50</name><desc>М-19, 82+929 км (Доманове - Тереблече)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.515296" lon="30.783976"><name>Камера 50</name><desc>перехр. вул. Київська- вул. Героїв України – вул. Чорновола В’ячеслава (в напрямку м. Чернігів, зустрічний напрямок), м. Бровари</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.514333" lon="30.783599"><name>Камера 50</name><desc>перехр. вул. Київська- вул. Героїв України – вул. Чорновола В’ячеслава (в напрямку м. Чернігів, попутний напрямок), м. Бровари</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.506307" lon="30.777072"><name>Камера 50</name><desc>перехр. вул. Київська- вул. Шевченка (в напрямку м. Чернігів, зустрічний напрямок), м. Бровари</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.505590" lon="30.776793"><name>Камера 50</name><desc>перехр. вул. Київська- вул. Шевченка (в напрямку м. Чернігів, попутний напрямок), м. Бровари</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.758932" lon="23.801057"><name>Камера 50</name><desc>Н-13, 10+300 км (Львів – Самбір – Ужгород)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.873379" lon="24.164498"><name>Камера 50</name><desc>М-06, 532+842 км (Київ – Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.130971" lon="30.658137"><name>Камера 50</name><desc>вул. Київська 119, м. Обухів</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.239593" lon="28.467521"><name>Камера 50</name><desc>вул. В'ячеслава Чорновола (біля Київського мосту), м. Вінниця</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.223383" lon="28.551465"><name>Камера 50</name><desc>перехр. Немирівського шосе та вулиці Покровська, м. Вінниця</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.240647" lon="24.138377"><name>Камера 50</name><desc>Р-15, 137+290 км (Ковель - Володимир - Червоноград - Жовква)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.800333" lon="23.270835"><name>Камера 50</name><desc>М-11, 56+820 км (Львів – Шегині)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.664417" lon="32.053750"><name>Камера 50</name><desc>вул. Шевченка 107, м. Золотоноша</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.627301" lon="30.442579"><name>Камера 50</name><desc>Р-02, 23+557 км (Київ - Іванків - Овруч)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.788167" lon="23.704694"><name>Камера 50</name><desc>М-11, 24+490 км (Львів – Шегині)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.132694" lon="24.052655"><name>Камера 50</name><desc>Р-15, 151+021 км (Ковель - Володимир - Червоноград - Жовква)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.510119" lon="23.961017"><name>Камера 50</name><desc>М-06, 584+510 км (Київ - Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="48.983361" lon="24.636333"><name>Камера 50</name><desc>Н-10, 89+147 км (Н-10 Стрий-Мамалига)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.596378" lon="30.470570"><name>Камера 50</name><desc>перех. вул. Шолуденка - вул. Борисо-Глібська, м. Вишгород</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.581235" lon="30.494491"><name>Камера 50</name><desc>перех. просп. Шевченка - вул. Набережна,, м. Вишгород</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.809358" lon="30.095634"><name>Камера 50</name><desc>бульвар Олександрійський, 113 (смуга руху в напрямку вул. Соборна), м. Біла Церква</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.783180" lon="30.138515"><name>Камера 50</name><desc>м. Біла Церква, проспект Князя Володимира (спуск з шляхопроводу в напрямку вул. Людмили Павличенко), м. Біла Церква</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.785429" lon="30.154972"><name>Камера 50</name><desc>м. Біла Церква, просп. Незалежності, 40 смуга руху у напрямку вул. Людмили Павличенко, м. Біла Церква</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.005333" lon="24.247611"><name>Камера 50</name><desc>Н-10, 56+938 км (Стрий – Мамалига)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="45.841872" lon="29.627940"><name>Камера 50</name><desc>М-15, 141+319 км (Одеса-Рені)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="45.837074" lon="29.622003"><name>Камера 50</name><desc>М-15, 142+028 км (Одеса-Рені)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="48.969389" lon="24.704528"><name>Камера 90</name><desc>Н-09, 321+253 км (Мукачево-Львів)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.093917" lon="23.586250"><name>Камера 50</name><desc>М-06, 645+057 км (Київ – Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="48.476601" lon="25.258786"><name>Камера 50</name><desc>Н-10, 176+645 км (Стрий – Мамалига)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.185933" lon="30.218654"><name>Камера 70</name><desc>М-05, 38+825 км (Київ-Одеса)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.183132" lon="30.218108"><name>Камера 70</name><desc>М-05, 39+140 км (Київ-Одеса)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.752890" lon="23.941388"><name>Камера 50</name><desc>Т-14-16, 10+165 км (Львів - Пустомити - Меденичі)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="51.329269" lon="32.894986"><name>Камера 50</name><desc>М-02, 125+385 км (Кіпті-Глухів-Бачівськ)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="48.565340" lon="35.101132"><name>Камера 50</name><desc>М-30, 985+548 км (Стрий – Ізварине)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.644500" lon="26.203944"><name>Камера 50</name><desc>вул. Млинівська, 26, м. Рівне</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.616694" lon="26.271278"><name>Камера 50</name><desc>вул. Київська, 6, м. Рівне</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.626917" lon="26.224139"><name>Камера 50</name><desc>вул. Соборна, 364, м. Рівне</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.619583" lon="26.286333"><name>Камера 50</name><desc>вул. Захисників Маріуполя, 5, м. Рівне</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.634306" lon="26.265167"><name>Камера 50</name><desc>вул. Романа Шухевича, 2, м. Рівне</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.605518" lon="26.340630"><name>Камера 50</name><desc>М-06, 322+490 км (Київ - Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="48.675674" lon="32.890016"><name>Камера 50</name><desc>М-30, 784+099 км (Стрий-Ізварине)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.229639" lon="31.868611"><name>Камера 50</name><desc>перехр. вулиць Незалежності - Олеся Гончара, м. Сміла</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.616306" lon="26.206250"><name>Камера 50</name><desc>вул. Кулика і Гудачека, 10, м. Рівне</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.619134" lon="26.251968"><name>Камера 50</name><desc>перехр. вул. Соборна- В'ячеслава Чорновола - Міцкевича, м. Рівне</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="48.289245" lon="25.957433"><name>Камера 50</name><desc>вул. Січових Стрільців, 6, м. Чернівці</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.803534" lon="23.353220"><name>Камера 50</name><desc>М-11, 50+620 км (Львів-Шегині)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="48.336179" lon="35.026755"><name>Камера 50</name><desc>Н-08, 423+663 км (Бориспіль-Маріуполь)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.748889" lon="24.174667"><name>Камера 50</name><desc>Р-15, 72+938 км (Ковель-Володимир-Червоноград-Жовква)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="48.571333" lon="22.344306"><name>Камера 50</name><desc>М-06, 805+120 км (Київ-Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.260650" lon="28.661180"><name>Камера 50</name><desc>вул. Покровська, 21, м. Житомир</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.292845" lon="28.656590"><name>Камера 50</name><desc>вул. Покровська, 148а, м. Житомир</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.292893" lon="28.656333"><name>Камера 50</name><desc>вул. Покровська, 187, м. Житомир</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="48.802962" lon="30.560558"><name>Камера 50</name><desc>Н-16, 192+446 км (Золотоноша-Черкаси-Сміла-Умань)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="48.316058" lon="25.923310"><name>Камера 50</name><desc>вул.Хотинська, 3, м. Чернівці</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.228917" lon="31.906583"><name>Камера 50</name><desc>перехр. вул. Героїв Холодноярців - пров. Олексія Цибка, м. Сміла</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="48.571333" lon="22.344306"><name>Камера 50</name><desc>М-06, 805+120 км (Київ-Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="48.790500" lon="29.934833"><name>Камера 70</name><desc>М-30, 530+055 км (Стрий-Умань-Дніпро-Ізварине)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="46.967682" lon="32.000191"><name>Камера 50</name><desc>перехрестя вул. Марка Кропивницького та вул. Інженерна, м. Миколаїв</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.257528" lon="23.849306"><name>Камера 50</name><desc>перехр. вул. Шевченка та Олесницького, м. Стрий</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.761083" lon="25.400239"><name>Камера 50</name><desc>М-19, 155+608 км (Доманово-Ковель-Чернівці-Тереблече)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.768917" lon="25.399306"><name>Камера 50</name><desc>М-19, 154+741 км (Доманово-Ковель-Чернівці-Тереблече)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="48.662167" lon="22.364528"><name>Камера 50</name><desc>Н-13, 229+122 км (Львів-Самбір-Ужгород)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="48.361928" lon="22.859482"><name>Камера 50</name><desc>Н-09, 15+826 км (Мукачево-Львів)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.609055" lon="26.640870"><name>Камера 50</name><desc>М-06, 299+873 км (Київ-Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.608738" lon="26.640940"><name>Камера 50</name><desc>М-06, 299+894 км (Київ-Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.534167" lon="26.042139"><name>Камера 50</name><desc>М-06, 349+001 км (Київ-Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.546111" lon="26.066139"><name>Камера 50</name><desc>М-06, 346+900 км (Київ-Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.391199" lon="27.885225"><name>Камера 50</name><desc>М-30, 336+814 км (Стрий-Умань-Дніпро-Ізварине)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.391234" lon="27.886478"><name>Камера 50</name><desc>М-30, 336+906 км (Стрий-Умань-Дніпро-Ізварине)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.863920" lon="30.829376"><name>Камера 50</name><desc>Н-01, 80+444 км (Київ – Знам’янка)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.873391" lon="30.823603"><name>Камера 50</name><desc>Н-01, 79+010 км (Київ – Знам’янка)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.930267" lon="28.603913"><name>Камера 50</name><desc>М-21-01, 2 + 283 км (Північний під’їзд до м. Бердичева)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.272938" lon="28.666637"><name>Камера 50</name><desc>перехр. просп. Незалежності - вул. Отаманів Соколовських, м. Житомир</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.245238" lon="28.638642"><name>Камера 50</name><desc>вул. Чуднівська, 103, м. Житомир</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.815417" lon="24.203444"><name>Камера 50</name><desc>М-09, 110+049 км (Тернопіль-Львів-Рава-Руська)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="49.922342" lon="23.728940"><name>Камера 50</name><desc>М-10, 23+475 км (Львів-Краковець)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.113487" lon="25.692679"><name>Камера 50</name><desc>М-19, 250+096 км (Доманово-Ковель-Чернівці-Тереблече)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="48.629940" lon="31.063788"><name>Камера 50</name><desc>М-30, 619+385 км (Стрий-Умань-Дніпро-Ізварине)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.585588" lon="30.524827"><name>Камера 50</name><desc>Р-69, 27+784 км (Київ – Вишгород – Десна – Чернігів)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.525667" lon="30.912694"><name>Камера 50</name><desc>Н-07, 2+817 км (Київ-Суми-Юнаківка)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.564389" lon="30.822333"><name>Камера 50</name><desc>М-01-01, 0+459 км (Східний під'їзд до м. Броварів)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="50.547658" lon="30.303145"><name>Камера 50</name><desc>М-07, 21+843 км (Київ – Ковель – Ягодин)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
-<wpt lat="48.904972" lon="24.825028"><name>Камера 50</name><desc>Н-18, 4+482 км (Івано-Франківськ – Бучач – Тернопіль)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="51.476627" lon="31.302394"><name>Камера None</name><desc>перехрестя пр-кт Миру - вул. Лісковицька (в напрямку вул. Шевченка), м. Чернігів</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.618894" lon="27.609172"><name>Камера None</name><desc>М-06, 228 + 889 км (Київ-Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.553371" lon="30.283476"><name>Камера None</name><desc>М-07, 23 + 550 км (Київ - Ковель - Ягодин)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="46.303040" lon="30.641767"><name>Камера None</name><desc>перехр. вул. Захисників України та Віталія Шума, м. Чорноморськ</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="51.183526" lon="24.796231"><name>Камера None</name><desc>М-19, 82+929 км (Доманове - Тереблече)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.515296" lon="30.783976"><name>Камера None</name><desc>перехр. вул. Київська- вул. Героїв України – вул. Чорновола В’ячеслава (в напрямку м. Чернігів, зустрічний напрямок), м. Бровари</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.514333" lon="30.783599"><name>Камера None</name><desc>перехр. вул. Київська- вул. Героїв України – вул. Чорновола В’ячеслава (в напрямку м. Чернігів, попутний напрямок), м. Бровари</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.506307" lon="30.777072"><name>Камера None</name><desc>перехр. вул. Київська- вул. Шевченка (в напрямку м. Чернігів, зустрічний напрямок), м. Бровари</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.505590" lon="30.776793"><name>Камера None</name><desc>перехр. вул. Київська- вул. Шевченка (в напрямку м. Чернігів, попутний напрямок), м. Бровари</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.758932" lon="23.801057"><name>Камера None</name><desc>Н-13, 10+300 км (Львів – Самбір – Ужгород)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.873379" lon="24.164498"><name>Камера None</name><desc>М-06, 532+842 км (Київ – Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.130971" lon="30.658137"><name>Камера None</name><desc>вул. Київська 119, м. Обухів</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.239593" lon="28.467521"><name>Камера None</name><desc>вул. В'ячеслава Чорновола (біля Київського мосту), м. Вінниця</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.223383" lon="28.551465"><name>Камера None</name><desc>перехр. Немирівського шосе та вулиці Покровська, м. Вінниця</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.240647" lon="24.138377"><name>Камера None</name><desc>Р-15, 137+290 км (Ковель - Володимир - Червоноград - Жовква)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.800333" lon="23.270835"><name>Камера None</name><desc>М-11, 56+820 км (Львів – Шегині)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.664417" lon="32.053750"><name>Камера None</name><desc>вул. Шевченка 107, м. Золотоноша</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.627301" lon="30.442579"><name>Камера None</name><desc>Р-02, 23+557 км (Київ - Іванків - Овруч)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.788167" lon="23.704694"><name>Камера None</name><desc>М-11, 24+490 км (Львів – Шегині)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.132694" lon="24.052655"><name>Камера None</name><desc>Р-15, 151+021 км (Ковель - Володимир - Червоноград - Жовква)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.510119" lon="23.961017"><name>Камера None</name><desc>М-06, 584+510 км (Київ - Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.983361" lon="24.636333"><name>Камера None</name><desc>Н-10, 89+147 км (Н-10 Стрий-Мамалига)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.596378" lon="30.470570"><name>Камера None</name><desc>перех. вул. Шолуденка - вул. Борисо-Глібська, м. Вишгород</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.581235" lon="30.494491"><name>Камера None</name><desc>перех. просп. Шевченка - вул. Набережна,, м. Вишгород</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.809358" lon="30.095634"><name>Камера None</name><desc>бульвар Олександрійський, 113 (смуга руху в напрямку вул. Соборна), м. Біла Церква</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.783180" lon="30.138515"><name>Камера None</name><desc>м. Біла Церква, проспект Князя Володимира (спуск з шляхопроводу в напрямку вул. Людмили Павличенко), м. Біла Церква</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.785429" lon="30.154972"><name>Камера None</name><desc>м. Біла Церква, просп. Незалежності, 40 смуга руху у напрямку вул. Людмили Павличенко, м. Біла Церква</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.005333" lon="24.247611"><name>Камера None</name><desc>Н-10, 56+938 км (Стрий – Мамалига)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="45.841872" lon="29.627940"><name>Камера None</name><desc>М-15, 141+319 км (Одеса-Рені)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="45.837074" lon="29.622003"><name>Камера None</name><desc>М-15, 142+028 км (Одеса-Рені)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.969389" lon="24.704528"><name>Камера None</name><desc>Н-09, 321+253 км (Мукачево-Львів)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.093917" lon="23.586250"><name>Камера None</name><desc>М-06, 645+057 км (Київ – Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.476601" lon="25.258786"><name>Камера None</name><desc>Н-10, 176+645 км (Стрий – Мамалига)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.185933" lon="30.218654"><name>Камера None</name><desc>М-05, 38+825 км (Київ-Одеса)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.183132" lon="30.218108"><name>Камера None</name><desc>М-05, 39+140 км (Київ-Одеса)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.752890" lon="23.941388"><name>Камера None</name><desc>Т-14-16, 10+165 км (Львів - Пустомити - Меденичі)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="51.329269" lon="32.894986"><name>Камера None</name><desc>М-02, 125+385 км (Кіпті-Глухів-Бачівськ)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.565340" lon="35.101132"><name>Камера None</name><desc>М-30, 985+548 км (Стрий – Ізварине)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.644500" lon="26.203944"><name>Камера None</name><desc>вул. Млинівська, 26, Рівне</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.616694" lon="26.271278"><name>Камера None</name><desc>вул. Київська, 6, Рівне</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.626917" lon="26.224139"><name>Камера None</name><desc>вул. Соборна, 364, Рівне</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.619583" lon="26.286333"><name>Камера None</name><desc>вул. Захисників Маріуполя, 5, Рівне</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.634306" lon="26.265167"><name>Камера None</name><desc>вул. Романа Шухевича, 2, Рівне</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.605518" lon="26.340630"><name>Камера None</name><desc>М-06, 322+490 км (Київ - Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.675674" lon="32.890016"><name>Камера None</name><desc>М-30, 784+099 км (Стрий-Ізварине)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.229639" lon="31.868611"><name>Камера None</name><desc>перехр. вулиць Незалежності - Олеся Гончара, м. Сміла</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.616306" lon="26.206250"><name>Камера None</name><desc>вул. Кулика і Гудачека, 10, м. Рівне</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.619134" lon="26.251968"><name>Камера None</name><desc>перехр. вул. Соборна- В'ячеслава Чорновола - Міцкевича, м. Рівне</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.289245" lon="25.957433"><name>Камера None</name><desc>вул. Січових Стрільців, 6, м. Чернівці</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.803534" lon="23.353220"><name>Камера None</name><desc>М-11, 50+620 км (Львів-Шегині)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.336179" lon="35.026755"><name>Камера None</name><desc>Н-08, 423+663 км (Бориспіль-Маріуполь)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.748889" lon="24.174667"><name>Камера None</name><desc>Р-15, 72+938 км (Ковель-Володимир-Червоноград-Жовква)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.571333" lon="22.344306"><name>Камера None</name><desc>М-06, 805+120 км (Київ-Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.260650" lon="28.661180"><name>Камера None</name><desc>вул. Покровська, 21, м. Житомир</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.292845" lon="28.656590"><name>Камера None</name><desc>вул. Покровська, 148а, м. Житомир</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.292893" lon="28.656333"><name>Камера None</name><desc>вул. Покровська, 187, м. Житомир</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.802962" lon="30.560558"><name>Камера None</name><desc>Н-16, 192+446 км (Золотоноша-Черкаси-Сміла-Умань)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.316058" lon="25.923310"><name>Камера None</name><desc>вул.Хотинська, 3, м. Чернівці</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.228917" lon="31.906583"><name>Камера None</name><desc>перехр. вул. Героїв Холодноярців - пров. Олексія Цибка, м. Сміла</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.571333" lon="22.344306"><name>Камера None</name><desc>М-06, 805+120 км (Київ-Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.790500" lon="29.934833"><name>Камера None</name><desc>М-30, 530+055 км (Стрий-Умань-Дніпро-Ізварине)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="46.967682" lon="32.000191"><name>Камера None</name><desc>перехрестя вул. Марка Кропивницького та вул. Інженерна, м. Миколаїв</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.257528" lon="23.849306"><name>Камера None</name><desc>перехр. вул. Шевченка та Олесницького, м. Стрий</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.761083" lon="25.400239"><name>Камера None</name><desc>М-19, 155+608 км (Доманово-Ковель-Чернівці-Тереблече)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.768917" lon="25.399306"><name>Камера None</name><desc>М-19, 154+741 км (Доманово-Ковель-Чернівці-Тереблече)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.662167" lon="22.364528"><name>Камера None</name><desc>Н-13, 229+122 км (Львів-Самбір-Ужгород)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.361928" lon="22.859482"><name>Камера None</name><desc>Н-09, 15+826 км (Мукачево-Львів)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.609055" lon="26.640870"><name>Камера None</name><desc>М-06, 299+873 км (Київ-Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.608738" lon="26.640940"><name>Камера None</name><desc>М-06, 299+894 км (Київ-Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.534167" lon="26.042139"><name>Камера None</name><desc>М-06, 349+001 км (Київ-Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.546111" lon="26.066139"><name>Камера None</name><desc>М-06, 346+900 км (Київ-Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.391199" lon="27.885225"><name>Камера None</name><desc>М-30, 336+814 км (Стрий-Умань-Дніпро-Ізварине)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.391234" lon="27.886478"><name>Камера None</name><desc>М-30, 336+906 км (Стрий-Умань-Дніпро-Ізварине)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.863920" lon="30.829376"><name>Камера None</name><desc>Н-01, 80+444 км (Київ – Знам’янка)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.873391" lon="30.823603"><name>Камера None</name><desc>Н-01, 79+010 км (Київ – Знам’янка)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.930267" lon="28.603913"><name>Камера None</name><desc>М-21-01, 2 + 283 км (Північний під’їзд до м. Бердичева)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.272938" lon="28.666637"><name>Камера None</name><desc>перехр. просп. Незалежності - вул. Отаманів Соколовських, м. Житомир</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.245238" lon="28.638642"><name>Камера None</name><desc>вул. Чуднівська, 103, м. Житомир</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.815417" lon="24.203444"><name>Камера None</name><desc>М-09, 110+049 км (Тернопіль-Львів-Рава-Руська)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.922342" lon="23.728940"><name>Камера None</name><desc>М-10, 23+475 км (Львів-Краковець)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.113487" lon="25.692679"><name>Камера None</name><desc>М-19, 250+096 км (Доманово-Ковель-Чернівці-Тереблече)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.629940" lon="31.063788"><name>Камера None</name><desc>М-30, 619+385 км (Стрий-Умань-Дніпро-Ізварине)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.585588" lon="30.524827"><name>Камера None</name><desc>Р-69, 27+784 км (Київ – Вишгород – Десна – Чернігів)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.525667" lon="30.912694"><name>Камера None</name><desc>Н-07, 2+817 км (Київ-Суми-Юнаківка)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.564389" lon="30.822333"><name>Камера None</name><desc>М-01-01, 0+459 км (Східний під'їзд до м. Броварів)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.547658" lon="30.303145"><name>Камера None</name><desc>М-07, 21+843 км (Київ – Ковель – Ягодин)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.904972" lon="24.825028"><name>Камера None</name><desc>Н-18, 4+482 км (Івано-Франківськ – Бучач – Тернопіль)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.565473" lon="35.101176"><name>Камера None</name><desc>М-30, 985+568 км (Стрий – Ізварине)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.343694" lon="25.683417"><name>Камера None</name><desc>М-19, 349+545 км (Доманово – Ковель – Чернівці – Тереблече)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.803140" lon="23.049533"><name>Камера None</name><desc>М-11, 73+602 км (Львів – Шегині)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.748306" lon="25.210750"><name>Камера None</name><desc>Н-22, 80+055 км (Устилуг – Луцьк – Рівне)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.281167" lon="23.876333"><name>Камера None</name><desc>М-06, 611+966 км (Київ – Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="46.482427" lon="30.685887"><name>Камера None</name><desc>м. Одеса, перехрестя вулиць Михайла Грушевського – Проценка – Бродської, м. Одеса</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="46.442869" lon="30.727002"><name>Камера None</name><desc>м. Одеса, перехрестя Люстдорфської дороги та вул. Бреуса, м. Одеса</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.746972" lon="23.917000"><name>Камера None</name><desc>Т-14-16, 12+092 км (Львів – Пустомити – Меденичі)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.421970" lon="32.089717"><name>Камера None</name><desc>м. Черкаси, перехрестя вул. Благовісна-вул. Юрія Іллєнка, м. Черкаси</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.445725" lon="32.014118"><name>Камера None</name><desc>м. Черкаси, вул. Руставі 3, до перехрестя вул. Руставі – вул. Академіка Корольова, м. Черкаси</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.411496" lon="32.060488"><name>Камера None</name><desc>м. Черкаси, перехрестя вул. В’ячеслава Чорновола – вул. Івана Мазепи, м. Черкаси</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.476239" lon="32.000036"><name>Камера None</name><desc>м. Черкаси, перехрестя вул. Канівської – вул. Лісової, м. Черкаси</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.451337" lon="32.032360"><name>Камера None</name><desc>м. Черкаси, перехрестя вул. Надпільної – вул. Казбетської, м. Черкаси</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.430445" lon="32.070046"><name>Камера None</name><desc>м. Черкаси, перехрестя вул. Пастерівської – вул. Надпільної, м. Черкаси</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.418906" lon="32.090648"><name>Камера None</name><desc>м. Черкаси, перехрестя вул. Чехова – вул. Надпільної, м. Черкаси</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.305167" lon="25.086722"><name>Камера None</name><desc>Р-24, 73+527 км (Татарів – Косів – Коломия – Борщів – Кам’янець-Подільський)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.836306" lon="24.794278"><name>Камера None</name><desc>Н-10, 116+334 км (Стрий – Івано-Франківськ – Чернівці – Мамалига)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.991306" lon="23.951250"><name>Камера None</name><desc>Н-10, 33+892 км (Стрий – Івано-Франківськ – Чернівці – Мамалига)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.005594" lon="24.289321"><name>Камера None</name><desc>Н-10, 60+021 км (Стрий – Івано-Франківськ – Чернівці – Мамалига)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.550716" lon="25.581184"><name>Камера None</name><desc>м. Тернопіль, вул. Руська (дамба Тернопільського ставу) в напрямку до вул. Над Ставом, м. Тернопіль</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.551216" lon="25.574611"><name>Камера None</name><desc>м. Тернопіль, вул. Руська (дамба Тернопільського ставу) в напрямку до вул. Мазепи, м. Тернопіль</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.625278" lon="26.246944"><name>Камера None</name><desc>м. Рівне, перехрестя просп. Миру – вул. Шевченка (в напрямку вул. Тараса Давидюка), м. Рівне</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.633219" lon="26.276711"><name>Камера None</name><desc>м. Рівне, вул. В. Червонія, 26, м. Рівне</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.631000" lon="26.258600"><name>Камера None</name><desc>м. Рівне, перехрестя вулиць Р. Шухевича – А. Мельника, м. Рівне</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.612214" lon="26.267600"><name>Камера None</name><desc>м. Рівне перехрестя вулиць С. Бандери – С. Крушельницької, м. Рівне</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.632450" lon="26.200717"><name>Камера None</name><desc>м. Рівне, вул. Кулика і Гудачека, 32, м. Рівне</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.639436" lon="26.206989"><name>Камера None</name><desc>м. Рівне, перехрестя вул. Соборна – Князя Острозького, м. Рівне</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.914153" lon="28.590520"><name>Камера None</name><desc>м. Бердичів, вул. Житомирська, 76, м. Бердичів</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.759060" lon="25.362482"><name>Камера None</name><desc>м. Луцьк просп. Соборності, 32 (в напрямку вул. Воїнів-Афганців зустрічний напрямок), м. Луцьк</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.759072" lon="25.362455"><name>Камера None</name><desc>м. Луцьк, просп. Соборності, 32 (в напрямку вул. Воїнів-Афганців попутний напрямок), м. Луцьк</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.765468" lon="25.369189"><name>Камера None</name><desc>м. Луцьк, просп. Соборності, 6 (в напрямку пл. Героїв Майдану), м. Луцьк</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.765447" lon="25.369189"><name>Камера None</name><desc>м. Луцьк, просп. Соборності, 6 (в напрямку вул. Назарія Яремчука), м. Луцьк</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.756394" lon="25.356253"><name>Камера None</name><desc>м. Луцьк,просп. Соборності, 43 (в напрямку вул. Карпенка-Карого), м. Луцьк</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.756392" lon="25.356258"><name>Камера None</name><desc>м. Луцьк,просп. Соборності, 43 (в напрямку вул.В'ячеслава Чорновола), м. Луцьк</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.186389" lon="30.311472"><name>Камера None</name><desc>м. Васильків, перех. проспекту Київський Шлях - пров. Гетьманський, Васильків</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.192594" lon="25.414826"><name>Камера None</name><desc>М-06, 413+891 км (Київ – Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.667614" lon="26.161255"><name>Камера None</name><desc>Н-22, 153+097 км (Устилуг – Рівне)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.667222" lon="26.162865"><name>Камера None</name><desc>Н-22, 153+200 км (Устилуг – Рівне)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="51.050444" lon="31.882778"><name>Камера None</name><desc>м. Ніжин перехрестя вул. Набережна - вул. Яворського (в напрямку вул. Воздвиженська), м. Ніжин</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.018080" lon="24.691684"><name>Камера None</name><desc>Н-09, 326+983 км (Мукачево – Львів)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.439462" lon="25.581923"><name>Камера None</name><desc>Н-10, 202+003 км (Стрий – Мамалига)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.406428" lon="28.528286"><name>Камера None</name><desc>М-21, 284+313 км (Виступовичі – Житомир – Могилів-Подільський)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.411897" lon="28.528073"><name>Камера None</name><desc>М-21, 283+714 км (Виступовичі – Житомир – Могилів-Подільський)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="47.957056" lon="33.436028"><name>Камера None</name><desc>м. Кривий Ріг, перехр. просп. 200 річчя Кривого Рогу вул. Виноградна (в напрямку майдану Олександра Химиченка), м. Кривий Ріг</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="47.907861" lon="33.386333"><name>Камера None</name><desc>м. Кривий Ріг, просп. Миру, 31 (перехр. з вул. Залізна) (в напрямку площі 95 квартал), м. Кривий Ріг</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="47.907556" lon="33.386250"><name>Камера None</name><desc>м. Кривий Ріг, просп. Миру, 31 (перехр. з вул. Залізна) (в напрямку вул. Святогеоргіївська), м. Кривий Ріг</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="47.945000" lon="33.425472"><name>Камера None</name><desc>м. Кривий Ріг, перехр. вул. Володимира Великого - вул. Генерала Радієвського (в напрямку вул. Катеринівська), м. Кривий Ріг</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="47.945306" lon="33.425667"><name>Камера None</name><desc>м. Кривий Ріг, перехр. вул. Володимира Великого - вул. Генерала Радієвського (в напрямку майдан Олександра Химиченка), м. Кривий Ріг</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.050861" lon="33.484861"><name>Камера None</name><desc>м. Кривий Ріг, перехр. вул. Сергія Колачевського - вул. Небесної Сотні - вул. Євгена Чикаленка (в напрямку вул. Старобешівська), м. Кривий Ріг</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.020811" lon="28.635206"><name>Камера None</name><desc>М-21, 206+836 км (Виступовичі – Житомир – Могилів-Подільський)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.014067" lon="28.633433"><name>Камера None</name><desc>М-21, 207+593 км (Виступовичі – Житомир – Могилів-Подільський)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.799083" lon="24.880278"><name>Камера None</name><desc>М-09, 57+860 км (Тернопіль – Рава-Руська)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.529488" lon="30.795362"><name>Камера None</name><desc>м. Бровари, перехр. вул. Київська - вул. Лісова (в напрямку м. Київ), м. Бровари</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.405738" lon="22.805171"><name>Камера None</name><desc>Н-09, 8+779 км (Мукачево – Львів)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.431602" lon="22.779437"><name>Камера None</name><desc>Н-09, 4+999 км (Мукачево – Львів)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.050444" lon="33.484889"><name>Камера None</name><desc>м. Кривий Ріг, перехр. вул. Сергія Колачевського - вул. Небесної Сотні - вул. Євгена Чикаленка (в напрямку вул. Таїсії Буряченко), м. Кривий Ріг</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.625278" lon="26.246944"><name>Камера None</name><desc>м. Рівне, перехрестя просп. Миру – вул. Шевченка (в напрямку вул. Симона Петлюри), м. Рівне</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="51.022028" lon="31.884500"><name>Камера None</name><desc>м. Ніжин вул. Шевченка, 109, м. Ніжин</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="51.039278" lon="31.893556"><name>Камера None</name><desc>м. Ніжин перехрестя вул. Незалежності - вул. Синяківська (в напрямку вул. Б. Хмельницького), м. Ніжин</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="51.047167" lon="31.862111"><name>Камера None</name><desc>м. Ніжин перехрестя вул. Овдіївська - вул. Коцюбинського (в напрямку площі І. Франка), м. Ніжин</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.534086" lon="25.011687"><name>Камера None</name><desc>Р-24, 111+311 км (Татарів – Кам’янець-Подільський)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="48.533473" lon="25.013106"><name>Камера None</name><desc>Р-24, 111+188 км (Татарів – Кам’янець-Подільський)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.751583" lon="25.025528"><name>Камера None</name><desc>М-09, 45+800 км (Тернопіль – Рава-Руська)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="46.471333" lon="30.617972"><name>Камера None</name><desc>М-28-01, 24+864 км (Об’їзд м. Одеси)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="46.471194" lon="30.618000"><name>Камера None</name><desc>М-28-01, 24+876 км (Об’їзд м. Одеси)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.781472" lon="23.629806"><name>Камера None</name><desc>М-11, 30+065 км (Львів – Шегині)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.960180" lon="24.393701"><name>Камера None</name><desc>М-06, 506+348 км (Київ – Чоп)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="49.182694" lon="28.648139"><name>Камера None</name><desc>М-30, 408+437 км (Стрий – Умань – Дніпро – Ізварине)</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.590889" lon="27.582417"><name>Камера None</name><desc>м. Звягель, перехрестя вул. Коростенська – вул. Шепетівська – вул. Шевченка (в напрямку автодороги М-06 Київ-Чоп, попутний напрямок), м. Звягель</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
+<wpt lat="50.590905" lon="27.582433"><name>Камера None</name><desc>м. Звягель, перехрестя вул. Коростенська – вул. Шепетівська – вул. Шевченка (в напрямку автодороги М-06 Київ-Чоп, зустрічний напрямок), м. Звягель</desc><sym>Speed Camera</sym><type>speed_camera</type></wpt>
 </gpx>

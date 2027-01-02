@@ -1,4 +1,4 @@
-[{"bbox": [63.829239, -22.660189, 65.011858, -14.172823], "code": "is", "count": 19, "en": "Iceland", "fetched": "2026-11-21", "group": "eu", "iso": "IS", "legal": "ok", "license": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)", "name": "Ísland", "source": "OpenStreetMap (Overpass)", "uk": "Ісландія", "units": "kmh", "updated": "2026-11-21"},
+[{"bbox": [63.829239, -22.660189, 65.011858, -14.172823], "code": "is", "count": 19, "en": "Iceland", "fetched": "2027-01-02", "group": "eu", "iso": "IS", "legal": "ok", "license": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)", "name": "Ísland", "source": "OpenStreetMap (Overpass)", "uk": "Ісландія", "units": "kmh", "updated": "2026-11-21"},
 ["o11113803699", 63.854772, -22.430499, 90, "Ísland", null],
 ["o11113855987", 63.94229, -20.912051, 90, "Ísland", null],
 ["o11113900782", 64.044008, -22.602572, 90, "Ísland", null],

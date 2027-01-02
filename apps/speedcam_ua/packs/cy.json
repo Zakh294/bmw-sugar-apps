@@ -1,4 +1,4 @@
-[{"bbox": [34.662766, 32.397526, 35.555262, 34.217941], "code": "cy", "count": 235, "en": "Cyprus", "fetched": "2026-11-21", "group": "eu", "iso": "CY", "legal": "banned", "license": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)", "name": "Κύπρος", "source": "OpenStreetMap (Overpass)", "uk": "Кіпр", "units": "kmh", "updated": "2026-11-21"},
+[{"bbox": [34.662766, 32.397526, 35.555262, 34.217941], "code": "cy", "count": 235, "en": "Cyprus", "fetched": "2027-01-02", "group": "eu", "iso": "CY", "legal": "banned", "license": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)", "name": "Κύπρος", "source": "OpenStreetMap (Overpass)", "uk": "Кіпр", "units": "kmh", "updated": "2026-11-21"},
 ["o10583288363", 34.68337, 33.030441, 50, "Κύπρος", null],
 ["o10583288364", 34.687914, 33.044373, 50, "Κύπρος", 180],
 ["o10583301752", 35.151779, 33.37464, 50, "Κύπρος", null],

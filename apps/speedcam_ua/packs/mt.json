@@ -1,4 +1,4 @@
-[{"bbox": [35.838527, 14.397975, 35.952745, 14.518307], "code": "mt", "count": 21, "en": "Malta", "fetched": "2026-11-21", "group": "eu", "iso": "MT", "legal": "ok", "license": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)", "name": "Malta", "source": "OpenStreetMap (Overpass)", "uk": "Мальта", "units": "kmh", "updated": "2026-11-21"},
+[{"bbox": [35.838527, 14.397975, 35.952745, 14.518307], "code": "mt", "count": 21, "en": "Malta", "fetched": "2027-01-02", "group": "eu", "iso": "MT", "legal": "ok", "license": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)", "name": "Malta", "source": "OpenStreetMap (Overpass)", "uk": "Мальта", "units": "kmh", "updated": "2026-11-21"},
 ["o10567205269", 35.94696, 14.399182, 80, "Malta", null],
 ["o1145507877", 35.838527, 14.503892, 60, "Malta", null],
 ["o12179638841", 35.90443, 14.463043, 60, "Malta", 245],

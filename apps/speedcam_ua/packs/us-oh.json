@@ -1,4 +1,4 @@
-[{"bbox": [39.287399, -84.140624, 41.722397, -80.699686], "code": "us-oh", "count": 42, "en": "Ohio", "fetched": "2026-11-21", "group": "us", "iso": "US-OH", "legal": "ok", "license": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)", "name": "Ohio", "source": "OpenStreetMap (Overpass)", "uk": "Ohio", "units": "mph", "updated": "2026-11-21"},
+[{"bbox": [39.287399, -84.140624, 41.722397, -80.699686], "code": "us-oh", "count": 42, "en": "Ohio", "fetched": "2027-01-02", "group": "us", "iso": "US-OH", "legal": "ok", "license": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)", "name": "Ohio", "source": "OpenStreetMap (Overpass)", "uk": "Ohio", "units": "mph", "updated": "2026-11-21"},
 ["o10226431676", 41.194265, -80.699686, 104.6, "Ohio", null],
 ["o10294314095", 41.444996, -81.76483, 40.2, "Gatso GS-12 · Ohio", null],
 ["o10316025188", 41.447098, -81.663504, 40.2, "Gatso RT4 · Ohio", null],

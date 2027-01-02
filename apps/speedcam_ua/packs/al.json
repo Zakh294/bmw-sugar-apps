@@ -1,4 +1,4 @@
-[{"bbox": [41.112812, 19.6749, 41.572079, 20.027031], "code": "al", "count": 24, "en": "Albania", "fetched": "2026-11-21", "group": "eu", "iso": "AL", "legal": "ok", "license": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)", "name": "Shqipëria", "source": "OpenStreetMap (Overpass)", "uk": "Албанія", "units": "kmh", "updated": "2026-11-21"},
+[{"bbox": [41.112812, 19.6749, 41.572079, 20.027031], "code": "al", "count": 24, "en": "Albania", "fetched": "2027-01-02", "group": "eu", "iso": "AL", "legal": "ok", "license": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)", "name": "Shqipëria", "source": "OpenStreetMap (Overpass)", "uk": "Албанія", "units": "kmh", "updated": "2026-11-21"},
 ["o10796615572", 41.279136, 19.855093, 110, "234218", null],
 ["o10796615587", 41.284032, 19.853097, 80, "221081", null],
 ["o14088028031", 41.284822, 19.856079, 60, "Shqipëria", null],

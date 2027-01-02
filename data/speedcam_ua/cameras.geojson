@@ -3,8 +3,8 @@
  "name": "speedcams_ua",
  "meta": {
   "source": "https://patrolpolice.gov.ua/automatic_fixation/informatsiya-pro-vstanovleni-kaf/",
-  "fetched": "2026-12-07",
-  "count": 426
+  "fetched": "2027-01-02",
+  "count": 496
  },
  "features": [
   {
@@ -21,7 +21,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "вул. Олени Теліги, 37",
     "type": "city"
    }
@@ -40,7 +40,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "Набережне шосе, 4",
     "type": "city"
    }
@@ -59,7 +59,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "Дніпровська набережна / вул. Причальна",
     "type": "city"
    }
@@ -78,7 +78,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "вул. Братиславська, 18",
     "type": "city"
    }
@@ -97,7 +97,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "Чоколівський бульвар, 24",
     "type": "city"
    }
@@ -116,7 +116,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "міст Північний на лівий берег",
     "type": "city"
    }
@@ -135,7 +135,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "Броварський пр./ вул. Будівельників",
     "type": "city"
    }
@@ -154,7 +154,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "Броварський пр./ ст. м. Лівобережна",
     "type": "city"
    }
@@ -173,7 +173,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "міст Північний на правий берег",
     "type": "city"
    }
@@ -192,7 +192,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "міст Південний на лівий берег",
     "type": "city"
    }
@@ -211,7 +211,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "міст Південний на правий берег",
     "type": "city"
    }
@@ -230,7 +230,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "просп. Володимира Івасюка, 25",
     "type": "city"
    }
@@ -249,7 +249,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "просп.Червоної Калини, 56",
     "type": "city"
    }
@@ -268,7 +268,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "просп.Червоної Калини, 65",
     "type": "city"
    }
@@ -287,7 +287,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "бульв. Миколи Міхновського, 36",
     "type": "city"
    }
@@ -306,7 +306,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "бульв. Миколи Міхновського, 27",
     "type": "city"
    }
@@ -325,7 +325,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "Столичне шосе, 58",
     "type": "city"
    }
@@ -344,7 +344,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "Столичне шосе, 58",
     "type": "city"
    }
@@ -363,7 +363,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "Харківська площа (лівий проїзд)",
     "type": "city"
    }
@@ -382,7 +382,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "Харківська площа (правий проїзд)",
     "type": "city"
    }
@@ -401,7 +401,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "вул. Братиславська, 9-Г",
     "type": "city"
    }
@@ -420,7 +420,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "вул. Рональда Рейгана (ст. назва Теодора Драйзера), 32",
     "type": "city"
    }
@@ -439,7 +439,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "вул. Наталії Ужвій, 1",
     "type": "city"
    }
@@ -458,7 +458,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "просп. Правди, 58",
     "type": "city"
    }
@@ -477,7 +477,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "вул. Ярослава Івашкевича, 5",
     "type": "city"
    }
@@ -496,7 +496,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "вул. Автозаводська, 24/1",
     "type": "city"
    }
@@ -515,7 +515,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "просп. Голосіївський, 96",
     "type": "city"
    }
@@ -534,7 +534,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "вул. Рональда Рейгана (ст. назва Теодора Драйзера), 4",
     "type": "city"
    }
@@ -553,7 +553,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "вул. Рональда Рейгана (ст. назва Теодора Драйзера), 9",
     "type": "city"
    }
@@ -572,7 +572,7 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "м. Київ",
+    "region": "м.Київ",
     "place": "просп. Голосііївський, 96",
     "type": "city"
    }
@@ -705,8 +705,8 @@
     "limit": 50,
     "road": null,
     "km": null,
-    "region": "Київська область",
-    "place": "с. Білогородка, вул. Володимирська (біля вул. Завальна 2) (в напрямку вул. Київська)",
+    "region": "с. Білогородка, вул. Володимирська",
+    "place": "біля вул. Завальна, 2",
     "type": "city"
    }
   },
@@ -6459,7 +6459,7 @@
    },
    "properties": {
     "id": 340,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Чернігів",
@@ -6478,10 +6478,10 @@
    },
    "properties": {
     "id": 341,
-    "limit": 70,
+    "limit": null,
     "road": "М-06",
     "km": "228 + 889",
-    "region": "Житомирська область",
+    "region": "Житомирська",
     "place": "Київ-Чоп",
     "type": "highway"
    }
@@ -6497,10 +6497,10 @@
    },
    "properties": {
     "id": 342,
-    "limit": 50,
-    "road": "М07",
+    "limit": null,
+    "road": "М-07",
     "km": "23 + 550",
-    "region": "Київська область",
+    "region": "Київська",
     "place": "Київ - Ковель - Ягодин",
     "type": "highway"
    }
@@ -6516,7 +6516,7 @@
    },
    "properties": {
     "id": 343,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Чорноморськ",
@@ -6535,10 +6535,10 @@
    },
    "properties": {
     "id": 344,
-    "limit": 50,
+    "limit": null,
     "road": "М-19",
     "km": "82+929",
-    "region": "Волинська область",
+    "region": "Волинська",
     "place": "Доманове - Тереблече",
     "type": "highway"
    }
@@ -6554,7 +6554,7 @@
    },
    "properties": {
     "id": 345,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Бровари",
@@ -6573,7 +6573,7 @@
    },
    "properties": {
     "id": 346,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Бровари",
@@ -6592,7 +6592,7 @@
    },
    "properties": {
     "id": 347,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Бровари",
@@ -6611,7 +6611,7 @@
    },
    "properties": {
     "id": 348,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Бровари",
@@ -6630,10 +6630,10 @@
    },
    "properties": {
     "id": 349,
-    "limit": 50,
+    "limit": null,
     "road": "Н-13",
     "km": "10+300",
-    "region": "Львівська область",
+    "region": "Львівська",
     "place": "Львів – Самбір – Ужгород",
     "type": "highway"
    }
@@ -6649,10 +6649,10 @@
    },
    "properties": {
     "id": 350,
-    "limit": 50,
+    "limit": null,
     "road": "М-06",
     "km": "532+842",
-    "region": "Львівська область",
+    "region": "Львівська",
     "place": "Київ – Чоп",
     "type": "highway"
    }
@@ -6668,7 +6668,7 @@
    },
    "properties": {
     "id": 351,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Обухів",
@@ -6687,7 +6687,7 @@
    },
    "properties": {
     "id": 352,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Вінниця",
@@ -6706,7 +6706,7 @@
    },
    "properties": {
     "id": 353,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Вінниця",
@@ -6725,10 +6725,10 @@
    },
    "properties": {
     "id": 354,
-    "limit": 50,
+    "limit": null,
     "road": "Р-15",
     "km": "137+290",
-    "region": "Львівська область",
+    "region": "Львівська",
     "place": "Ковель - Володимир - Червоноград - Жовква",
     "type": "highway"
    }
@@ -6744,10 +6744,10 @@
    },
    "properties": {
     "id": 355,
-    "limit": 50,
+    "limit": null,
     "road": "М-11",
     "km": "56+820",
-    "region": "Львівська область",
+    "region": "Львівська",
     "place": "Львів – Шегині",
     "type": "highway"
    }
@@ -6763,7 +6763,7 @@
    },
    "properties": {
     "id": 356,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Золотоноша",
@@ -6782,10 +6782,10 @@
    },
    "properties": {
     "id": 357,
-    "limit": 50,
+    "limit": null,
     "road": "Р-02",
     "km": "23+557",
-    "region": "Київська область",
+    "region": "Київська",
     "place": "Київ - Іванків - Овруч",
     "type": "highway"
    }
@@ -6801,10 +6801,10 @@
    },
    "properties": {
     "id": 358,
-    "limit": 50,
+    "limit": null,
     "road": "М-11",
     "km": "24+490",
-    "region": "Львівська область",
+    "region": "Львівська",
     "place": "Львів – Шегині",
     "type": "highway"
    }
@@ -6820,10 +6820,10 @@
    },
    "properties": {
     "id": 359,
-    "limit": 50,
+    "limit": null,
     "road": "Р-15",
     "km": "151+021",
-    "region": "Львівська область",
+    "region": "Львівська",
     "place": "Ковель - Володимир - Червоноград - Жовква",
     "type": "highway"
    }
@@ -6839,10 +6839,10 @@
    },
    "properties": {
     "id": 360,
-    "limit": 50,
+    "limit": null,
     "road": "М-06",
     "km": "584+510",
-    "region": "Львівська область",
+    "region": "Львівська",
     "place": "Київ - Чоп",
     "type": "highway"
    }
@@ -6858,10 +6858,10 @@
    },
    "properties": {
     "id": 361,
-    "limit": 50,
+    "limit": null,
     "road": "Н-10",
     "km": "89+147",
-    "region": "Івано-Франківська область",
+    "region": "Івано-Франківська",
     "place": "Н-10 Стрий-Мамалига",
     "type": "highway"
    }
@@ -6877,7 +6877,7 @@
    },
    "properties": {
     "id": 362,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Вишгород",
@@ -6896,7 +6896,7 @@
    },
    "properties": {
     "id": 363,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Вишгород",
@@ -6915,7 +6915,7 @@
    },
    "properties": {
     "id": 364,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Біла Церква",
@@ -6934,7 +6934,7 @@
    },
    "properties": {
     "id": 365,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Біла Церква",
@@ -6953,7 +6953,7 @@
    },
    "properties": {
     "id": 366,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Біла Церква",
@@ -6972,10 +6972,10 @@
    },
    "properties": {
     "id": 367,
-    "limit": 50,
+    "limit": null,
     "road": "Н-10",
     "km": "56+938",
-    "region": "Івано-Франківська область",
+    "region": "Івано-Франківська",
     "place": "Стрий – Мамалига",
     "type": "highway"
    }
@@ -6991,10 +6991,10 @@
    },
    "properties": {
     "id": 368,
-    "limit": 50,
+    "limit": null,
     "road": "М-15",
     "km": "141+319",
-    "region": "Одеська область",
+    "region": "Одеська",
     "place": "Одеса-Рені",
     "type": "highway"
    }
@@ -7010,10 +7010,10 @@
    },
    "properties": {
     "id": 369,
-    "limit": 50,
+    "limit": null,
     "road": "М-15",
     "km": "142+028",
-    "region": "Одеська область",
+    "region": "Одеська",
     "place": "Одеса-Рені",
     "type": "highway"
    }
@@ -7029,10 +7029,10 @@
    },
    "properties": {
     "id": 370,
-    "limit": 90,
+    "limit": null,
     "road": "Н-09",
     "km": "321+253",
-    "region": "Івано-Франківська область",
+    "region": "Івано-Франківська",
     "place": "Мукачево-Львів",
     "type": "highway"
    }
@@ -7048,10 +7048,10 @@
    },
    "properties": {
     "id": 371,
-    "limit": 50,
+    "limit": null,
     "road": "М-06",
     "km": "645+057",
-    "region": "Львівська область",
+    "region": "Львівська",
     "place": "Київ – Чоп",
     "type": "highway"
    }
@@ -7067,10 +7067,10 @@
    },
    "properties": {
     "id": 372,
-    "limit": 50,
+    "limit": null,
     "road": "Н-10",
     "km": "176+645",
-    "region": "Івано-Франківська область",
+    "region": "Івано-Франківська",
     "place": "Стрий – Мамалига",
     "type": "highway"
    }
@@ -7086,10 +7086,10 @@
    },
    "properties": {
     "id": 373,
-    "limit": 70,
+    "limit": null,
     "road": "М-05",
     "km": "38+825",
-    "region": "Київська область",
+    "region": "Київська",
     "place": "Київ-Одеса",
     "type": "highway"
    }
@@ -7105,10 +7105,10 @@
    },
    "properties": {
     "id": 374,
-    "limit": 70,
+    "limit": null,
     "road": "М-05",
     "km": "39+140",
-    "region": "Київська область",
+    "region": "Київська",
     "place": "Київ-Одеса",
     "type": "highway"
    }
@@ -7124,10 +7124,10 @@
    },
    "properties": {
     "id": 375,
-    "limit": 50,
+    "limit": null,
     "road": "Т-14-16",
     "km": "10+165",
-    "region": "Львівська область",
+    "region": "Львівська",
     "place": "Львів - Пустомити - Меденичі",
     "type": "highway"
    }
@@ -7143,10 +7143,10 @@
    },
    "properties": {
     "id": 376,
-    "limit": 50,
+    "limit": null,
     "road": "М-02",
     "km": "125+385",
-    "region": "Чернігівська область",
+    "region": "Чернігівська",
     "place": "Кіпті-Глухів-Бачівськ",
     "type": "highway"
    }
@@ -7162,10 +7162,10 @@
    },
    "properties": {
     "id": 377,
-    "limit": 50,
+    "limit": null,
     "road": "М-30",
     "km": "985+548",
-    "region": "Дніпропетровська область",
+    "region": "Дніпропетровська",
     "place": "Стрий – Ізварине",
     "type": "highway"
    }
@@ -7181,10 +7181,10 @@
    },
    "properties": {
     "id": 378,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
-    "region": "м. Рівне",
+    "region": "Рівне",
     "place": "вул. Млинівська, 26",
     "type": "city"
    }
@@ -7200,10 +7200,10 @@
    },
    "properties": {
     "id": 379,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
-    "region": "м. Рівне",
+    "region": "Рівне",
     "place": "вул. Київська, 6",
     "type": "city"
    }
@@ -7219,10 +7219,10 @@
    },
    "properties": {
     "id": 380,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
-    "region": "м. Рівне",
+    "region": "Рівне",
     "place": "вул. Соборна, 364",
     "type": "city"
    }
@@ -7238,10 +7238,10 @@
    },
    "properties": {
     "id": 381,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
-    "region": "м. Рівне",
+    "region": "Рівне",
     "place": "вул. Захисників Маріуполя, 5",
     "type": "city"
    }
@@ -7257,10 +7257,10 @@
    },
    "properties": {
     "id": 382,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
-    "region": "м. Рівне",
+    "region": "Рівне",
     "place": "вул. Романа Шухевича, 2",
     "type": "city"
    }
@@ -7276,10 +7276,10 @@
    },
    "properties": {
     "id": 383,
-    "limit": 50,
+    "limit": null,
     "road": "М-06",
     "km": "322+490",
-    "region": "Рівненська область",
+    "region": "Рівненська",
     "place": "Київ - Чоп",
     "type": "highway"
    }
@@ -7295,10 +7295,10 @@
    },
    "properties": {
     "id": 384,
-    "limit": 50,
+    "limit": null,
     "road": "М-30",
     "km": "784+099",
-    "region": "Кіровоградська область",
+    "region": "Кіровоградська",
     "place": "Стрий-Ізварине",
     "type": "highway"
    }
@@ -7314,7 +7314,7 @@
    },
    "properties": {
     "id": 385,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Сміла",
@@ -7333,7 +7333,7 @@
    },
    "properties": {
     "id": 386,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Рівне",
@@ -7352,7 +7352,7 @@
    },
    "properties": {
     "id": 387,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Рівне",
@@ -7371,7 +7371,7 @@
    },
    "properties": {
     "id": 388,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Чернівці",
@@ -7390,10 +7390,10 @@
    },
    "properties": {
     "id": 389,
-    "limit": 50,
+    "limit": null,
     "road": "М-11",
     "km": "50+620",
-    "region": "Львівська область",
+    "region": "Львівська",
     "place": "Львів-Шегині",
     "type": "highway"
    }
@@ -7409,10 +7409,10 @@
    },
    "properties": {
     "id": 390,
-    "limit": 50,
+    "limit": null,
     "road": "Н-08",
     "km": "423+663",
-    "region": "Дніпропетровська область",
+    "region": "Дніпропетровська",
     "place": "Бориспіль-Маріуполь",
     "type": "highway"
    }
@@ -7428,10 +7428,10 @@
    },
    "properties": {
     "id": 391,
-    "limit": 50,
+    "limit": null,
     "road": "Р-15",
     "km": "72+938",
-    "region": "Волинська область",
+    "region": "Волинська",
     "place": "Ковель-Володимир-Червоноград-Жовква",
     "type": "highway"
    }
@@ -7447,10 +7447,10 @@
    },
    "properties": {
     "id": 392,
-    "limit": 50,
+    "limit": null,
     "road": "М-06",
     "km": "805+120",
-    "region": "Закарпатська область",
+    "region": "Закарпатська",
     "place": "Київ-Чоп",
     "type": "highway"
    }
@@ -7466,7 +7466,7 @@
    },
    "properties": {
     "id": 393,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Житомир",
@@ -7485,7 +7485,7 @@
    },
    "properties": {
     "id": 394,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Житомир",
@@ -7504,7 +7504,7 @@
    },
    "properties": {
     "id": 395,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Житомир",
@@ -7523,10 +7523,10 @@
    },
    "properties": {
     "id": 396,
-    "limit": 50,
+    "limit": null,
     "road": "Н-16",
     "km": "192+446",
-    "region": "Черкаська область",
+    "region": "Черкаська",
     "place": "Золотоноша-Черкаси-Сміла-Умань",
     "type": "highway"
    }
@@ -7542,7 +7542,7 @@
    },
    "properties": {
     "id": 397,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Чернівці",
@@ -7561,7 +7561,7 @@
    },
    "properties": {
     "id": 398,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Сміла",
@@ -7580,10 +7580,10 @@
    },
    "properties": {
     "id": 399,
-    "limit": 50,
+    "limit": null,
     "road": "М-06",
     "km": "805+120",
-    "region": "Закарпатська область",
+    "region": "Закарпатська",
     "place": "Київ-Чоп",
     "type": "highway"
    }
@@ -7599,10 +7599,10 @@
    },
    "properties": {
     "id": 400,
-    "limit": 70,
+    "limit": null,
     "road": "М-30",
     "km": "530+055",
-    "region": "Черкаська область",
+    "region": "Черкаська",
     "place": "Стрий-Умань-Дніпро-Ізварине",
     "type": "highway"
    }
@@ -7618,7 +7618,7 @@
    },
    "properties": {
     "id": 401,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Миколаїв",
@@ -7637,7 +7637,7 @@
    },
    "properties": {
     "id": 402,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Стрий",
@@ -7656,10 +7656,10 @@
    },
    "properties": {
     "id": 403,
-    "limit": 50,
+    "limit": null,
     "road": "М-19",
     "km": "155+608",
-    "region": "Волинська область",
+    "region": "Волинська",
     "place": "Доманово-Ковель-Чернівці-Тереблече",
     "type": "highway"
    }
@@ -7675,10 +7675,10 @@
    },
    "properties": {
     "id": 404,
-    "limit": 50,
+    "limit": null,
     "road": "М-19",
     "km": "154+741",
-    "region": "Волинська область",
+    "region": "Волинька",
     "place": "Доманово-Ковель-Чернівці-Тереблече",
     "type": "highway"
    }
@@ -7694,10 +7694,10 @@
    },
    "properties": {
     "id": 405,
-    "limit": 50,
+    "limit": null,
     "road": "Н-13",
     "km": "229+122",
-    "region": "Закарпатська область",
+    "region": "Закарпатська",
     "place": "Львів-Самбір-Ужгород",
     "type": "highway"
    }
@@ -7713,10 +7713,10 @@
    },
    "properties": {
     "id": 406,
-    "limit": 50,
+    "limit": null,
     "road": "Н-09",
     "km": "15+826",
-    "region": "Закарпатська область",
+    "region": "Закарпатська",
     "place": "Мукачево-Львів",
     "type": "highway"
    }
@@ -7732,10 +7732,10 @@
    },
    "properties": {
     "id": 407,
-    "limit": 50,
+    "limit": null,
     "road": "М-06",
     "km": "299+873",
-    "region": "Рівненська область",
+    "region": "Рівненська",
     "place": "Київ-Чоп",
     "type": "highway"
    }
@@ -7751,10 +7751,10 @@
    },
    "properties": {
     "id": 408,
-    "limit": 50,
+    "limit": null,
     "road": "М-06",
     "km": "299+894",
-    "region": "Рівненська область",
+    "region": "Рівненська",
     "place": "Київ-Чоп",
     "type": "highway"
    }
@@ -7770,10 +7770,10 @@
    },
    "properties": {
     "id": 409,
-    "limit": 50,
+    "limit": null,
     "road": "М-06",
     "km": "349+001",
-    "region": "Рівненська область",
+    "region": "Рівненська",
     "place": "Київ-Чоп",
     "type": "highway"
    }
@@ -7789,10 +7789,10 @@
    },
    "properties": {
     "id": 410,
-    "limit": 50,
+    "limit": null,
     "road": "М-06",
     "km": "346+900",
-    "region": "Рівненська область",
+    "region": "Рівненська",
     "place": "Київ-Чоп",
     "type": "highway"
    }
@@ -7808,10 +7808,10 @@
    },
    "properties": {
     "id": 411,
-    "limit": 50,
+    "limit": null,
     "road": "М-30",
     "km": "336+814",
-    "region": "Вінницька область",
+    "region": "Вінницька",
     "place": "Стрий-Умань-Дніпро-Ізварине",
     "type": "highway"
    }
@@ -7827,10 +7827,10 @@
    },
    "properties": {
     "id": 412,
-    "limit": 50,
+    "limit": null,
     "road": "М-30",
     "km": "336+906",
-    "region": "Вінницька область",
+    "region": "Вінницька",
     "place": "Стрий-Умань-Дніпро-Ізварине",
     "type": "highway"
    }
@@ -7846,10 +7846,10 @@
    },
    "properties": {
     "id": 413,
-    "limit": 50,
+    "limit": null,
     "road": "Н-01",
     "km": "80+444",
-    "region": "Київська область",
+    "region": "Київська",
     "place": "Київ – Знам’янка",
     "type": "highway"
    }
@@ -7865,10 +7865,10 @@
    },
    "properties": {
     "id": 414,
-    "limit": 50,
+    "limit": null,
     "road": "Н-01",
     "km": "79+010",
-    "region": "Київська область",
+    "region": "Київська",
     "place": "Київ – Знам’янка",
     "type": "highway"
    }
@@ -7884,10 +7884,10 @@
    },
    "properties": {
     "id": 415,
-    "limit": 50,
+    "limit": null,
     "road": "М-21-01",
     "km": "2 + 283",
-    "region": "Житомирська область",
+    "region": "Житомирська",
     "place": "Північний під’їзд до м. Бердичева",
     "type": "highway"
    }
@@ -7903,7 +7903,7 @@
    },
    "properties": {
     "id": 416,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Житомир",
@@ -7922,7 +7922,7 @@
    },
    "properties": {
     "id": 417,
-    "limit": 50,
+    "limit": null,
     "road": null,
     "km": null,
     "region": "м. Житомир",
@@ -7941,10 +7941,10 @@
    },
    "properties": {
     "id": 418,
-    "limit": 50,
+    "limit": null,
     "road": "М-09",
     "km": "110+049",
-    "region": "Львівська область",
+    "region": "Львівська",
     "place": "Тернопіль-Львів-Рава-Руська",
     "type": "highway"
    }
@@ -7960,10 +7960,10 @@
    },
    "properties": {
     "id": 419,
-    "limit": 50,
+    "limit": null,
     "road": "М-10",
     "km": "23+475",
-    "region": "Львівська область",
+    "region": "Львівська",
     "place": "Львів-Краковець",
     "type": "highway"
    }
@@ -7979,10 +7979,10 @@
    },
    "properties": {
     "id": 420,
-    "limit": 50,
+    "limit": null,
     "road": "М-19",
     "km": "250+096",
-    "region": "Тернопільська область",
+    "region": "Тернопільська",
     "place": "Доманово-Ковель-Чернівці-Тереблече",
     "type": "highway"
    }
@@ -7998,10 +7998,10 @@
    },
    "properties": {
     "id": 421,
-    "limit": 50,
+    "limit": null,
     "road": "М-30",
     "km": "619+385",
-    "region": "Кіровоградська область",
+    "region": "Кіровоградська",
     "place": "Стрий-Умань-Дніпро-Ізварине",
     "type": "highway"
    }
@@ -8017,10 +8017,10 @@
    },
    "properties": {
     "id": 422,
-    "limit": 50,
+    "limit": null,
     "road": "Р-69",
     "km": "27+784",
-    "region": "Київська область",
+    "region": "Київська",
     "place": "Київ – Вишгород – Десна – Чернігів",
     "type": "highway"
    }
@@ -8036,10 +8036,10 @@
    },
    "properties": {
     "id": 423,
-    "limit": 50,
+    "limit": null,
     "road": "Н-07",
     "km": "2+817",
-    "region": "Київська область",
+    "region": "Київська",
     "place": "Київ-Суми-Юнаківка",
     "type": "highway"
    }
@@ -8055,10 +8055,10 @@
    },
    "properties": {
     "id": 424,
-    "limit": 50,
+    "limit": null,
     "road": "М-01-01",
     "km": "0+459",
-    "region": "Київська область",
+    "region": "Київська",
     "place": "Східний під'їзд до м. Броварів",
     "type": "highway"
    }
@@ -8074,10 +8074,10 @@
    },
    "properties": {
     "id": 425,
-    "limit": 50,
+    "limit": null,
     "road": "М-07",
     "km": "21+843",
-    "region": "Київська область",
+    "region": "Київська",
     "place": "Київ – Ковель – Ягодин",
     "type": "highway"
    }
@@ -8093,12 +8093,1342 @@
    },
    "properties": {
     "id": 426,
-    "limit": 50,
+    "limit": null,
     "road": "Н-18",
     "km": "4+482",
-    "region": "Івано-Франківська область",
+    "region": "Івано-Франківська",
     "place": "Івано-Франківськ – Бучач – Тернопіль",
     "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     35.101176,
+     48.565473
+    ]
+   },
+   "properties": {
+    "id": 427,
+    "limit": null,
+    "road": "М-30",
+    "km": "985+568",
+    "region": "Дніпропетровська",
+    "place": "Стрий – Ізварине",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     25.683417,
+     49.343694
+    ]
+   },
+   "properties": {
+    "id": 428,
+    "limit": null,
+    "road": "М-19",
+    "km": "349+545",
+    "region": "Тернопільська",
+    "place": "Доманово – Ковель – Чернівці – Тереблече",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     23.049533,
+     49.80314
+    ]
+   },
+   "properties": {
+    "id": 429,
+    "limit": null,
+    "road": "М-11",
+    "km": "73+602",
+    "region": "Львівська",
+    "place": "Львів – Шегині",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     25.21075,
+     50.748306
+    ]
+   },
+   "properties": {
+    "id": 430,
+    "limit": null,
+    "road": "Н-22",
+    "km": "80+055",
+    "region": "Волинська",
+    "place": "Устилуг – Луцьк – Рівне",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     23.876333,
+     49.281167
+    ]
+   },
+   "properties": {
+    "id": 431,
+    "limit": null,
+    "road": "М-06",
+    "km": "611+966",
+    "region": "Львівська",
+    "place": "Київ – Чоп",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     30.685887,
+     46.482427
+    ]
+   },
+   "properties": {
+    "id": 432,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Одеса",
+    "place": "м. Одеса, перехрестя вулиць Михайла Грушевського – Проценка – Бродської",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     30.727002,
+     46.442869
+    ]
+   },
+   "properties": {
+    "id": 433,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Одеса",
+    "place": "м. Одеса, перехрестя Люстдорфської дороги та вул. Бреуса",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     23.917,
+     49.746972
+    ]
+   },
+   "properties": {
+    "id": 434,
+    "limit": null,
+    "road": "Т-14-16",
+    "km": "12+092",
+    "region": "Львівська",
+    "place": "Львів – Пустомити – Меденичі",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     32.089717,
+     49.42197
+    ]
+   },
+   "properties": {
+    "id": 435,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Черкаси",
+    "place": "м. Черкаси, перехрестя вул. Благовісна-вул. Юрія Іллєнка",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     32.014118,
+     49.445725
+    ]
+   },
+   "properties": {
+    "id": 436,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Черкаси",
+    "place": "м. Черкаси, вул. Руставі 3, до перехрестя вул. Руставі – вул. Академіка Корольова",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     32.060488,
+     49.411496
+    ]
+   },
+   "properties": {
+    "id": 437,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Черкаси",
+    "place": "м. Черкаси, перехрестя вул. В’ячеслава Чорновола – вул. Івана Мазепи",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     32.000036,
+     49.476239
+    ]
+   },
+   "properties": {
+    "id": 438,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Черкаси",
+    "place": "м. Черкаси, перехрестя вул. Канівської – вул. Лісової",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     32.03236,
+     49.451337
+    ]
+   },
+   "properties": {
+    "id": 439,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Черкаси",
+    "place": "м. Черкаси, перехрестя вул. Надпільної – вул. Казбетської",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     32.070046,
+     49.430445
+    ]
+   },
+   "properties": {
+    "id": 440,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Черкаси",
+    "place": "м. Черкаси, перехрестя вул. Пастерівської – вул. Надпільної",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     32.090648,
+     49.418906
+    ]
+   },
+   "properties": {
+    "id": 441,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Черкаси",
+    "place": "м. Черкаси, перехрестя вул. Чехова – вул. Надпільної",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     25.086722,
+     48.305167
+    ]
+   },
+   "properties": {
+    "id": 442,
+    "limit": null,
+    "road": "Р-24",
+    "km": "73+527",
+    "region": "Івано-Франківська",
+    "place": "Татарів – Косів – Коломия – Борщів – Кам’янець-Подільський",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.794278,
+     48.836306
+    ]
+   },
+   "properties": {
+    "id": 443,
+    "limit": null,
+    "road": "Н-10",
+    "km": "116+334",
+    "region": "Івано-Франківська",
+    "place": "Стрий – Івано-Франківськ – Чернівці – Мамалига",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     23.95125,
+     48.991306
+    ]
+   },
+   "properties": {
+    "id": 444,
+    "limit": null,
+    "road": "Н-10",
+    "km": "33+892",
+    "region": "Івано-Франківська",
+    "place": "Стрий – Івано-Франківськ – Чернівці – Мамалига",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.289321,
+     49.005594
+    ]
+   },
+   "properties": {
+    "id": 445,
+    "limit": null,
+    "road": "Н-10",
+    "km": "60+021",
+    "region": "Івано-Франківська",
+    "place": "Стрий – Івано-Франківськ – Чернівці – Мамалига",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     25.581184,
+     49.550716
+    ]
+   },
+   "properties": {
+    "id": 446,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Тернопіль",
+    "place": "м. Тернопіль, вул. Руська (дамба Тернопільського ставу) в напрямку до вул. Над Ставом",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     25.574611,
+     49.551216
+    ]
+   },
+   "properties": {
+    "id": 447,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Тернопіль",
+    "place": "м. Тернопіль, вул. Руська (дамба Тернопільського ставу) в напрямку до вул. Мазепи",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     26.246944,
+     50.625278
+    ]
+   },
+   "properties": {
+    "id": 448,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Рівне",
+    "place": "м. Рівне, перехрестя просп. Миру – вул. Шевченка (в напрямку вул. Тараса Давидюка)",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     26.276711,
+     50.633219
+    ]
+   },
+   "properties": {
+    "id": 449,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Рівне",
+    "place": "м. Рівне, вул. В. Червонія, 26",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     26.2586,
+     50.631
+    ]
+   },
+   "properties": {
+    "id": 450,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Рівне",
+    "place": "м. Рівне, перехрестя вулиць Р. Шухевича – А. Мельника",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     26.2676,
+     50.612214
+    ]
+   },
+   "properties": {
+    "id": 451,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Рівне",
+    "place": "м. Рівне перехрестя вулиць С. Бандери – С. Крушельницької",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     26.200717,
+     50.63245
+    ]
+   },
+   "properties": {
+    "id": 452,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Рівне",
+    "place": "м. Рівне, вул. Кулика і Гудачека, 32",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     26.206989,
+     50.639436
+    ]
+   },
+   "properties": {
+    "id": 453,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Рівне",
+    "place": "м. Рівне, перехрестя вул. Соборна – Князя Острозького",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.59052,
+     49.914153
+    ]
+   },
+   "properties": {
+    "id": 454,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Бердичів",
+    "place": "м. Бердичів, вул. Житомирська, 76",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     25.362482,
+     50.75906
+    ]
+   },
+   "properties": {
+    "id": 455,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Луцьк",
+    "place": "м. Луцьк просп. Соборності, 32 (в напрямку вул. Воїнів-Афганців зустрічний напрямок)",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     25.362455,
+     50.759072
+    ]
+   },
+   "properties": {
+    "id": 456,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Луцьк",
+    "place": "м. Луцьк, просп. Соборності, 32 (в напрямку вул. Воїнів-Афганців попутний напрямок)",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     25.369189,
+     50.765468
+    ]
+   },
+   "properties": {
+    "id": 457,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Луцьк",
+    "place": "м. Луцьк, просп. Соборності, 6 (в напрямку пл. Героїв Майдану)",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     25.369189,
+     50.765447
+    ]
+   },
+   "properties": {
+    "id": 458,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Луцьк",
+    "place": "м. Луцьк, просп. Соборності, 6 (в напрямку вул. Назарія Яремчука)",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     25.356253,
+     50.756394
+    ]
+   },
+   "properties": {
+    "id": 459,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Луцьк",
+    "place": "м. Луцьк,просп. Соборності, 43 (в напрямку вул. Карпенка-Карого)",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     25.356258,
+     50.756392
+    ]
+   },
+   "properties": {
+    "id": 460,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Луцьк",
+    "place": "м. Луцьк,просп. Соборності, 43 (в напрямку вул.В'ячеслава Чорновола)",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     30.311472,
+     50.186389
+    ]
+   },
+   "properties": {
+    "id": 461,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "Васильків",
+    "place": "м. Васильків, перех. проспекту Київський Шлях - пров. Гетьманський",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     25.414826,
+     50.192594
+    ]
+   },
+   "properties": {
+    "id": 462,
+    "limit": null,
+    "road": "М-06",
+    "km": "413+891",
+    "region": "Рівненська",
+    "place": "Київ – Чоп",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     26.161255,
+     50.667614
+    ]
+   },
+   "properties": {
+    "id": 463,
+    "limit": null,
+    "road": "Н-22",
+    "km": "153+097",
+    "region": "Рівненська",
+    "place": "Устилуг – Рівне",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     26.162865,
+     50.667222
+    ]
+   },
+   "properties": {
+    "id": 464,
+    "limit": null,
+    "road": "Н-22",
+    "km": "153+200",
+    "region": "Рівненська",
+    "place": "Устилуг – Рівне",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     31.882778,
+     51.050444
+    ]
+   },
+   "properties": {
+    "id": 465,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Ніжин",
+    "place": "м. Ніжин перехрестя вул. Набережна - вул. Яворського (в напрямку вул. Воздвиженська)",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.691684,
+     49.01808
+    ]
+   },
+   "properties": {
+    "id": 466,
+    "limit": null,
+    "road": "Н-09",
+    "km": "326+983",
+    "region": "Івано-Франківська",
+    "place": "Мукачево – Львів",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     25.581923,
+     48.439462
+    ]
+   },
+   "properties": {
+    "id": 467,
+    "limit": null,
+    "road": "Н-10",
+    "km": "202+003",
+    "region": "Івано-Франківська",
+    "place": "Стрий – Мамалига",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.528286,
+     49.406428
+    ]
+   },
+   "properties": {
+    "id": 468,
+    "limit": null,
+    "road": "М-21",
+    "km": "284+313",
+    "region": "Вінницька",
+    "place": "Виступовичі – Житомир – Могилів-Подільський",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.528073,
+     49.411897
+    ]
+   },
+   "properties": {
+    "id": 469,
+    "limit": null,
+    "road": "М-21",
+    "km": "283+714",
+    "region": "Вінницька",
+    "place": "Виступовичі – Житомир – Могилів-Подільський",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     33.436028,
+     47.957056
+    ]
+   },
+   "properties": {
+    "id": 470,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Кривий Ріг",
+    "place": "м. Кривий Ріг, перехр. просп. 200 річчя Кривого Рогу вул. Виноградна (в напрямку майдану Олександра Химиченка)",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     33.386333,
+     47.907861
+    ]
+   },
+   "properties": {
+    "id": 471,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Кривий Ріг",
+    "place": "м. Кривий Ріг, просп. Миру, 31 (перехр. з вул. Залізна) (в напрямку площі 95 квартал)",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     33.38625,
+     47.907556
+    ]
+   },
+   "properties": {
+    "id": 472,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Кривий Ріг",
+    "place": "м. Кривий Ріг, просп. Миру, 31 (перехр. з вул. Залізна) (в напрямку вул. Святогеоргіївська)",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     33.425472,
+     47.945
+    ]
+   },
+   "properties": {
+    "id": 473,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Кривий Ріг",
+    "place": "м. Кривий Ріг, перехр. вул. Володимира Великого - вул. Генерала Радієвського (в напрямку вул. Катеринівська)",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     33.425667,
+     47.945306
+    ]
+   },
+   "properties": {
+    "id": 474,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Кривий Ріг",
+    "place": "м. Кривий Ріг, перехр. вул. Володимира Великого - вул. Генерала Радієвського (в напрямку майдан Олександра Химиченка)",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     33.484861,
+     48.050861
+    ]
+   },
+   "properties": {
+    "id": 475,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Кривий Ріг",
+    "place": "м. Кривий Ріг, перехр. вул. Сергія Колачевського - вул. Небесної Сотні - вул. Євгена Чикаленка (в напрямку вул. Старобешівська)",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.635206,
+     50.020811
+    ]
+   },
+   "properties": {
+    "id": 476,
+    "limit": null,
+    "road": "М-21",
+    "km": "206+836",
+    "region": "Житомирська",
+    "place": "Виступовичі – Житомир – Могилів-Подільський",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.633433,
+     50.014067
+    ]
+   },
+   "properties": {
+    "id": 477,
+    "limit": null,
+    "road": "М-21",
+    "km": "207+593",
+    "region": "Житомирська",
+    "place": "Виступовичі – Житомир – Могилів-Подільський",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.880278,
+     49.799083
+    ]
+   },
+   "properties": {
+    "id": 478,
+    "limit": null,
+    "road": "М-09",
+    "km": "57+860",
+    "region": "Львівська",
+    "place": "Тернопіль – Рава-Руська",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     30.795362,
+     50.529488
+    ]
+   },
+   "properties": {
+    "id": 479,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Бровари",
+    "place": "м. Бровари, перехр. вул. Київська - вул. Лісова (в напрямку м. Київ)",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     22.805171,
+     48.405738
+    ]
+   },
+   "properties": {
+    "id": 480,
+    "limit": null,
+    "road": "Н-09",
+    "km": "8+779",
+    "region": "Закарпатська",
+    "place": "Мукачево – Львів",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     22.779437,
+     48.431602
+    ]
+   },
+   "properties": {
+    "id": 481,
+    "limit": null,
+    "road": "Н-09",
+    "km": "4+999",
+    "region": "Закарпатська",
+    "place": "Мукачево – Львів",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     33.484889,
+     48.050444
+    ]
+   },
+   "properties": {
+    "id": 482,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Кривий Ріг",
+    "place": "м. Кривий Ріг, перехр. вул. Сергія Колачевського - вул. Небесної Сотні - вул. Євгена Чикаленка (в напрямку вул. Таїсії Буряченко)",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     26.246944,
+     50.625278
+    ]
+   },
+   "properties": {
+    "id": 483,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Рівне",
+    "place": "м. Рівне, перехрестя просп. Миру – вул. Шевченка (в напрямку вул. Симона Петлюри)",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     31.8845,
+     51.022028
+    ]
+   },
+   "properties": {
+    "id": 484,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Ніжин",
+    "place": "м. Ніжин вул. Шевченка, 109",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     31.893556,
+     51.039278
+    ]
+   },
+   "properties": {
+    "id": 485,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Ніжин",
+    "place": "м. Ніжин перехрестя вул. Незалежності - вул. Синяківська (в напрямку вул. Б. Хмельницького)",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     31.862111,
+     51.047167
+    ]
+   },
+   "properties": {
+    "id": 486,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Ніжин",
+    "place": "м. Ніжин перехрестя вул. Овдіївська - вул. Коцюбинського (в напрямку площі І. Франка)",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     25.011687,
+     48.534086
+    ]
+   },
+   "properties": {
+    "id": 487,
+    "limit": null,
+    "road": "Р-24",
+    "km": "111+311",
+    "region": "Івано-Франківська",
+    "place": "Татарів – Кам’янець-Подільський",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     25.013106,
+     48.533473
+    ]
+   },
+   "properties": {
+    "id": 488,
+    "limit": null,
+    "road": "Р-24",
+    "km": "111+188",
+    "region": "Івано-Франківська",
+    "place": "Татарів – Кам’янець-Подільський",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     25.025528,
+     49.751583
+    ]
+   },
+   "properties": {
+    "id": 489,
+    "limit": null,
+    "road": "М-09",
+    "km": "45+800",
+    "region": "Львівська",
+    "place": "Тернопіль – Рава-Руська",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     30.617972,
+     46.471333
+    ]
+   },
+   "properties": {
+    "id": 490,
+    "limit": null,
+    "road": "М-28-01",
+    "km": "24+864",
+    "region": "Одеська",
+    "place": "Об’їзд м. Одеси",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     30.618,
+     46.471194
+    ]
+   },
+   "properties": {
+    "id": 491,
+    "limit": null,
+    "road": "М-28-01",
+    "km": "24+876",
+    "region": "Одеська",
+    "place": "Об’їзд м. Одеси",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     23.629806,
+     49.781472
+    ]
+   },
+   "properties": {
+    "id": 492,
+    "limit": null,
+    "road": "М-11",
+    "km": "30+065",
+    "region": "Львівська",
+    "place": "Львів – Шегині",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.393701,
+     49.96018
+    ]
+   },
+   "properties": {
+    "id": 493,
+    "limit": null,
+    "road": "М-06",
+    "km": "506+348",
+    "region": "Львівська",
+    "place": "Київ – Чоп",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.648139,
+     49.182694
+    ]
+   },
+   "properties": {
+    "id": 494,
+    "limit": null,
+    "road": "М-30",
+    "km": "408+437",
+    "region": "Вінницька",
+    "place": "Стрий – Умань – Дніпро – Ізварине",
+    "type": "highway"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     27.582417,
+     50.590889
+    ]
+   },
+   "properties": {
+    "id": 495,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Звягель",
+    "place": "м. Звягель, перехрестя вул. Коростенська – вул. Шепетівська – вул. Шевченка (в напрямку автодороги М-06 Київ-Чоп, попутний напрямок)",
+    "type": "city"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     27.582433,
+     50.590905
+    ]
+   },
+   "properties": {
+    "id": 496,
+    "limit": null,
+    "road": null,
+    "km": null,
+    "region": "м. Звягель",
+    "place": "м. Звягель, перехрестя вул. Коростенська – вул. Шепетівська – вул. Шевченка (в напрямку автодороги М-06 Київ-Чоп, зустрічний напрямок)",
+    "type": "city"
    }
   }
  ]
