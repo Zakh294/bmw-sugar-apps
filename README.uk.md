@@ -25,6 +25,7 @@
 | SpeedCam | `apps/speedcam_ua` | 0.7.0 | Офлайн-попередження про камери швидкості на HUD, приладці та всередині мапи Waze / Google на приладці. Україна (офіційний список поліції), Європа і США (OpenStreetMap), 8 мов, звуковий сигнал, оновлення баз раз на місяць | [Українська](docs/speedcam_ua/README.md) · [English](docs/speedcam_ua/README.en.md) |
 | DeX Drive | `apps/dex_drive` | 0.2.3 (тест) | Samsung DeX (One UI 8) на центральному екрані: телефон по USB або Wi‑Fi, його робочий стіл на сенсорному екрані авто, H.264 декодує GPU головного блока; типово лише на стоянці. Потрібен сервіс DeX Drive (`native/dex_drive`, ставиться разом) і mgu-render | [Українська](docs/dex_drive/README.md) · [English](docs/dex_drive/README.en.md) |
 | HUD Turn | `apps/hud_turn` | 0.14.1 (тест) | Наступний поворот навігації на HUD стрілкою в перспективі, ніби на дорозі: йде вигинами справжньої дороги з мапи, вигинається на 15 / 25 / 35 / 45° ближче до перехрестя і на кут повороту на ньому; між поворотами показує вигини дороги попереду. З навігації BMW і CarPlay / Android Auto (через route box машини), 5 стилів, зокрема вулиця в 3D, точні кути з OpenStreetMap (Західна Україна вбудована), малювання на GPU, тестовий режим. Потрібен cluster-render | [Українська](docs/hud_turn/README.md) · [English](docs/hud_turn/README.en.md) |
+| iDrive Buttons AA | `apps/idrive_buttons_aa` | 0.1.0 (тест) | Власні дії для контролера iDrive: кнопки NAV, MAP, COM, MEDIA, OPTION, утримання MENU і джойстика, свайпи й подвійний тап на сенсорі шайби. Android Auto, треки, гучність, екрани BMW. Форк iDrive Buttons від shakhid. Потрібна служба iDrive Buttons AA service (`native/idrive_buttons_aa`) | [Українська](docs/idrive_buttons_aa/README.md) · [English](docs/idrive_buttons_aa/README.en.md) |
 
 | HUD | Приладка | У мапі Waze / Google |
 |---|---|---|
@@ -89,7 +90,8 @@ kit/                     MGU App Kit (cauliflowermossgrape, MIT), шрифти �
 ## Ліцензії
 
 Код — MIT ([LICENSE](LICENSE)), крім декодера DeX Drive `native/dex_drive/dexdec` (GPL-3.0-or-later) і
-scrcpy-server у `native/dex_drive/prebuilt` (Apache-2.0, без змін). `kit/` — MIT (cauliflowermossgrape). `cluster_render_client.js` — MPL-2.0 (Robert
+scrcpy-server у `native/dex_drive/prebuilt` (Apache-2.0, без змін). iDrive Buttons AA і його служба засновані на
+iDrive Buttons і nav-buttongate (shakhid, MIT); заголовки vsomeip у `native/idrive_buttons_aa/vsomeip-include` — MPL-2.0. `kit/` — MIT (cauliflowermossgrape). `cluster_render_client.js` — MPL-2.0 (Robert
 Nisipeanu). Шрифти — Ubuntu Font Licence / SIL OFL. Дані камер: перелік Національної поліції України (публічна
 інформація); © учасники OpenStreetMap, ODbL 1.0. Подробиці: [LEGAL.md](LEGAL.md).
 

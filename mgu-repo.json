@@ -40,6 +40,11 @@
       "id": "hud-turn-d",
       "kind": "tool",
       "path": "native/hud_turn/prebuilt"
+    },
+    {
+      "id": "sugar-buttongate",
+      "kind": "tool",
+      "path": "native/idrive_buttons_aa/prebuilt"
     }
   ]
 }

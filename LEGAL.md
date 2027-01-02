@@ -15,6 +15,8 @@ data or its use.
 - **Installing them needs root access to the head unit** (through the third-party MGU Store). That is a modification
   of your vehicle's software: it may affect the manufacturer's warranty, and it is done entirely at your own risk.
   These apps only read vehicle data and do not write to the car's control units, but no software is free of faults.
+  iDrive Buttons AA also switches the touch mode of the iDrive knob on, asks the head unit for screens, tracks and volume
+  steps, and its service is loaded into BMW's screen program.
 - **Informational only.** Camera locations and speed limits may be incomplete, outdated or wrong. Always follow the
   road signs, the speed limits and the traffic rules. The driver alone is responsible for how the vehicle is driven.
 - **Not legal advice.** The table below summarises our understanding, to choose safe defaults. Laws change and differ
@@ -54,7 +56,8 @@ responsibility.
   OpenStreetMap (`highway=speed_camera`), the next monthly build picks them up. HUD Turn's road tiles (assets of
   the release `roads`, built by `tools/hud_turn/build_roads.py`) are a derived database under the ODbL 1.0 too.
 - **Code:** MIT ([LICENSE](LICENSE)). `kit/`: MGU App Kit, MIT (cauliflowermossgrape). `cluster_render_client.js`:
-  MPL-2.0 (Robert Nisipeanu). Fonts: Ubuntu Font Licence 1.0, SIL OFL (files beside the fonts).
+  MPL-2.0 (Robert Nisipeanu). iDrive Buttons AA and its service: based on iDrive Buttons and nav-buttongate, MIT
+  (shakhid), vsomeip headers MPL-2.0. Fonts: Ubuntu Font Licence 1.0, SIL OFL (files beside the fonts).
 
 ## Privacy
 
@@ -84,7 +87,9 @@ MIT). Автори й учасники **не відповідають** за б
   Maps — їхніх власників. Їх названо лише для опису сумісності.
 - **Для встановлення потрібен root-доступ до головного блока** (через сторонній MGU Store). Це зміна програм
   автомобіля: вона може вплинути на гарантію виробника і робиться цілком на твій ризик. Додатки лише читають дані
-  машини й нічого не записують у блоки керування, але програм без помилок не буває.
+  машини й нічого не записують у блоки керування, але програм без помилок не буває. iDrive Buttons AA ще вмикає режим
+  дотику шайби iDrive, просить головний блок відкрити екран, перемкнути трек чи змінити гучність, а її служба
+  вантажиться в програму екрана BMW.
 - **Лише довідково.** Розташування камер і ліміти можуть бути неповними, застарілими або хибними. Завжди дотримуйся
   знаків, обмежень швидкості й ПДР. За керування автомобілем відповідає лише водій.
 - **Це не юридична порада.** Таблиця вище — наше розуміння, щоб вибрати безпечні налаштування за замовчуванням. Закони

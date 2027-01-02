@@ -1,0 +1,672 @@
+{
+  "id": "idrive_buttons_aa",
+  "title": "iDrive Buttons AA",
+  "description": "Your own actions for the iDrive controller: the buttons NAV, MAP, COM, MEDIA and OPTION (press or hold), MENU held, the joystick held, and the touchpad on the knob: swipe up, down, left, right and a double tap. Actions: Android Auto and its maps, music and phone, next / previous track, BMW's own screens; on the touchpad also the volume. Based on iDrive Buttons by shakhid (MIT), made for Android Auto. Remove the original iDrive Buttons and Auto Drive Mode X first: two apps would answer one button. Needs \"iDrive Buttons AA service\" (works after the next start of the car).\n\nWhat's new in 0.1.0: the first version. Not tried in a car yet.",
+  "texts": {
+    "uk": {
+      "description": "Власні дії для контролера iDrive: кнопки NAV, MAP, COM, MEDIA та OPTION (натискання й утримання), утримання MENU і джойстика, а ще сенсор на шайбі: свайп вгору, вниз, вліво, вправо і подвійний тап. Дії: Android Auto та його мапа, музика й телефон, наступний і попередній трек, екрани BMW; на сенсорі ще й гучність. Зроблено на основі iDrive Buttons від shakhid (MIT), для Android Auto. Спершу видали оригінальні iDrive Buttons і Auto Drive Mode X: дві програми відповідатимуть на одну кнопку. Потрібна «iDrive Buttons AA service» (запрацює після наступного запуску машини).\n\nНове у 0.1.0: перша версія. У машині ще не перевірена."
+    }
+  },
+  "version": "0.1.0",
+  "license": "MIT",
+  "vendor": "custom",
+  "loggingId": "IBAA",
+  "iconGlyph": "BTN",
+  "autostart": true,
+  "mguHmi": [
+    "ID7"
+  ],
+  "requires": {
+    "sugar-buttongate": "1.0.0"
+  },
+  "signals": {
+    "de.bmw.infotainment.controlelements.FrontCCU": {
+      "_optional": "the controller's buttons and knob (read), and the touch mode of its touchpad (written: on while the gestures are on)",
+      "statusPushButtonsState": "rs",
+      "statusRotaryEncoderState": "rs",
+      "ccsControlTouchCCU": "sw"
+    },
+    "de.bmw.infotainment.ControllerElements": {
+      "_optional": "where the finger is on the touchpad (read only)",
+      "_instances": "1",
+      "ZBETouchFrontSide": "rs"
+    },
+    "de.bmw.infotainment.sdi.aap.androidautoprojectedmanager.AndroidAutoProjectedManager": {
+      "_optional": "is a phone with Android Auto there (read), and the request for its screen",
+      "_instances": "AndroidAutoProjectedManagerInst1",
+      "_methods": [
+        "requestProjectedUi"
+      ],
+      "entryButtonVisibility": "rs",
+      "isVideoStreaming": "rs"
+    },
+    "de.bmw.infotainment.hmi.hmicontext.HMIContext": {
+      "_optional": "the screen in front (read only)",
+      "_instances": "HMI_CID",
+      "currentActiveApplication": "rs",
+      "currentGraphicalContext": "rs"
+    },
+    "de.bmw.infotainment.hmi.hmicontrol.HMIControl": {
+      "_optional": "opening a screen of the car",
+      "_instances": "HMI_CID",
+      "_methods": [
+        "requestGraphicalContext"
+      ]
+    },
+    "org.genivi.am.commandinterface.CommandControl": {
+      "_optional": "the volume, one step at a time, on a gesture",
+      "_methods": [
+        "volumeStep",
+        "getListMainSinks",
+        "getVolume"
+      ]
+    },
+    "de.bmw.infotainment.entertainment.mediasource.MediaSource": {
+      "_optional": "which player is on (read only)",
+      "_instances": "1",
+      "activeSourceId": "rs",
+      "sources": "rs"
+    },
+    "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer": {
+      "_optional": "the next or the previous track, and whether a player plays",
+      "_instances": "*",
+      "_methods": [
+        "sendButtonEvent"
+      ],
+      "playerState": "rs"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "iDrive Buttons AA",
+      "buttons": [
+        ["BTN_PAGE", "Наступна сторінка"],
+        ["BTN_MENU", "Налаштування"]
+      ]
+    },
+    {
+      "name": "MENU",
+      "kind": "menu",
+      "title": "iDrive Buttons AA",
+      "settings": true,
+      "items": [
+        [
+          "text",
+          "STATUS",
+          ""
+        ],
+        [
+          "button",
+          "BTN_TEACH",
+          "Показати екран Android Auto"
+        ],
+        [
+          "button",
+          "BTN_RESET",
+          "Усі кнопки як у BMW"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "enabled",
+      "label": "Увімкнено",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "navPress",
+      "label": "Натискання NAV",
+      "type": "choice",
+      "default": "aa",
+      "options": [
+        ["bmw", "Як у BMW: мапа"],
+        ["aa", "Android Auto"],
+        ["aamaps", "Android Auto: мапа"],
+        ["aamusic", "Android Auto: музика"],
+        ["aaphone", "Android Auto: телефон"],
+        ["next", "Наступний трек"],
+        ["prev", "Попередній трек"],
+        ["bmwmap", "Мапа BMW"],
+        ["apps", "Програми"],
+        ["com", "Меню COM"],
+        ["mobile", "Мобільні пристрої"],
+        ["sport", "Спорт-дисплеї"],
+        ["tyres", "Тиск у шинах"],
+        ["trip", "Дані поїздки"],
+        ["home", "Головне меню"]
+      ]
+    },
+    {
+      "key": "mapPress",
+      "label": "Натискання MAP",
+      "type": "choice",
+      "default": "bmw",
+      "options": [
+        ["bmw", "Як у BMW: мапа"],
+        ["aa", "Android Auto"],
+        ["aamaps", "Android Auto: мапа"],
+        ["aamusic", "Android Auto: музика"],
+        ["aaphone", "Android Auto: телефон"],
+        ["next", "Наступний трек"],
+        ["prev", "Попередній трек"],
+        ["bmwmap", "Мапа BMW"],
+        ["apps", "Програми"],
+        ["com", "Меню COM"],
+        ["mobile", "Мобільні пристрої"],
+        ["sport", "Спорт-дисплеї"],
+        ["tyres", "Тиск у шинах"],
+        ["trip", "Дані поїздки"],
+        ["home", "Головне меню"]
+      ]
+    },
+    {
+      "key": "comPress",
+      "label": "Натискання COM",
+      "type": "choice",
+      "default": "bmw",
+      "options": [
+        ["bmw", "Як у BMW: меню COM"],
+        ["aa", "Android Auto"],
+        ["aamaps", "Android Auto: мапа"],
+        ["aamusic", "Android Auto: музика"],
+        ["aaphone", "Android Auto: телефон"],
+        ["next", "Наступний трек"],
+        ["prev", "Попередній трек"],
+        ["bmwmap", "Мапа BMW"],
+        ["apps", "Програми"],
+        ["com", "Меню COM"],
+        ["mobile", "Мобільні пристрої"],
+        ["sport", "Спорт-дисплеї"],
+        ["tyres", "Тиск у шинах"],
+        ["trip", "Дані поїздки"],
+        ["home", "Головне меню"]
+      ]
+    },
+    {
+      "key": "mediaPress",
+      "label": "Натискання MEDIA",
+      "type": "choice",
+      "default": "bmw",
+      "options": [
+        ["bmw", "Як у BMW: меню MEDIA"],
+        ["aa", "Android Auto"],
+        ["aamaps", "Android Auto: мапа"],
+        ["aamusic", "Android Auto: музика"],
+        ["aaphone", "Android Auto: телефон"],
+        ["next", "Наступний трек"],
+        ["prev", "Попередній трек"],
+        ["bmwmap", "Мапа BMW"],
+        ["apps", "Програми"],
+        ["com", "Меню COM"],
+        ["mobile", "Мобільні пристрої"],
+        ["sport", "Спорт-дисплеї"],
+        ["tyres", "Тиск у шинах"],
+        ["trip", "Дані поїздки"],
+        ["home", "Головне меню"]
+      ]
+    },
+    {
+      "key": "optionPress",
+      "label": "Натискання OPTION",
+      "type": "choice",
+      "default": "bmw",
+      "options": [
+        ["bmw", "Як у BMW: меню OPTION"],
+        ["aa", "Android Auto"],
+        ["aamaps", "Android Auto: мапа"],
+        ["aamusic", "Android Auto: музика"],
+        ["aaphone", "Android Auto: телефон"],
+        ["next", "Наступний трек"],
+        ["prev", "Попередній трек"],
+        ["bmwmap", "Мапа BMW"],
+        ["apps", "Програми"],
+        ["com", "Меню COM"],
+        ["mobile", "Мобільні пристрої"],
+        ["sport", "Спорт-дисплеї"],
+        ["tyres", "Тиск у шинах"],
+        ["trip", "Дані поїздки"],
+        ["home", "Головне меню"]
+      ]
+    },
+    {
+      "key": "second",
+      "label": "Друге натискання NAV / MAP відкриває мапу BMW",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "navHold",
+      "label": "Утримання NAV",
+      "type": "choice",
+      "default": "bmw",
+      "options": [
+        ["bmw", "Як у BMW"],
+        ["aa", "Android Auto"],
+        ["aamaps", "Android Auto: мапа"],
+        ["aamusic", "Android Auto: музика"],
+        ["aaphone", "Android Auto: телефон"],
+        ["next", "Наступний трек"],
+        ["prev", "Попередній трек"],
+        ["bmwmap", "Мапа BMW"],
+        ["apps", "Програми"],
+        ["com", "Меню COM"],
+        ["mobile", "Мобільні пристрої"],
+        ["sport", "Спорт-дисплеї"],
+        ["tyres", "Тиск у шинах"],
+        ["trip", "Дані поїздки"],
+        ["home", "Головне меню"]
+      ]
+    },
+    {
+      "key": "mapHold",
+      "label": "Утримання MAP",
+      "type": "choice",
+      "default": "bmw",
+      "options": [
+        ["bmw", "Як у BMW"],
+        ["aa", "Android Auto"],
+        ["aamaps", "Android Auto: мапа"],
+        ["aamusic", "Android Auto: музика"],
+        ["aaphone", "Android Auto: телефон"],
+        ["next", "Наступний трек"],
+        ["prev", "Попередній трек"],
+        ["bmwmap", "Мапа BMW"],
+        ["apps", "Програми"],
+        ["com", "Меню COM"],
+        ["mobile", "Мобільні пристрої"],
+        ["sport", "Спорт-дисплеї"],
+        ["tyres", "Тиск у шинах"],
+        ["trip", "Дані поїздки"],
+        ["home", "Головне меню"]
+      ]
+    },
+    {
+      "key": "comHold",
+      "label": "Утримання COM",
+      "type": "choice",
+      "default": "bmw",
+      "options": [
+        ["bmw", "Як у BMW"],
+        ["aa", "Android Auto"],
+        ["aamaps", "Android Auto: мапа"],
+        ["aamusic", "Android Auto: музика"],
+        ["aaphone", "Android Auto: телефон"],
+        ["next", "Наступний трек"],
+        ["prev", "Попередній трек"],
+        ["bmwmap", "Мапа BMW"],
+        ["apps", "Програми"],
+        ["com", "Меню COM"],
+        ["mobile", "Мобільні пристрої"],
+        ["sport", "Спорт-дисплеї"],
+        ["tyres", "Тиск у шинах"],
+        ["trip", "Дані поїздки"],
+        ["home", "Головне меню"]
+      ]
+    },
+    {
+      "key": "mediaHold",
+      "label": "Утримання MEDIA",
+      "type": "choice",
+      "default": "bmw",
+      "options": [
+        ["bmw", "Як у BMW"],
+        ["aa", "Android Auto"],
+        ["aamaps", "Android Auto: мапа"],
+        ["aamusic", "Android Auto: музика"],
+        ["aaphone", "Android Auto: телефон"],
+        ["next", "Наступний трек"],
+        ["prev", "Попередній трек"],
+        ["bmwmap", "Мапа BMW"],
+        ["apps", "Програми"],
+        ["com", "Меню COM"],
+        ["mobile", "Мобільні пристрої"],
+        ["sport", "Спорт-дисплеї"],
+        ["tyres", "Тиск у шинах"],
+        ["trip", "Дані поїздки"],
+        ["home", "Головне меню"]
+      ]
+    },
+    {
+      "key": "optionHold",
+      "label": "Утримання OPTION",
+      "type": "choice",
+      "default": "bmw",
+      "options": [
+        ["bmw", "Як у BMW"],
+        ["aa", "Android Auto"],
+        ["aamaps", "Android Auto: мапа"],
+        ["aamusic", "Android Auto: музика"],
+        ["aaphone", "Android Auto: телефон"],
+        ["next", "Наступний трек"],
+        ["prev", "Попередній трек"],
+        ["bmwmap", "Мапа BMW"],
+        ["apps", "Програми"],
+        ["com", "Меню COM"],
+        ["mobile", "Мобільні пристрої"],
+        ["sport", "Спорт-дисплеї"],
+        ["tyres", "Тиск у шинах"],
+        ["trip", "Дані поїздки"],
+        ["home", "Головне меню"]
+      ]
+    },
+    {
+      "key": "menuHold",
+      "label": "Утримання MENU",
+      "type": "choice",
+      "default": "bmw",
+      "options": [
+        ["bmw", "Як у BMW"],
+        ["aa", "Android Auto"],
+        ["aamaps", "Android Auto: мапа"],
+        ["aamusic", "Android Auto: музика"],
+        ["aaphone", "Android Auto: телефон"],
+        ["next", "Наступний трек"],
+        ["prev", "Попередній трек"],
+        ["bmwmap", "Мапа BMW"],
+        ["apps", "Програми"],
+        ["com", "Меню COM"],
+        ["mobile", "Мобільні пристрої"],
+        ["sport", "Спорт-дисплеї"],
+        ["tyres", "Тиск у шинах"],
+        ["trip", "Дані поїздки"],
+        ["home", "Головне меню"]
+      ]
+    },
+    {
+      "key": "holdMs",
+      "label": "Час утримання кнопки, мс",
+      "type": "choice",
+      "default": "400",
+      "options": [
+        ["300", "300"],
+        ["400", "400"],
+        ["500", "500"],
+        ["600", "600"],
+        ["700", "700"],
+        ["800", "800"],
+        ["1000", "1000"]
+      ]
+    },
+    {
+      "key": "knobUp",
+      "label": "Утримання джойстика вгору",
+      "type": "choice",
+      "default": "none",
+      "options": [
+        ["none", "Нічого"],
+        ["aa", "Android Auto"],
+        ["aamaps", "Android Auto: мапа"],
+        ["aamusic", "Android Auto: музика"],
+        ["aaphone", "Android Auto: телефон"],
+        ["next", "Наступний трек"],
+        ["prev", "Попередній трек"],
+        ["bmwmap", "Мапа BMW"],
+        ["apps", "Програми"],
+        ["com", "Меню COM"],
+        ["mobile", "Мобільні пристрої"],
+        ["sport", "Спорт-дисплеї"],
+        ["tyres", "Тиск у шинах"],
+        ["trip", "Дані поїздки"],
+        ["home", "Головне меню"]
+      ]
+    },
+    {
+      "key": "knobDown",
+      "label": "Утримання джойстика вниз",
+      "type": "choice",
+      "default": "none",
+      "options": [
+        ["none", "Нічого"],
+        ["aa", "Android Auto"],
+        ["aamaps", "Android Auto: мапа"],
+        ["aamusic", "Android Auto: музика"],
+        ["aaphone", "Android Auto: телефон"],
+        ["next", "Наступний трек"],
+        ["prev", "Попередній трек"],
+        ["bmwmap", "Мапа BMW"],
+        ["apps", "Програми"],
+        ["com", "Меню COM"],
+        ["mobile", "Мобільні пристрої"],
+        ["sport", "Спорт-дисплеї"],
+        ["tyres", "Тиск у шинах"],
+        ["trip", "Дані поїздки"],
+        ["home", "Головне меню"]
+      ]
+    },
+    {
+      "key": "knobLeft",
+      "label": "Утримання джойстика вліво",
+      "type": "choice",
+      "default": "none",
+      "options": [
+        ["none", "Нічого"],
+        ["aa", "Android Auto"],
+        ["aamaps", "Android Auto: мапа"],
+        ["aamusic", "Android Auto: музика"],
+        ["aaphone", "Android Auto: телефон"],
+        ["next", "Наступний трек"],
+        ["prev", "Попередній трек"],
+        ["bmwmap", "Мапа BMW"],
+        ["apps", "Програми"],
+        ["com", "Меню COM"],
+        ["mobile", "Мобільні пристрої"],
+        ["sport", "Спорт-дисплеї"],
+        ["tyres", "Тиск у шинах"],
+        ["trip", "Дані поїздки"],
+        ["home", "Головне меню"]
+      ]
+    },
+    {
+      "key": "knobRight",
+      "label": "Утримання джойстика вправо",
+      "type": "choice",
+      "default": "none",
+      "options": [
+        ["none", "Нічого"],
+        ["aa", "Android Auto"],
+        ["aamaps", "Android Auto: мапа"],
+        ["aamusic", "Android Auto: музика"],
+        ["aaphone", "Android Auto: телефон"],
+        ["next", "Наступний трек"],
+        ["prev", "Попередній трек"],
+        ["bmwmap", "Мапа BMW"],
+        ["apps", "Програми"],
+        ["com", "Меню COM"],
+        ["mobile", "Мобільні пристрої"],
+        ["sport", "Спорт-дисплеї"],
+        ["tyres", "Тиск у шинах"],
+        ["trip", "Дані поїздки"],
+        ["home", "Головне меню"]
+      ]
+    },
+    {
+      "key": "knobMs",
+      "label": "Час утримання джойстика, мс",
+      "type": "choice",
+      "default": "700",
+      "options": [
+        ["400", "400"],
+        ["500", "500"],
+        ["600", "600"],
+        ["700", "700"],
+        ["800", "800"],
+        ["1000", "1000"],
+        ["1200", "1200"],
+        ["1500", "1500"]
+      ]
+    },
+    {
+      "key": "windHold",
+      "label": "Перемотування, поки тримаєш кнопку треку",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "pad",
+      "label": "Жести на сенсорі шайби",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "padUp",
+      "label": "Свайп вгору",
+      "type": "choice",
+      "default": "volup",
+      "options": [
+        ["none", "Нічого"],
+        ["volup", "Гучніше"],
+        ["voldown", "Тихіше"],
+        ["aa", "Android Auto"],
+        ["aamaps", "Android Auto: мапа"],
+        ["aamusic", "Android Auto: музика"],
+        ["aaphone", "Android Auto: телефон"],
+        ["next", "Наступний трек"],
+        ["prev", "Попередній трек"],
+        ["bmwmap", "Мапа BMW"],
+        ["apps", "Програми"],
+        ["com", "Меню COM"],
+        ["mobile", "Мобільні пристрої"],
+        ["sport", "Спорт-дисплеї"],
+        ["tyres", "Тиск у шинах"],
+        ["trip", "Дані поїздки"],
+        ["home", "Головне меню"]
+      ]
+    },
+    {
+      "key": "padDown",
+      "label": "Свайп вниз",
+      "type": "choice",
+      "default": "voldown",
+      "options": [
+        ["none", "Нічого"],
+        ["volup", "Гучніше"],
+        ["voldown", "Тихіше"],
+        ["aa", "Android Auto"],
+        ["aamaps", "Android Auto: мапа"],
+        ["aamusic", "Android Auto: музика"],
+        ["aaphone", "Android Auto: телефон"],
+        ["next", "Наступний трек"],
+        ["prev", "Попередній трек"],
+        ["bmwmap", "Мапа BMW"],
+        ["apps", "Програми"],
+        ["com", "Меню COM"],
+        ["mobile", "Мобільні пристрої"],
+        ["sport", "Спорт-дисплеї"],
+        ["tyres", "Тиск у шинах"],
+        ["trip", "Дані поїздки"],
+        ["home", "Головне меню"]
+      ]
+    },
+    {
+      "key": "padLeft",
+      "label": "Свайп вліво",
+      "type": "choice",
+      "default": "prev",
+      "options": [
+        ["none", "Нічого"],
+        ["volup", "Гучніше"],
+        ["voldown", "Тихіше"],
+        ["aa", "Android Auto"],
+        ["aamaps", "Android Auto: мапа"],
+        ["aamusic", "Android Auto: музика"],
+        ["aaphone", "Android Auto: телефон"],
+        ["next", "Наступний трек"],
+        ["prev", "Попередній трек"],
+        ["bmwmap", "Мапа BMW"],
+        ["apps", "Програми"],
+        ["com", "Меню COM"],
+        ["mobile", "Мобільні пристрої"],
+        ["sport", "Спорт-дисплеї"],
+        ["tyres", "Тиск у шинах"],
+        ["trip", "Дані поїздки"],
+        ["home", "Головне меню"]
+      ]
+    },
+    {
+      "key": "padRight",
+      "label": "Свайп вправо",
+      "type": "choice",
+      "default": "next",
+      "options": [
+        ["none", "Нічого"],
+        ["volup", "Гучніше"],
+        ["voldown", "Тихіше"],
+        ["aa", "Android Auto"],
+        ["aamaps", "Android Auto: мапа"],
+        ["aamusic", "Android Auto: музика"],
+        ["aaphone", "Android Auto: телефон"],
+        ["next", "Наступний трек"],
+        ["prev", "Попередній трек"],
+        ["bmwmap", "Мапа BMW"],
+        ["apps", "Програми"],
+        ["com", "Меню COM"],
+        ["mobile", "Мобільні пристрої"],
+        ["sport", "Спорт-дисплеї"],
+        ["tyres", "Тиск у шинах"],
+        ["trip", "Дані поїздки"],
+        ["home", "Головне меню"]
+      ]
+    },
+    {
+      "key": "padDouble",
+      "label": "Подвійний тап",
+      "type": "choice",
+      "default": "aa",
+      "options": [
+        ["none", "Нічого"],
+        ["volup", "Гучніше"],
+        ["voldown", "Тихіше"],
+        ["aa", "Android Auto"],
+        ["aamaps", "Android Auto: мапа"],
+        ["aamusic", "Android Auto: музика"],
+        ["aaphone", "Android Auto: телефон"],
+        ["next", "Наступний трек"],
+        ["prev", "Попередній трек"],
+        ["bmwmap", "Мапа BMW"],
+        ["apps", "Програми"],
+        ["com", "Меню COM"],
+        ["mobile", "Мобільні пристрої"],
+        ["sport", "Спорт-дисплеї"],
+        ["tyres", "Тиск у шинах"],
+        ["trip", "Дані поїздки"],
+        ["home", "Головне меню"]
+      ]
+    },
+    {
+      "key": "padSens",
+      "label": "Чутливість свайпів",
+      "type": "choice",
+      "default": "mid",
+      "options": [
+        ["low", "Низька: довгий свайп"],
+        ["mid", "Середня"],
+        ["high", "Висока: короткий свайп"]
+      ]
+    },
+    {
+      "key": "aaNone",
+      "label": "Телефон не під'єднано: замість Android Auto",
+      "type": "choice",
+      "default": "mobile",
+      "options": [
+        ["none", "Нічого"],
+        ["mobile", "Мобільні пристрої"],
+        ["com", "Меню COM"]
+      ]
+    },
+    {
+      "key": "language",
+      "label": "Мова сторінок",
+      "type": "choice",
+      "default": "uk",
+      "options": [
+        ["uk", "Українська"],
+        ["en", "English"]
+      ]
+    }
+  ]
+}
