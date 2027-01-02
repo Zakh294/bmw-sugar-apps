@@ -47,7 +47,8 @@ jobs:
           git add apps/speedcam_ua/packs data/speedcam_ua
           if git diff --cached --quiet; then echo "nothing changed"; echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           git commit -m "camera packs $(date -u +%Y-%m-%d)"
-          git push
+          # the build takes about an hour: main may have moved meanwhile (a merge), so the packs go on top of it
+          for i in 1 2 3; do git pull --rebase origin "$GITHUB_REF_NAME" && git push && break; [ "$i" = 3 ] && exit 1; sleep 5; done
           echo "changed=true" >> "$GITHUB_OUTPUT"
       # The index as a release asset: cars read it from releases/latest, and GitHub counts its downloads, which is
       # how we know roughly how many cars use the app (tools/speedcam_ua/release_stats.py). A new release when the
@@ -74,4 +75,4 @@ jobs:
           git add docs/speedcam_ua/STATS.md docs/speedcam_ua/stats.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "stats $(date -u +%Y-%m-%d)"
-          git push
+          for i in 1 2 3; do git pull --rebase origin "$GITHUB_REF_NAME" && git push && break; [ "$i" = 3 ] && exit 1; sleep 5; done
