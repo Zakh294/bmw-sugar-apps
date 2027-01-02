@@ -5,17 +5,19 @@
 Downloads of the monthly camera index (`index.json`, an asset of the `packs-…` releases). Every car with the
 monthly update on reads it once a month, so a month's number is about the cars that used SpeedCam that month:
 at least that many (cars with the update off or offline are not counted; a manual check counts again).
-Nothing else is collected. Updated by the monthly workflow; last 2026-12-07.
+Nothing else is collected. Updated by the monthly workflow; last 2027-01-02.
 
 | Month | Downloads ≈ cars |
 |---|---|
-| 2026-12 | 5 |
+| 2027-01 | 0 |
+| 2026-12 | 15 |
 
 <details><summary>Releases</summary>
 
 | Release | Published | Downloads |
 |---|---|---|
-| packs-2026-12-07 | 2026-12-07 | 0 |
+| packs-2027-01-02 | 2027-01-02 | 0 |
+| packs-2026-12-07 | 2026-12-07 | 10 |
 | packs-2026-12-06 | 2026-12-06 | 1 |
 | packs-2026-12-05 | 2026-12-05 | 1 |
 | packs-2026-12-04 | 2026-12-04 | 2 |
