@@ -1,0 +1,9 @@
+iDrive Buttons AA - MIT (see LICENSE at the repository root).
+A fork of iDrive Buttons 0.3.0, Copyright (c) 2026 shakhid, MIT (https://github.com/shakhid/idrive7-apps, apps/idrive_buttons):
+  screens.js, tracks.js, screen.js, draw.js, svclog.js, icon.png - theirs, changed a little;
+  gate.js, applog.js, pages.js, pagebuttons.js, pagesettings.js, pagelog.js - written after theirs;
+  the numbers of BMW's buttons and screens - found by shakhid with NAV Probe.
+aa.js, keys.js, touchpad.js, volume.js, engine.js, actions.js, pagepad.js - written here.
+The touchpad's samples and its touch mode: measured by JustAnotherPU (Moonride, RideTube) and shakhid.
+native/idrive_buttons_aa - nav-buttongate 0.2.7 by shakhid, MIT (its LICENSE there).
+kit/ - MGU App Kit, Copyright (c) 2026 cauliflowermossgrape, MIT.

@@ -1,0 +1,43 @@
+{
+  "id": "sugar-buttongate",
+  "kind": "tool",
+  "version": "1.0.0",
+  "license": "MIT",
+  "title": "iDrive Buttons AA service",
+  "description": "Needed for iDrive Buttons AA. Keeps the BMW screen from flashing when you press a reassigned iDrive button (NAV, MAP, COM, MEDIA, OPTION). Works after the next start of the car. Based on nav-buttongate by shakhid (MIT).",
+  "mguHmi": [
+    "ID7"
+  ],
+  "uninstallable": true,
+  "files": [
+    {
+      "path": "sugar-buttongate.so",
+      "mode": "0755"
+    },
+    {
+      "path": "guard.sh",
+      "mode": "0755"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "0644"
+    }
+  ],
+  "units": [
+    {
+      "name": "sugar-buttongate-guard.service"
+    },
+    {
+      "name": "sugar-buttongate-check.service"
+    }
+  ],
+  "dropins": [
+    {
+      "unit": "hmi.service",
+      "name": "zz-sugar-buttongate.conf"
+    }
+  ],
+  "enable": [],
+  "recmgr": [],
+  "restart": []
+}

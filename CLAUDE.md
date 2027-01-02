@@ -32,5 +32,9 @@ docs/<id>/README.en.md in English); keep both languages in step.
   installs (committed binaries + component.json; bump its version with any change there, and the app's
   "requires"). Rebuild: `sh tools/dex_drive/build_native.sh`. Tests: `cd native/dex_drive/dexd && go test ./...`,
   `node test/dex_drive/unit.js`, `python3 kit/tools/build.py --preview-only dex_drive && node test/dex_drive/app_e2e.js`.
+- iDrive Buttons AA (`apps/idrive_buttons_aa`, fork of shakhid's iDrive Buttons) + its Store tool `sugar-buttongate`
+  (`native/idrive_buttons_aa`: a library in BMW's HMI that hides the pressed buttons; rebuild with `build.sh`, commit `prebuilt/`).
+  The actions are in `actions.js` and, equal, in `app.json` (the unit test compares). Tests: `node test/idrive_buttons_aa/unit.js`
+  (also on Node 8), `buttongate_test.js` (needs g++), and after a preview build `pages.js [folder for the pictures]`.
 - Never commit SSH keys, tokens, VIN-specific backups (FA, SVT, coding, E-Sys files), photos with a VIN, a plate or the
   owner's home position.

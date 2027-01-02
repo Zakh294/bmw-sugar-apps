@@ -1,0 +1,15 @@
+# iDrive Buttons Service (sugar-buttongate): decides at boot whether the HMI (hmi.service) loads sugar-buttongate.so.
+# After mgu-inputgate's guard, so that the controller gate (if installed) is in /run/mgu-inputgate.env and both load.
+[Unit]
+Description=sugar-buttongate boot guard
+DefaultDependencies=no
+RequiresMountsFor=/var/opt/sugar-buttongate
+After=mgu-inputgate-guard.service nav-buttongate-guard.service
+Before=hmi.service hmi8.service
+
+[Service]
+Type=oneshot
+# stays "active" after it ran: a service that stops makes the head unit's lifecycle reboot the unit
+RemainAfterExit=yes
+TimeoutStartSec=10
+ExecStart=/bin/sh /var/opt/sugar-buttongate/current/guard.sh boot

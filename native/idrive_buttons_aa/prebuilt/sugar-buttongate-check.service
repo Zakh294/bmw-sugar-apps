@@ -1,0 +1,10 @@
+# iDrive Buttons Service (sugar-buttongate): the HMI came up healthy with sugar-buttongate.so: reset the guard
+[Unit]
+Description=sugar-buttongate check
+After=hmi.service hmi8.service
+RequiresMountsFor=/var/opt/sugar-buttongate
+
+[Service]
+# runs on after the check (never exits): a service that stops makes the head unit reboot
+Type=simple
+ExecStart=/bin/sh /var/opt/sugar-buttongate/current/guard.sh check
