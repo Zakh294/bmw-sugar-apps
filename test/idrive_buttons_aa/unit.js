@@ -147,6 +147,18 @@ test('touch mode: asked for, again when BMW turns it off, left to another', asyn
     m.onPad(at(0, 0, 3)); m.want(false); await run(10); assert.strictEqual(sent[sent.length - 1][0], false); m.onPad(at(0, 0, 1)); const z = sent.length; await run(60000); assert.strictEqual(sent.length, z);
 });
 
+test('touch mode lost without a word: asked again when the car wakes and when Android Auto comes in front of a silent pad', async () => {
+    const sent = [], log = [], m = createMode({ set: (v) => { sent.push(v); return Promise.resolve(); }, flag() {}, setTimeout, now: () => T, log: (l) => log.push(l) });
+    m.woke(); await run(20000); assert.strictEqual(sent.length, 0, 'the gestures are off');
+    m.want(true); await run(100); m.onPad(at(0, 0, 3)); await run(5000);
+    m.woke(); await run(9900); assert.strictEqual(sent.length, 2); await run(200); assert.strictEqual(sent.length, 3, 'still silent: once more'); await run(60000); assert.strictEqual(sent.length, 3, 'no more by the clock');
+    assert(log.indexOf('touch mode asked again: the car woke') >= 0);
+    m.woke(); await run(500); m.onPad(at(0, 0, 3)); await run(20000); assert.strictEqual(sent.length, 4, 'it spoke: once is enough');
+    m.silent(); assert.strictEqual(sent.length, 4, 'silent for 20 s only'); await run(20000); m.silent(); await run(10); assert.strictEqual(sent.length, 5); m.silent(); assert.strictEqual(sent.length, 5, 'not again at once');
+    await run(40000); m.onPad(at(200, 200, 3)); m.woke(); m.silent(); assert.strictEqual(sent.length, 5, 'a finger is on it: it works');
+    m.onPad(at(0, 0, 3)); m.want(false); await run(10); const k = sent.length; m.woke(); m.silent(); await run(60000); assert.strictEqual(sent.length, k, 'given back: nothing is asked');
+});
+
 // ---- the gate ----
 test('the gate: our service, or the original\'s without OPTION; gone when nothing is wanted', async () => {
     const d = tmp(), own = d + '/own', original = d + '/orig'; let words = ['nav', 'opt+', 'tn700'];
@@ -197,6 +209,13 @@ async function car(sets, o) {
     c.take();
     return c;
 }
+test('the car slept: touch mode is asked for when it wakes, and a swipe works again', async () => {
+    const c = await car({}), n = () => c.sets.filter((s) => s[1] === 'TOUCH_AKTIV').length, st = (x) => c.h['de.bmw.infrastructure.VehicleCondition'].VehicleCondition({ statusConditionVehicle: x }), k = n();
+    await run(2000); st('FAHREN'); st('WOHNEN'); st('STANDFUNKTIONEN_KUNDE_NICHT_IM_FZG'); await run(20000); assert.strictEqual(n(), k, 'the first value, and the way down: nothing');
+    st('WOHNEN'); await run(100); assert.strictEqual(n(), k + 1); c.pad(at(0, 0, 3)); await run(11000); assert.strictEqual(n(), k + 1);
+    st('FAHREN'); await run(100); assert.strictEqual(n(), k + 2, 'once more as the drive begins');
+    c.pad(at(0, 0, 3)); await run(40000); c.h[IF.aa].isVideoStreaming(true); await run(50); assert.strictEqual(n(), k + 3, 'Android Auto in front of a silent pad');
+});
 test('NAV opens Android Auto, OPTION too when it is set so; the rest stays BMW\'s', async () => {
     const c = await car({ optionPress: 'aamusic', optionHold: 'tyres' });
     assert.strictEqual(c.gate(), 'nav opt+');

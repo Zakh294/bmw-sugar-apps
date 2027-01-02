@@ -15,6 +15,7 @@ const svclog = require('./svclog');
 const { createVolume } = require('./volume');
 const { createGate } = require('./gate');
 const { createGestures, createMode } = require('./touchpad');
+const { watchState } = require('./vehiclestate');
 
 const IF = {
     ccu: 'de.bmw.infotainment.controlelements.FrontCCU', pad: 'de.bmw.infotainment.ControllerElements',
@@ -211,12 +212,14 @@ function createEngine(o) {
         }))
         .then(() => link('hmi', 'HMI_CID', {}))
         .then(() => link('hmc', 'HMI_CID', {
-            currentGraphicalContext: safe('front', (v) => { const was = frontId(); front = v; aa.onFront(v); if (was !== frontId()) mode.again(); }),
+            currentGraphicalContext: safe('front', (v) => { const was = frontId(); front = v; aa.onFront(v); if (was !== frontId()) { mode.again(); if (aa.shown() === true) mode.silent(); } }),
             currentActiveApplication: safe('application', (v) => aa.onApp(v)),
         }))
-        .then(() => link('aa', 'AndroidAutoProjectedManagerInst1', { entryButtonVisibility: safe('aa', (v) => aa.onVisibility(v)), isVideoStreaming: safe('aa', (v) => aa.onStreaming(v)) }))
+        .then(() => link('aa', 'AndroidAutoProjectedManagerInst1', { entryButtonVisibility: safe('aa', (v) => aa.onVisibility(v)), isVideoStreaming: safe('aa', (v) => { const was = aa.shown(); aa.onStreaming(v); if (was !== true && aa.shown() === true) mode.silent(); }) }))
         .then(() => say('Android Auto request takes: ' + (schema() ? describe(schema()) : 'not described on this unit')))
         .then(() => link('pad', '1', { ZBETouchFrontSide: safe('pad', (v) => { if (padSeen === null && v) { padSeen = true; say('touchpad answers, mode ' + v.statusSystemModeFrontSide); } mode.onPad(v); if (padOn() && mode.ours()) gestures.feed(v); }) }))
+        // someone is in the car again (5), or the drive begins (8): each time the knob may have started anew
+        .then(() => { let was; return watchState(signals, log, (n) => { const w = was; was = n; if (w !== undefined && (w < 5 && n >= 5 || w < 8 && n >= 8)) mode.woke(); }); })
         .then(() => { started = true; if (!padOn() && fs.existsSync(FLAG)) mode.off(); changed(); })
         .then(() => setTimeout(() => { if (gate.rival()) log.warn('the original iDrive Buttons (or Auto Drive Mode X) runs too: remove it'); }, 5000))
         .catch((e) => log.warn('start: ' + (e && e.stack || e)));

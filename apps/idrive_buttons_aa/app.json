@@ -1,13 +1,13 @@
 {
   "id": "idrive_buttons_aa",
   "title": "iDrive Buttons AA",
-  "description": "Your own actions for the iDrive controller: the buttons NAV, MAP, COM, MEDIA and OPTION (press or hold), MENU held, the joystick held, and the touchpad on the knob: swipe up, down, left, right and a double tap. Actions: Android Auto and its maps, music and phone, next / previous track, the radio, BMW's own screens; on the touchpad also the volume. Based on iDrive Buttons by shakhid (MIT), made for Android Auto. Remove the original iDrive Buttons and Auto Drive Mode X first: two apps would answer one button. Needs \"iDrive Buttons AA service\" (works after the next start of the car).\n\nWhat's new in 0.2.0: tracks in Android Auto change through the service, as from the steering wheel (update it too and restart the car). A double tap opens Android Auto, a second one the radio. A slider for the sensitivity of the swipes.",
+  "description": "Your own actions for the iDrive controller: the buttons NAV, MAP, COM, MEDIA and OPTION (press or hold), MENU held, the joystick held, and the touchpad on the knob: swipe up, down, left, right and a double tap. Actions: Android Auto and its maps, music and phone, next / previous track, the radio, BMW's own screens; on the touchpad also the volume. Based on iDrive Buttons by shakhid (MIT), made for Android Auto. Remove the original iDrive Buttons and Auto Drive Mode X first: two apps would answer one button. Needs \"iDrive Buttons AA service\" (works after the next start of the car).\n\nWhat's new in 0.2.1: the gestures on the knob come back after the car has slept (after a fix by shakhid).",
   "texts": {
     "uk": {
-      "description": "Власні дії для контролера iDrive: кнопки NAV, MAP, COM, MEDIA та OPTION (натискання й утримання), утримання MENU і джойстика, а ще сенсор на шайбі: свайп вгору, вниз, вліво, вправо і подвійний тап. Дії: Android Auto та його мапа, музика й телефон, наступний і попередній трек, радіо, екрани BMW; на сенсорі ще й гучність. Зроблено на основі iDrive Buttons від shakhid (MIT), для Android Auto. Спершу видали оригінальні iDrive Buttons і Auto Drive Mode X: дві програми відповідатимуть на одну кнопку. Потрібна «iDrive Buttons AA service» (запрацює після наступного запуску машини).\n\nНове у 0.2.0: треки в Android Auto перемикає служба, як кнопки на кермі (онови і її та перезапусти машину). Подвійний тап відкриває Android Auto, ще один радіо. Повзунок чутливості свайпів."
+      "description": "Власні дії для контролера iDrive: кнопки NAV, MAP, COM, MEDIA та OPTION (натискання й утримання), утримання MENU і джойстика, а ще сенсор на шайбі: свайп вгору, вниз, вліво, вправо і подвійний тап. Дії: Android Auto та його мапа, музика й телефон, наступний і попередній трек, радіо, екрани BMW; на сенсорі ще й гучність. Зроблено на основі iDrive Buttons від shakhid (MIT), для Android Auto. Спершу видали оригінальні iDrive Buttons і Auto Drive Mode X: дві програми відповідатимуть на одну кнопку. Потрібна «iDrive Buttons AA service» (запрацює після наступного запуску машини).\n\nНове у 0.2.1: жести на шайбі знову працюють після сну машини (за виправленням shakhid)."
     }
   },
-  "version": "0.2.0",
+  "version": "0.2.1",
   "license": "MIT",
   "vendor": "custom",
   "loggingId": "IBAA",
@@ -30,6 +30,11 @@
       "_optional": "where the finger is on the touchpad (read only)",
       "_instances": "1",
       "ZBETouchFrontSide": "rs"
+    },
+    "de.bmw.infrastructure.VehicleCondition": {
+      "_optional": "the car's state: the touchpad's touch mode is asked for again when the car wakes (read only)",
+      "VehicleCondition": "s",
+      "vehicleConditionNoCrc": "s"
     },
     "de.bmw.infotainment.sdi.aap.androidautoprojectedmanager.AndroidAutoProjectedManager": {
       "_optional": "is a phone with Android Auto there (read), and the request for its screen",

@@ -2,6 +2,12 @@
 
 [Українська](CHANGELOG.md)
 
+## 0.2.1 (2 Jan 2027)
+- The knob's touchpad after the car has slept: it could switch itself off without a word, and the swipes were gone until iDrive
+  started again. Now the app turns it on again when the car wakes, and when Android Auto comes in front after the pad was silent for
+  long. Found by shakhid (iDrive Buttons 0.4.1). Not tried in the car yet.
+- The service is the same, 1.1.0.
+
 ## 0.2.0 (2 Jan 2027)
 - Tracks in Android Auto: the service changes them, as the steering wheel's ▷ ◁ keys do. Android Auto takes the command 0.1.0
   sent but does not act on it. If the song has not changed, the app tries other ways and remembers the one that worked.

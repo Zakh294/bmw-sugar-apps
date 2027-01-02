@@ -13,10 +13,13 @@
  * Touch mode (createMode): BMW has it on only for its letter input, so it is asked for (FrontCCU.ccsControlTouchCCU), and again when BMW
  * turns it off: less and less often, every 10 s in the end. Somebody else asking for it (BMW's letters, DeX Drive) has the pad until the
  * mode ends: no gestures then, if the car tells us.
+ * The knob can also lose the mode without a word: after the car had slept the pad said nothing any more and the mode still counted as on
+ * (found and mended by shakhid in iDrive Buttons 0.4.1). So it is asked for again when the car wakes (woke()), and when Android Auto comes in
+ * front and the pad was silent for SILENT_MS (silent(); not on BMW's screens: one of them may just be taking the pad for its letters).
  */
 const MODE = 3, AXIS = 1.7, SWIPE_MS = 900, STEP = 42, REPEAT_MAX = 8;
 const TAP_MS = 250, TAP_MOVE = 20, DOUBLE_MS = 380, DOUBLE_NEAR = 110, GAP_MS = 400, QUIET_MS = 500;
-const WAITS = [1500, 1500, 1500, 3000, 5000, 10000], HELD_MS = 10000;
+const WAITS = [1500, 1500, 1500, 3000, 5000, 10000], HELD_MS = 10000, SILENT_MS = 30000, WOKE_MS = 10000, SPEAKS_MS = 1000;
 
 /** how long a swipe must be for a sensitivity of 0..100: 160 (about 15 mm) .. 50 (5 mm); 50 is 0.1.0's "medium" */
 const lengthFor = (sens) => { const n = Number(sens); return Math.round(160 - 1.1 * (sens !== null && n >= 0 && n <= 100 ? n : 50)); };
@@ -77,6 +80,7 @@ function createGestures(o) {
 /** o: { set(on, alive) -> Promise, flag(on): remembered in a file, so that a start after a crash turns the mode off, setTimeout, now(), log(line) } */
 function createMode(o) {
     let on = false, mode = null, modeAt = 0, alive = 0, waits = 0, round = 0, waiting = false, other = false, otherAt = 0, told = '', line = Promise.resolve();
+    let heardAt = -Infinity, askedAt = -Infinity, wakes = 0;        // heardAt: the pad's last word in touch mode
     const mine = [];
     const say = (s) => { if (s !== told) { told = s; o.log(s); } };
     function write(v) {
@@ -84,7 +88,7 @@ function createMode(o) {
         const a = alive;
         mine.push(a + (v ? '+' : '-'));
         if (mine.length > 6) mine.shift();
-        if (v) o.flag(true);
+        if (v) { o.flag(true); askedAt = o.now(); }
         line = line.then(() => o.set(v, a)).then(() => { say('touch mode ' + (v ? 'asked' : 'given back')); if (!v && !on) o.flag(false); }, (e) => say('touch mode failed: ' + String(e && e.message || e).slice(0, 80)));
         return line;
     }
@@ -98,6 +102,13 @@ function createMode(o) {
             if (!on || other || mode === MODE) return;
             write(true); retry();
         }, WAITS[Math.min(waits++, WAITS.length - 1)]);
+    }
+    /** on as far as we know, but the pad may have lost it. While it speaks it works */
+    function renew(why) {
+        if (!on || other || o.now() - heardAt < SPEAKS_MS) return;
+        o.log('touch mode asked again: ' + why); told = '';
+        waits = 0; round++; waiting = false;
+        write(true); retry();
     }
     return {
         /** the setting: on or off */
@@ -116,6 +127,7 @@ function createMode(o) {
         /** every sample of the pad has the mode in it */
         onPad(v) {
             const m = v && v.statusSystemModeFrontSide;
+            if (m === MODE) heardAt = o.now();
             if (m === undefined || m === null || m === mode) return;
             if (mode === MODE && o.now() - modeAt > HELD_MS) waits = 0;
             mode = m; modeAt = o.now();
@@ -130,6 +142,17 @@ function createMode(o) {
             if (mine.indexOf((v.aliveControlTouchZBEFrontSide | 0) + a) >= 0) return;
             if (a === '+' && !other) { other = true; otherAt = o.now(); say('the pad is taken by another (letters or DeX)'); }
             if (a === '-' && other) { other = false; say('the pad is free again'); waits = 0; retry(); }
+        },
+        /** the car woke: at once, and once more WOKE_MS later if the pad has said nothing since (the knob may start later than we do) */
+        woke() {
+            const at = o.now(), n = ++wakes;
+            renew('the car woke');
+            o.setTimeout(() => { if (n === wakes && heardAt < at) renew('the car woke'); }, WOKE_MS);
+        },
+        /** Android Auto came in front */
+        silent() {
+            const ms = o.now() - Math.max(heardAt, askedAt);
+            if (mode === MODE && ms > SILENT_MS) renew('the pad was silent for ' + Math.round(ms / 1000) + ' s');
         },
         /** another screen in front: BMW may have given the pad back */
         again() { if (other && o.now() - otherAt > 3000) other = false; if (on && !other && mode !== null && mode !== MODE) { waits = 0; round++; waiting = false; retry(); } },
